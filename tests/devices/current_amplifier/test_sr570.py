@@ -86,11 +86,13 @@ async def mock_sr570_struck_scaler_detector(
     mock_sr570: SR570,
 ) -> CurrentAmpScalerCard[CurrentAmpChannel]:
     async with init_devices(mock=True):
+        channel = CurrentAmpChannel(
+            mock_sr570, mock_struck_scaler.voltage, upperlimit=4.7, lowerlimit=0.4
+        )
         mock_sr570_struck_scaler_detector = CurrentAmpScalerCard(
-            channels=CurrentAmpChannel(
-                mock_sr570, mock_struck_scaler.voltage, upperlimit=4.7, lowerlimit=0.4
-            ),
+            channels=channel,
             controller=mock_scaler_controller,
+            auto_gain_channels=[channel],
         )
     return mock_sr570_struck_scaler_detector
 
@@ -287,14 +289,14 @@ async def test_sr570_struck_scaler_read_with_autogain(
     run_engine: RunEngine,
     run_engine_documents: Mapping[str, list[dict]],
     mock_sr570_struck_scaler_detector: CurrentAmpScalerCard[CurrentAmpChannel],
+    mock_sr570: SR570,
     mock_struck_scaler: StruckScalerChannel,
     mock_scaler_controller: Struck32ChannelScaler,
     gain: float,
     raw_count: list[float],
     expected_current: float,
 ):
-    current_amp = mock_sr570_struck_scaler_detector.channel.current_amp
-    await current_amp.set(gain)
+    await mock_sr570.set(gain)
 
     set_mock_value(mock_sr570_struck_scaler_detector.channel.auto_mode, True)
 
@@ -327,14 +329,14 @@ async def test_sr570_struck_scaler_read_with_autogain(
 async def test_sr570_struck_scaler_trigger_does_not_double_count(
     run_engine: RunEngine,
     mock_sr570_struck_scaler_detector: CurrentAmpScalerCard[CurrentAmpChannel],
+    mock_sr570: SR570,
     mock_struck_scaler: StruckScalerChannel,
     mock_scaler_controller: Struck32ChannelScaler,
     auto_mode: bool,
     raw_count: list[float],
     expected_triggers: int,
 ):
-    current_amp = mock_sr570_struck_scaler_detector.channel.current_amp
-    await current_amp.set(1e6)
+    await mock_sr570.set(1e6)
     set_mock_value(mock_sr570_struck_scaler_detector.channel.auto_mode, auto_mode)
 
     rbv_mocks = Mock()
@@ -367,18 +369,18 @@ async def test_sr570_struck_scaler_auto_gain_takes_final_count_when_attempts_exh
     run_engine: RunEngine,
     run_engine_documents: Mapping[str, list[dict]],
     mock_sr570_struck_scaler_detector: CurrentAmpScalerCard[CurrentAmpChannel],
+    mock_sr570: SR570,
     mock_struck_scaler: StruckScalerChannel,
     mock_scaler_controller: Struck32ChannelScaler,
     caplog: pytest.LogCaptureFixture,
 ):
-    current_amp = mock_sr570_struck_scaler_detector.channel.current_amp
-    await current_amp.set(1e6)
+    await mock_sr570.set(1e6)
     set_mock_value(mock_sr570_struck_scaler_detector.channel.auto_mode, True)
 
     # Alternate between above the upper limit and below the lower limit, so the gain
     # changes on every attempt and the attempts run out. The extra final count is
     # taken at the final gain and is the one that gets read.
-    max_attempts = len(current_amp.sorted_gain_values)
+    max_attempts = len(mock_sr570.sorted_gain_values)
     final_count = 1e5
     raw_count = [1e7 if i % 2 == 0 else 0.0 for i in range(max_attempts)]
     raw_count.append(final_count)
@@ -400,7 +402,7 @@ async def test_sr570_struck_scaler_auto_gain_takes_final_count_when_attempts_exh
     assert (
         f"Reached maximum gain optimisation attempts of {max_attempts}." in caplog.text
     )
-    final_gain = await current_amp.gain.get_value()
+    final_gain = await mock_sr570.gain.get_value()
     assert run_engine_documents["event"][0]["data"][
         "mock_sr570_struck_scaler_detector-channel-current"
     ] == pytest.approx(final_count / 1e5 / final_gain)

@@ -1,4 +1,5 @@
 import asyncio
+from collections.abc import Sequence
 from typing import TypeVar
 
 from ophyd_async.core import AsyncStatus, Device
@@ -7,17 +8,6 @@ from dodal.devices.current_amplifiers.current_amplifier import CurrentAmpWithAut
 from dodal.devices.scaler_card import ScalerCard, ScalerCardController
 from dodal.log import LOGGER
 
-
-def _find_current_amp_channels(device: Device) -> list[CurrentAmpWithAutoGain]:
-    if isinstance(device, CurrentAmpWithAutoGain):
-        return [device]
-    return [
-        channel
-        for _, child in device.children()
-        for channel in _find_current_amp_channels(child)
-    ]
-
-
 ChannelsT = TypeVar("ChannelsT", bound=Device)
 
 
@@ -25,19 +15,23 @@ class CurrentAmpScalerCard(ScalerCard[ChannelsT]):
     """Scaler card whose channels are fed by current amplifiers.
 
     A single detector for a physical card: every trigger counts the card once, so all
-    of its channels are acquired together. Channels may be
-    :class:`CurrentAmpWithAutoGain` devices such as :class:`CurrentAmpChannel` (read
-    as a current in Amps) or plain counter channels (read as counts), grouped in a
-    custom device or a DeviceMap.
+    of its channels are acquired together. The channels are read as given, e.g. a
+    custom device of :class:`CurrentAmpChannel` (read as a current in Amps) and plain
+    counter channels (read as counts).
 
-    Automatic gain optimisation is configured per channel via its ``auto_mode``. On
-    trigger, the card is counted and every auto channel whose voltage is out of range
-    has its gain adjusted at the same time. The card is counted again until no gain
-    changes, so the final count is valid for all channels.
+    The channels whose gain is optimised are given separately as
+    ``auto_gain_channels``. Each is optimised on trigger if its ``auto_mode`` is set:
+    the card is counted and every such channel whose voltage is out of range has its
+    gain adjusted at the same time. The card is counted again until no gain changes,
+    so the final count is valid for all channels.
     """
 
     def __init__(
-        self, channels: ChannelsT, controller: ScalerCardController, name: str = ""
+        self,
+        channels: ChannelsT,
+        controller: ScalerCardController,
+        auto_gain_channels: Sequence[CurrentAmpWithAutoGain],
+        name: str = "",
     ):
         """Configure the current amplifier scaler card.
 
@@ -45,9 +39,11 @@ class CurrentAmpScalerCard(ScalerCard[ChannelsT]):
             channels: Device holding the card channels, e.g. a custom device of
                 :class:`CurrentAmpChannel` and plain counter channels.
             controller: Controller of the scaler card the channels belong to.
+            auto_gain_channels: The channels of ``channels`` whose amplifier gain can
+                be optimised on trigger.
             name: Name of the device.
         """
-        self._current_amp_channels = _find_current_amp_channels(channels)
+        self._auto_gain_channels = list(auto_gain_channels)
         super().__init__(channels=channels, controller=controller, name=name)
 
     async def auto_gain(self, channels: list[CurrentAmpWithAutoGain]) -> None:
@@ -78,11 +74,11 @@ class CurrentAmpScalerCard(ScalerCard[ChannelsT]):
         The final count taken during optimisation is used as the acquisition.
         """
         auto_modes = await asyncio.gather(
-            *(c.auto_mode.get_value() for c in self._current_amp_channels)
+            *(c.auto_mode.get_value() for c in self._auto_gain_channels)
         )
         auto_channels = [
             c
-            for c, auto in zip(self._current_amp_channels, auto_modes, strict=True)
+            for c, auto in zip(self._auto_gain_channels, auto_modes, strict=True)
             if auto
         ]
         if auto_channels:

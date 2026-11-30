@@ -36,11 +36,13 @@ async def electromagnet_card(
     scaler_controller: Struck32ChannelScaler, amps: tuple[SR570, SR570, SR570]
 ) -> CurrentAmpScalerCard[ElectromagnetScalerChannels]:
     async with init_devices(mock=True):
+        channels = ElectromagnetScalerChannels(
+            scaler_controller, *amps, upperlimit=4.8, lowerlimit=0.4
+        )
         electromagnet_card = CurrentAmpScalerCard(
-            channels=ElectromagnetScalerChannels(
-                scaler_controller, *amps, upperlimit=4.8, lowerlimit=0.4
-            ),
+            channels=channels,
             controller=scaler_controller,
+            auto_gain_channels=[channels.mon, channels.tey, channels.fy],
         )
     return electromagnet_card
 
@@ -50,11 +52,13 @@ async def hfm_card(
     scaler_controller: Struck32ChannelScaler, amps: tuple[SR570, SR570, SR570]
 ) -> CurrentAmpScalerCard[HfmScalerChannels]:
     async with init_devices(mock=True):
+        channels = HfmScalerChannels(
+            scaler_controller, *amps, upperlimit=4.8, lowerlimit=0.4
+        )
         hfm_card = CurrentAmpScalerCard(
-            channels=HfmScalerChannels(
-                scaler_controller, *amps, upperlimit=4.8, lowerlimit=0.4
-            ),
+            channels=channels,
             controller=scaler_controller,
+            auto_gain_channels=[channels.tey, channels.fy, channels.fy2],
         )
     return hfm_card
 

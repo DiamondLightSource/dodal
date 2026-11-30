@@ -86,16 +86,18 @@ def electromagnet_scaler_card(
     em_sr570_tey: SR570,
     em_sr570_fy: SR570,
 ) -> CurrentAmpScalerCard[ElectromagnetScalerChannels]:
+    channels = ElectromagnetScalerChannels(
+        electromagnet_scaler_card_controller,
+        mon_amp=mirror6_sr570,
+        tey_amp=em_sr570_tey,
+        fy_amp=em_sr570_fy,
+        upperlimit=4.8,
+        lowerlimit=0.4,
+    )
     return CurrentAmpScalerCard(
-        channels=ElectromagnetScalerChannels(
-            electromagnet_scaler_card_controller,
-            mon_amp=mirror6_sr570,
-            tey_amp=em_sr570_tey,
-            fy_amp=em_sr570_fy,
-            upperlimit=4.8,
-            lowerlimit=0.4,
-        ),
+        channels=channels,
         controller=electromagnet_scaler_card_controller,
+        auto_gain_channels=[channels.mon, channels.tey, channels.fy],
     )
 
 
@@ -179,16 +181,18 @@ def hfm_scaler_card(
     hfm_sr570_diode_1: SR570,
     hfm_sr570_diode_2: SR570,
 ) -> CurrentAmpScalerCard[HfmScalerChannels]:
+    channels = HfmScalerChannels(
+        hfm_scaler_card_controller,
+        tey_amp=hfm_sr570_tey,
+        fy_amp=hfm_sr570_diode_1,
+        fy2_amp=hfm_sr570_diode_2,
+        upperlimit=4.8,
+        lowerlimit=0.4,
+    )
     return CurrentAmpScalerCard(
-        channels=HfmScalerChannels(
-            hfm_scaler_card_controller,
-            tey_amp=hfm_sr570_tey,
-            fy_amp=hfm_sr570_diode_1,
-            fy2_amp=hfm_sr570_diode_2,
-            upperlimit=4.8,
-            lowerlimit=0.4,
-        ),
+        channels=channels,
         controller=hfm_scaler_card_controller,
+        auto_gain_channels=[channels.tey, channels.fy, channels.fy2],
     )
 
 

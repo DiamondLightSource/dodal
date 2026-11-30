@@ -97,8 +97,11 @@ async def det(
     controller: Struck32ChannelScaler, amp_a: FemtoDDPCA, amp_b: FemtoDDPCA
 ) -> CurrentAmpScalerCard[TwoAmpChannels]:
     async with init_devices(mock=True):
+        channels = TwoAmpChannels(controller, amp_a, amp_b)
         det = CurrentAmpScalerCard(
-            channels=TwoAmpChannels(controller, amp_a, amp_b), controller=controller
+            channels=channels,
+            controller=controller,
+            auto_gain_channels=[channels.a, channels.b],
         )
     return det
 

@@ -75,11 +75,13 @@ async def mock_femto_struck_scaler_detector(
     mock_femto: FemtoDDPCA,
 ) -> CurrentAmpScalerCard[CurrentAmpChannel]:
     async with init_devices(mock=True):
+        channel = CurrentAmpChannel(
+            mock_femto, mock_struck_scaler.voltage, upperlimit=8.8, lowerlimit=0.68
+        )
         mock_femto_struck_scaler_detector = CurrentAmpScalerCard(
-            channels=CurrentAmpChannel(
-                mock_femto, mock_struck_scaler.voltage, upperlimit=8.8, lowerlimit=0.68
-            ),
+            channels=channel,
             controller=mock_scaler_controller,
+            auto_gain_channels=[channel],
         )
     return mock_femto_struck_scaler_detector
 

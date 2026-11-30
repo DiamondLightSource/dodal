@@ -152,16 +152,18 @@ def rasor_sr570() -> RasorSR570:
 def rasor_sr570_scaler_det(
     rasor_scaler_controller: Struck32ChannelScaler, rasor_sr570: RasorSR570
 ) -> CurrentAmpScalerCard[RasorScalerChannels]:
+    channels = RasorScalerChannels(
+        rasor_scaler_controller,
+        rasor_sr570.ca1,
+        rasor_sr570.ca2,
+        rasor_sr570.ca3,
+        upperlimit=4.8,
+        lowerlimit=0.4,
+    )
     return CurrentAmpScalerCard(
-        channels=RasorScalerChannels(
-            rasor_scaler_controller,
-            rasor_sr570.ca1,
-            rasor_sr570.ca2,
-            rasor_sr570.ca3,
-            upperlimit=4.8,
-            lowerlimit=0.4,
-        ),
+        channels=channels,
         controller=rasor_scaler_controller,
+        auto_gain_channels=[channels.det, channels.fluo, channels.drain],
     )
 
 
@@ -169,14 +171,16 @@ def rasor_sr570_scaler_det(
 def rasor_femto_scaler_det(
     rasor_scaler_controller: Struck32ChannelScaler, rasor_femto: RasorFemto
 ) -> CurrentAmpScalerCard[RasorScalerChannels]:
+    channels = RasorScalerChannels(
+        rasor_scaler_controller,
+        rasor_femto.ca1,
+        rasor_femto.ca2,
+        rasor_femto.ca3,
+        upperlimit=8.8,
+        lowerlimit=0.68,
+    )
     return CurrentAmpScalerCard(
-        channels=RasorScalerChannels(
-            rasor_scaler_controller,
-            rasor_femto.ca1,
-            rasor_femto.ca2,
-            rasor_femto.ca3,
-            upperlimit=8.8,
-            lowerlimit=0.68,
-        ),
+        channels=channels,
         controller=rasor_scaler_controller,
+        auto_gain_channels=[channels.det, channels.fluo, channels.drain],
     )

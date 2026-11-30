@@ -209,9 +209,6 @@ class CurrentAmpChannel(CurrentAmpWithAutoGain):
     The gain is passed through to the wrapped amplifier, so setting it (or stepping it
     during optimisation) changes the amplifier gain, using the amplifier's own default
     step sizes.
-
-    Attributes:
-        current_amp (CurrentAmp): The wrapped current amplifier.
     """
 
     def __init__(
@@ -250,18 +247,14 @@ class CurrentAmpChannel(CurrentAmpWithAutoGain):
             name=name,
         )
 
-    @property
-    def current_amp(self) -> CurrentAmp:
-        return self._current_amp_ref()
-
     async def increase_gain(self, value: int | None = None) -> bool:
         """Increase the wrapped amplifier's gain, using its default step if not
         given.
         """
-        return await self.current_amp.increase_gain(value)
+        return await self._current_amp_ref().increase_gain(value)
 
     async def decrease_gain(self, value: int | None = None) -> bool:
         """Decrease the wrapped amplifier's gain, using its default step if not
         given.
         """
-        return await self.current_amp.decrease_gain(value)
+        return await self._current_amp_ref().decrease_gain(value)

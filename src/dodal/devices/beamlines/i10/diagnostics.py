@@ -222,15 +222,17 @@ class I10Diagnostic5ADet(Device):
         )
         self.drain_current_amp = FemtoDDPCA(prefix=prefix + "IAMP-06:", suffix="GAIN")
         self.diode_current_amp = FemtoDDPCA(prefix=prefix + "IAMP-05:", suffix="GAIN")
+        channels = I10Diagnostic5AChannels(
+            self.scaler,
+            self.drain_current_amp,
+            self.diode_current_amp,
+            upperlimit=8.8,
+            lowerlimit=0.68,
+        )
         self.det = CurrentAmpScalerCard(
-            channels=I10Diagnostic5AChannels(
-                self.scaler,
-                self.drain_current_amp,
-                self.diode_current_amp,
-                upperlimit=8.8,
-                lowerlimit=0.68,
-            ),
+            channels=channels,
             controller=self.scaler,
+            auto_gain_channels=[channels.drain, channels.diode],
         )
         super().__init__(name=name)
 
