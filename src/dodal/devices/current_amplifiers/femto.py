@@ -72,10 +72,6 @@ class FemtoDDPCA(CurrentAmp, Generic[EnumTypesT]):
         gain (SignalRW[float]): Derived current-to-voltage sensitivity in V/A.
         gain_enum (SignalRW[Femto3xxGainTable]): EPICS signal controlling the amplifier
             gain setting via enum.
-        upperlimit (SignalRW[float]): Upper output voltage threshold in V used by
-            automatic gain adjustment.
-        lowerlimit (SignalRW[float]): Lower output voltage threshold in V used by
-            automatic gain adjustment.
     """
 
     def __init__(
@@ -87,8 +83,6 @@ class FemtoDDPCA(CurrentAmp, Generic[EnumTypesT]):
             EnumTypesT, float
         ] = DEFAULT_FEMTO3XX_GAIN_TO_VALUE,
         raise_timetable: type[Enum] = Femto3xxRaiseTime,
-        upperlimit: float = 8.8,
-        lowerlimit: float = 0.68,
         default_increase_gain: int = 1,
         default_decrease_gain: int = 1,
         name: str = "",
@@ -102,10 +96,6 @@ class FemtoDDPCA(CurrentAmp, Generic[EnumTypesT]):
             gain_to_value_config: Mapping of gain enum members to sensitivity values in V/A.
             raise_timetable: Table defining the settling time associated with each gain
                 setting.
-            upperlimit: Upper output voltage threshold in V for automatic gain
-                adjustment.
-            lowerlimit: Lower output voltage threshold in V for automatic gain
-                adjustment.
             default_increase_gain: When calling increase_gain method with no args, what
                 default value to use.
             default_decrease_gain: When calling decrease_gain method with no args, what
@@ -131,8 +121,6 @@ class FemtoDDPCA(CurrentAmp, Generic[EnumTypesT]):
                 gain_enum=self.gain_enum,
             )
         super().__init__(
-            upperlimit=upperlimit,
-            lowerlimit=lowerlimit,
             default_increase_gain=default_increase_gain,
             default_decrease_gain=default_decrease_gain,
             name=name,

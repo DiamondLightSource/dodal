@@ -37,7 +37,9 @@ async def electromagnet_card(
 ) -> CurrentAmpScalerCard[ElectromagnetScalerChannels]:
     async with init_devices(mock=True):
         electromagnet_card = CurrentAmpScalerCard(
-            channels=ElectromagnetScalerChannels(scaler_controller, *amps),
+            channels=ElectromagnetScalerChannels(
+                scaler_controller, *amps, upperlimit=4.8, lowerlimit=0.4
+            ),
             controller=scaler_controller,
         )
     return electromagnet_card
@@ -49,7 +51,9 @@ async def hfm_card(
 ) -> CurrentAmpScalerCard[HfmScalerChannels]:
     async with init_devices(mock=True):
         hfm_card = CurrentAmpScalerCard(
-            channels=HfmScalerChannels(scaler_controller, *amps),
+            channels=HfmScalerChannels(
+                scaler_controller, *amps, upperlimit=4.8, lowerlimit=0.4
+            ),
             controller=scaler_controller,
         )
     return hfm_card
@@ -84,16 +88,23 @@ async def test_hfm_card_reads_currents_and_plain_counts(
     )
 
 
-async def test_card_configuration_has_integration_time_and_auto_modes(
+async def test_card_configuration_has_integration_time_and_auto_gain_settings(
     hfm_card: CurrentAmpScalerCard[HfmScalerChannels],
 ):
+    channel_config = {
+        f"hfm_card-channel-{channel}-{setting}": partial_reading(value)
+        for channel in ("tey", "fy", "fy2")
+        for setting, value in (
+            ("auto_mode", True),
+            ("upperlimit", 4.8),
+            ("lowerlimit", 0.4),
+        )
+    }
     await assert_configuration(
         hfm_card,
         {
             "scaler_controller-integration_time": partial_reading(1.0),
-            "hfm_card-channel-tey-auto_mode": partial_reading(True),
-            "hfm_card-channel-fy-auto_mode": partial_reading(True),
-            "hfm_card-channel-fy2-auto_mode": partial_reading(True),
+            **channel_config,
         },
     )
 

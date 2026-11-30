@@ -57,8 +57,6 @@ async def mock_sr570(prefix: str = "BLXX-EA-DET-007:", suffix: str = "Gain") -> 
             prefix,
             suffix=suffix,
             raise_timetable=MockSR570RaiseTimeTable,
-            upperlimit=4.7,
-            lowerlimit=0.4,
         )
     return mock_sr570
 
@@ -89,7 +87,9 @@ async def mock_sr570_struck_scaler_detector(
 ) -> CurrentAmpScalerCard[CurrentAmpChannel]:
     async with init_devices(mock=True):
         mock_sr570_struck_scaler_detector = CurrentAmpScalerCard(
-            channels=CurrentAmpChannel(mock_sr570, mock_struck_scaler.voltage),
+            channels=CurrentAmpChannel(
+                mock_sr570, mock_struck_scaler.voltage, upperlimit=4.7, lowerlimit=0.4
+            ),
             controller=mock_scaler_controller,
         )
     return mock_sr570_struck_scaler_detector
@@ -230,13 +230,7 @@ async def test_sr570_read(mock_sr570: SR570):
 
 
 async def test_sr570_configutation(mock_sr570: SR570):
-    await assert_configuration(
-        mock_sr570,
-        {
-            "mock_sr570-lowerlimit": partial_reading(0.4),
-            "mock_sr570-upperlimit": partial_reading(4.7),
-        },
-    )
+    await assert_configuration(mock_sr570, {})
 
 
 @pytest.mark.parametrize(

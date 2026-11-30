@@ -76,7 +76,9 @@ async def mock_femto_struck_scaler_detector(
 ) -> CurrentAmpScalerCard[CurrentAmpChannel]:
     async with init_devices(mock=True):
         mock_femto_struck_scaler_detector = CurrentAmpScalerCard(
-            channels=CurrentAmpChannel(mock_femto, mock_struck_scaler.voltage),
+            channels=CurrentAmpChannel(
+                mock_femto, mock_struck_scaler.voltage, upperlimit=8.8, lowerlimit=0.68
+            ),
             controller=mock_scaler_controller,
         )
     return mock_femto_struck_scaler_detector
@@ -205,13 +207,7 @@ async def test_femto_read(mock_femto: FemtoDDPCA):
 
 
 async def test_femto_configutation(mock_femto: FemtoDDPCA):
-    await assert_configuration(
-        mock_femto,
-        {
-            "mock_femto-lowerlimit": partial_reading(0.68),
-            "mock_femto-upperlimit": partial_reading(8.8),
-        },
-    )
+    await assert_configuration(mock_femto, {})
 
 
 @pytest.mark.parametrize(

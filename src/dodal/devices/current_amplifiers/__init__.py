@@ -1,5 +1,5 @@
-from .current_amp_scaler_card import CurrentAmpChannel, CurrentAmpScalerCard
-from .current_amplifier import CurrentAmp
+from .current_amp_scaler_card import CurrentAmpScalerCard
+from .current_amplifier import CurrentAmp, CurrentAmpChannel, CurrentAmpWithAutoGain
 from .enz_locum import (
     EnzLocum,
     EnzLocumBiasSource,
@@ -34,6 +34,7 @@ __all__ = [
     "Femto3xxRaiseTime",
     "FemtoDDPCA",
     "CurrentAmp",
+    "CurrentAmpWithAutoGain",
     "CurrentAmpChannel",
     "CurrentAmpScalerCard",
     "SR570",

@@ -187,13 +187,25 @@ class I10Diagnostic5AChannels(StandardReadable):
         controller: Struck32ChannelScaler,
         drain_amp: CurrentAmp,
         diode_amp: CurrentAmp,
+        upperlimit: float,
+        lowerlimit: float,
         name: str = "",
     ) -> None:
         self.drain_counter = StruckScalerChannel(controller, suffix=".S17")
         self.diode_counter = StruckScalerChannel(controller, suffix=".S18")
         with self.add_children_as_readables():
-            self.drain = CurrentAmpChannel(drain_amp, self.drain_counter.voltage)
-            self.diode = CurrentAmpChannel(diode_amp, self.diode_counter.voltage)
+            self.drain = CurrentAmpChannel(
+                drain_amp,
+                self.drain_counter.voltage,
+                upperlimit=upperlimit,
+                lowerlimit=lowerlimit,
+            )
+            self.diode = CurrentAmpChannel(
+                diode_amp,
+                self.diode_counter.voltage,
+                upperlimit=upperlimit,
+                lowerlimit=lowerlimit,
+            )
         super().__init__(name)
 
 
@@ -212,7 +224,11 @@ class I10Diagnostic5ADet(Device):
         self.diode_current_amp = FemtoDDPCA(prefix=prefix + "IAMP-05:", suffix="GAIN")
         self.det = CurrentAmpScalerCard(
             channels=I10Diagnostic5AChannels(
-                self.scaler, self.drain_current_amp, self.diode_current_amp
+                self.scaler,
+                self.drain_current_amp,
+                self.diode_current_amp,
+                upperlimit=8.8,
+                lowerlimit=0.68,
             ),
             controller=self.scaler,
         )

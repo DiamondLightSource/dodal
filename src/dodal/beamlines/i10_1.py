@@ -92,6 +92,8 @@ def electromagnet_scaler_card(
             mon_amp=mirror6_sr570,
             tey_amp=em_sr570_tey,
             fy_amp=em_sr570_fy,
+            upperlimit=4.8,
+            lowerlimit=0.4,
         ),
         controller=electromagnet_scaler_card_controller,
     )
@@ -183,6 +185,8 @@ def hfm_scaler_card(
             tey_amp=hfm_sr570_tey,
             fy_amp=hfm_sr570_diode_1,
             fy2_amp=hfm_sr570_diode_2,
+            upperlimit=4.8,
+            lowerlimit=0.4,
         ),
         controller=hfm_scaler_card_controller,
     )

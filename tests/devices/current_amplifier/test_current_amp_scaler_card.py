@@ -53,8 +53,12 @@ class TwoAmpChannels(StandardReadable):
         self.b_counter = StruckScalerChannel(controller, ".S3")
         with self.add_children_as_readables():
             self.mon = StruckScalerChannel(controller, suffix=".S1")
-            self.a = CurrentAmpChannel(amp_a, self.a_counter.voltage)
-            self.b = CurrentAmpChannel(amp_b, self.b_counter.voltage)
+            self.a = CurrentAmpChannel(
+                amp_a, self.a_counter.voltage, upperlimit=8.8, lowerlimit=0.68
+            )
+            self.b = CurrentAmpChannel(
+                amp_b, self.b_counter.voltage, upperlimit=8.8, lowerlimit=0.68
+            )
         super().__init__(name)
 
 

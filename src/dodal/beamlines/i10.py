@@ -154,7 +154,12 @@ def rasor_sr570_scaler_det(
 ) -> CurrentAmpScalerCard[RasorScalerChannels]:
     return CurrentAmpScalerCard(
         channels=RasorScalerChannels(
-            rasor_scaler_controller, rasor_sr570.ca1, rasor_sr570.ca2, rasor_sr570.ca3
+            rasor_scaler_controller,
+            rasor_sr570.ca1,
+            rasor_sr570.ca2,
+            rasor_sr570.ca3,
+            upperlimit=4.8,
+            lowerlimit=0.4,
         ),
         controller=rasor_scaler_controller,
     )
@@ -166,7 +171,12 @@ def rasor_femto_scaler_det(
 ) -> CurrentAmpScalerCard[RasorScalerChannels]:
     return CurrentAmpScalerCard(
         channels=RasorScalerChannels(
-            rasor_scaler_controller, rasor_femto.ca1, rasor_femto.ca2, rasor_femto.ca3
+            rasor_scaler_controller,
+            rasor_femto.ca1,
+            rasor_femto.ca2,
+            rasor_femto.ca3,
+            upperlimit=8.8,
+            lowerlimit=0.68,
         ),
         controller=rasor_scaler_controller,
     )

@@ -18,15 +18,32 @@ class ElectromagnetScalerChannels(StandardReadable):
         mon_amp: CurrentAmp,
         tey_amp: CurrentAmp,
         fy_amp: CurrentAmp,
+        upperlimit: float,
+        lowerlimit: float,
         name: str = "",
     ) -> None:
         self.mon_counter = StruckScalerChannel(controller, suffix=".S17")
         self.tey_counter = StruckScalerChannel(controller, suffix=".S18")
         self.fy_counter = StruckScalerChannel(controller, suffix=".S19")
         with self.add_children_as_readables():
-            self.mon = CurrentAmpChannel(mon_amp, self.mon_counter.voltage)
-            self.tey = CurrentAmpChannel(tey_amp, self.tey_counter.voltage)
-            self.fy = CurrentAmpChannel(fy_amp, self.fy_counter.voltage)
+            self.mon = CurrentAmpChannel(
+                mon_amp,
+                self.mon_counter.voltage,
+                upperlimit=upperlimit,
+                lowerlimit=lowerlimit,
+            )
+            self.tey = CurrentAmpChannel(
+                tey_amp,
+                self.tey_counter.voltage,
+                upperlimit=upperlimit,
+                lowerlimit=lowerlimit,
+            )
+            self.fy = CurrentAmpChannel(
+                fy_amp,
+                self.fy_counter.voltage,
+                upperlimit=upperlimit,
+                lowerlimit=lowerlimit,
+            )
             self.fy2 = StruckScalerChannel(controller, suffix=".S20")
         super().__init__(name)
 
@@ -45,6 +62,8 @@ class HfmScalerChannels(StandardReadable):
         tey_amp: CurrentAmp,
         fy_amp: CurrentAmp,
         fy2_amp: CurrentAmp,
+        upperlimit: float,
+        lowerlimit: float,
         name: str = "",
     ) -> None:
         self.tey_counter = StruckScalerChannel(controller, suffix=".S18")
@@ -52,7 +71,22 @@ class HfmScalerChannels(StandardReadable):
         self.fy2_counter = StruckScalerChannel(controller, suffix=".S20")
         with self.add_children_as_readables():
             self.mon = StruckScalerChannel(controller, suffix=".S17")
-            self.tey = CurrentAmpChannel(tey_amp, self.tey_counter.voltage)
-            self.fy = CurrentAmpChannel(fy_amp, self.fy_counter.voltage)
-            self.fy2 = CurrentAmpChannel(fy2_amp, self.fy2_counter.voltage)
+            self.tey = CurrentAmpChannel(
+                tey_amp,
+                self.tey_counter.voltage,
+                upperlimit=upperlimit,
+                lowerlimit=lowerlimit,
+            )
+            self.fy = CurrentAmpChannel(
+                fy_amp,
+                self.fy_counter.voltage,
+                upperlimit=upperlimit,
+                lowerlimit=lowerlimit,
+            )
+            self.fy2 = CurrentAmpChannel(
+                fy2_amp,
+                self.fy2_counter.voltage,
+                upperlimit=upperlimit,
+                lowerlimit=lowerlimit,
+            )
         super().__init__(name)
