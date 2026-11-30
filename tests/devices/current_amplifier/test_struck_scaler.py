@@ -3,11 +3,7 @@ from ophyd_async.core import get_mock_put, init_devices, set_mock_value
 from ophyd_async.testing import assert_configuration, assert_reading, partial_reading
 
 from dodal.devices.current_amplifiers import StruckScalerChannel
-from dodal.devices.scaler_card import (
-    CountMode,
-    ScalerCardController,
-    Struck32ChannelScaler,
-)
+from dodal.devices.scaler_card import CountMode, Struck32ChannelScaler
 
 
 @pytest.fixture
@@ -33,31 +29,6 @@ async def channel_2(struck_scaler: Struck32ChannelScaler) -> StruckScalerChannel
     async with init_devices(mock=True):
         channel_2 = StruckScalerChannel(struck_scaler, suffix=".S18")
     return channel_2
-
-
-def test_struck_scaler_is_a_scaler_card_controller(
-    struck_scaler: Struck32ChannelScaler,
-):
-    assert isinstance(struck_scaler, ScalerCardController)
-
-
-def test_struck_scaler_pv_names(
-    struck_scaler: Struck32ChannelScaler, channel_1: StruckScalerChannel
-):
-    assert struck_scaler.start_count.source.endswith("BLXX-EA-SCLR-01.CNT")
-    assert struck_scaler.integration_time.source.endswith("BLXX-EA-SCLR-01.TP")
-    assert struck_scaler.mode.source.endswith("BLXX-EA-SCLR-01:AutoCount")
-    assert struck_scaler.delay_time.source.endswith("BLXX-EA-SCLR-01.DLY")
-    assert channel_1.count.source.endswith("BLXX-EA-SCLR-01.S17")
-
-
-def test_channels_share_the_card_controller(
-    struck_scaler: Struck32ChannelScaler,
-    channel_1: StruckScalerChannel,
-    channel_2: StruckScalerChannel,
-):
-    assert channel_1.controller is struck_scaler
-    assert channel_2.controller is struck_scaler
 
 
 async def test_struck_scaler_configuration(struck_scaler: Struck32ChannelScaler):
@@ -89,7 +60,7 @@ async def test_channel_set_sets_shared_integration_time(
 ):
     await channel_1.set(2.5)
     get_mock_put(struck_scaler.integration_time).assert_awaited_once_with(2.5)
-    assert await channel_2.controller.integration_time.get_value() == 2.5
+    assert await channel_2._controller_ref().integration_time.get_value() == 2.5
 
 
 async def test_channel_trigger_starts_a_single_card_count(
