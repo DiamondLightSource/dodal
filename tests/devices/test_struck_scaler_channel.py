@@ -2,8 +2,11 @@ import pytest
 from ophyd_async.core import get_mock_put, init_devices, set_mock_value
 from ophyd_async.testing import assert_configuration, assert_reading, partial_reading
 
-from dodal.devices.current_amplifiers import StruckScalerChannel
-from dodal.devices.scaler_card import CountMode, Struck32ChannelScaler
+from dodal.devices.scaler_card import (
+    CountMode,
+    Struck32ChannelScaler,
+    StruckScalerChannel,
+)
 
 
 @pytest.fixture

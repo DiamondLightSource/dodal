@@ -19,13 +19,14 @@ from dodal.devices.current_amplifiers import (
     SR570,
     SR570_GAIN_CONFIGURATION,
     CurrentAmpChannel,
-    CurrentAmpDet,
+    CurrentAmpScalerCard,
     SR570FineGainTable,
     SR570GainTable,
-    StruckScalerChannel,
 )
-from dodal.devices.current_amplifiers.current_amplifier_detector import CurrentAmpDet
-from dodal.devices.scaler_card import Struck32ChannelScaler
+from dodal.devices.current_amplifiers.current_amp_scaler_card import (
+    CurrentAmpScalerCard,
+)
+from dodal.devices.scaler_card import Struck32ChannelScaler, StruckScalerChannel
 
 
 class MockSR570RaiseTimeTable(float, Enum):
@@ -85,9 +86,9 @@ async def mock_sr570_struck_scaler_detector(
     mock_scaler_controller: Struck32ChannelScaler,
     mock_struck_scaler: StruckScalerChannel,
     mock_sr570: SR570,
-) -> CurrentAmpDet[CurrentAmpChannel]:
+) -> CurrentAmpScalerCard[CurrentAmpChannel]:
     async with init_devices(mock=True):
-        mock_sr570_struck_scaler_detector = CurrentAmpDet(
+        mock_sr570_struck_scaler_detector = CurrentAmpScalerCard(
             channels=CurrentAmpChannel(mock_sr570, mock_struck_scaler.voltage),
             controller=mock_scaler_controller,
         )
@@ -252,7 +253,7 @@ async def test_sr570_configutation(mock_sr570: SR570):
 async def test_sr570_struck_scaler_read(
     run_engine: RunEngine,
     run_engine_documents: Mapping[str, list[dict]],
-    mock_sr570_struck_scaler_detector: CurrentAmpDet[CurrentAmpChannel],
+    mock_sr570_struck_scaler_detector: CurrentAmpScalerCard[CurrentAmpChannel],
     mock_struck_scaler: StruckScalerChannel,
     mock_scaler_controller: Struck32ChannelScaler,
     mock_sr570: SR570,
@@ -291,7 +292,7 @@ async def test_sr570_struck_scaler_read(
 async def test_sr570_struck_scaler_read_with_autogain(
     run_engine: RunEngine,
     run_engine_documents: Mapping[str, list[dict]],
-    mock_sr570_struck_scaler_detector: CurrentAmpDet[CurrentAmpChannel],
+    mock_sr570_struck_scaler_detector: CurrentAmpScalerCard[CurrentAmpChannel],
     mock_struck_scaler: StruckScalerChannel,
     mock_scaler_controller: Struck32ChannelScaler,
     gain: float,
@@ -331,7 +332,7 @@ async def test_sr570_struck_scaler_read_with_autogain(
 )
 async def test_sr570_struck_scaler_trigger_does_not_double_count(
     run_engine: RunEngine,
-    mock_sr570_struck_scaler_detector: CurrentAmpDet[CurrentAmpChannel],
+    mock_sr570_struck_scaler_detector: CurrentAmpScalerCard[CurrentAmpChannel],
     mock_struck_scaler: StruckScalerChannel,
     mock_scaler_controller: Struck32ChannelScaler,
     auto_mode: bool,
@@ -360,7 +361,7 @@ async def test_sr570_struck_scaler_trigger_does_not_double_count(
 
 def test_sr570_struck_scaler_detector_set_sets_counter_integration_time(
     run_engine: RunEngine,
-    mock_sr570_struck_scaler_detector: CurrentAmpDet[CurrentAmpChannel],
+    mock_sr570_struck_scaler_detector: CurrentAmpScalerCard[CurrentAmpChannel],
     mock_struck_scaler: StruckScalerChannel,
     mock_scaler_controller: Struck32ChannelScaler,
 ):
@@ -371,7 +372,7 @@ def test_sr570_struck_scaler_detector_set_sets_counter_integration_time(
 async def test_sr570_struck_scaler_auto_gain_takes_final_count_when_attempts_exhausted(
     run_engine: RunEngine,
     run_engine_documents: Mapping[str, list[dict]],
-    mock_sr570_struck_scaler_detector: CurrentAmpDet[CurrentAmpChannel],
+    mock_sr570_struck_scaler_detector: CurrentAmpScalerCard[CurrentAmpChannel],
     mock_struck_scaler: StruckScalerChannel,
     mock_scaler_controller: Struck32ChannelScaler,
     caplog: pytest.LogCaptureFixture,

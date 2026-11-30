@@ -6,7 +6,7 @@ from dodal.devices.beamlines.i10_1 import (
     ElectromagnetScalerChannels,
     HfmScalerChannels,
 )
-from dodal.devices.current_amplifiers import SR570, CurrentAmpDet
+from dodal.devices.current_amplifiers import SR570, CurrentAmpScalerCard
 from dodal.devices.scaler_card import CountMode, Struck32ChannelScaler
 
 
@@ -34,9 +34,9 @@ async def amps() -> tuple[SR570, SR570, SR570]:
 @pytest.fixture
 async def electromagnet_card(
     scaler_controller: Struck32ChannelScaler, amps: tuple[SR570, SR570, SR570]
-) -> CurrentAmpDet[ElectromagnetScalerChannels]:
+) -> CurrentAmpScalerCard[ElectromagnetScalerChannels]:
     async with init_devices(mock=True):
-        electromagnet_card = CurrentAmpDet(
+        electromagnet_card = CurrentAmpScalerCard(
             channels=ElectromagnetScalerChannels(scaler_controller, *amps),
             controller=scaler_controller,
         )
@@ -46,9 +46,9 @@ async def electromagnet_card(
 @pytest.fixture
 async def hfm_card(
     scaler_controller: Struck32ChannelScaler, amps: tuple[SR570, SR570, SR570]
-) -> CurrentAmpDet[HfmScalerChannels]:
+) -> CurrentAmpScalerCard[HfmScalerChannels]:
     async with init_devices(mock=True):
-        hfm_card = CurrentAmpDet(
+        hfm_card = CurrentAmpScalerCard(
             channels=HfmScalerChannels(scaler_controller, *amps),
             controller=scaler_controller,
         )
@@ -56,7 +56,7 @@ async def hfm_card(
 
 
 async def test_electromagnet_card_reads_currents_and_plain_counts(
-    electromagnet_card: CurrentAmpDet[ElectromagnetScalerChannels],
+    electromagnet_card: CurrentAmpScalerCard[ElectromagnetScalerChannels],
 ):
     set_mock_value(electromagnet_card.channel.fy2.count, 7.0)
     await assert_reading(
@@ -71,7 +71,7 @@ async def test_electromagnet_card_reads_currents_and_plain_counts(
 
 
 async def test_hfm_card_reads_currents_and_plain_counts(
-    hfm_card: CurrentAmpDet[HfmScalerChannels],
+    hfm_card: CurrentAmpScalerCard[HfmScalerChannels],
 ):
     await assert_reading(
         hfm_card,
@@ -85,7 +85,7 @@ async def test_hfm_card_reads_currents_and_plain_counts(
 
 
 async def test_card_configuration_has_integration_time_and_auto_modes(
-    hfm_card: CurrentAmpDet[HfmScalerChannels],
+    hfm_card: CurrentAmpScalerCard[HfmScalerChannels],
 ):
     await assert_configuration(
         hfm_card,
@@ -100,7 +100,7 @@ async def test_card_configuration_has_integration_time_and_auto_modes(
 
 async def test_card_trigger_counts_once_without_auto_gain(
     scaler_controller: Struck32ChannelScaler,
-    hfm_card: CurrentAmpDet[HfmScalerChannels],
+    hfm_card: CurrentAmpScalerCard[HfmScalerChannels],
 ):
     for channel in [hfm_card.channel.tey, hfm_card.channel.fy, hfm_card.channel.fy2]:
         set_mock_value(channel.auto_mode, False)
@@ -110,7 +110,7 @@ async def test_card_trigger_counts_once_without_auto_gain(
 
 async def test_card_stage_sets_controller_mode(
     scaler_controller: Struck32ChannelScaler,
-    hfm_card: CurrentAmpDet[HfmScalerChannels],
+    hfm_card: CurrentAmpScalerCard[HfmScalerChannels],
 ):
     await hfm_card.stage()
     assert await scaler_controller.mode.get_value() == CountMode.ONE_SHOT

@@ -1,11 +1,7 @@
 from ophyd_async.core import StandardReadable
 
-from dodal.devices.current_amplifiers import (
-    CurrentAmp,
-    CurrentAmpChannel,
-    StruckScalerChannel,
-)
-from dodal.devices.scaler_card import Struck32ChannelScaler
+from dodal.devices.current_amplifiers import CurrentAmp, CurrentAmpChannel
+from dodal.devices.scaler_card import Struck32ChannelScaler, StruckScalerChannel
 
 
 class RasorScalerChannels(StandardReadable):
@@ -13,7 +9,7 @@ class RasorScalerChannels(StandardReadable):
 
     The detector, fluorescence and drain channels are fed by current amplifiers and
     read as currents; the monitor channel is read as counts. To be used as the
-    channels of a :class:`dodal.devices.current_amplifiers.CurrentAmpDet` with the
+    channels of a :class:`dodal.devices.current_amplifiers.CurrentAmpScalerCard` with the
     same controller.
     """
 

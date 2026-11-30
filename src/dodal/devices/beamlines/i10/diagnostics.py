@@ -6,12 +6,15 @@ from ophyd_async.epics.core import epics_signal_r, epics_signal_rw
 from dodal.devices.current_amplifiers import (
     CurrentAmp,
     CurrentAmpChannel,
-    CurrentAmpDet,
+    CurrentAmpScalerCard,
     FemtoDDPCA,
-    StruckScalerChannel,
 )
 from dodal.devices.positioner import create_positioner
-from dodal.devices.scaler_card import CountMode, Struck32ChannelScaler
+from dodal.devices.scaler_card import (
+    CountMode,
+    Struck32ChannelScaler,
+    StruckScalerChannel,
+)
 from dodal.devices.single_trigger_detector import SingleTriggerDetector
 
 
@@ -207,7 +210,7 @@ class I10Diagnostic5ADet(Device):
         )
         self.drain_current_amp = FemtoDDPCA(prefix=prefix + "IAMP-06:", suffix="GAIN")
         self.diode_current_amp = FemtoDDPCA(prefix=prefix + "IAMP-05:", suffix="GAIN")
-        self.det = CurrentAmpDet(
+        self.det = CurrentAmpScalerCard(
             channels=I10Diagnostic5AChannels(
                 self.scaler, self.drain_current_amp, self.diode_current_amp
             ),

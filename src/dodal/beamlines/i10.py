@@ -25,7 +25,7 @@ from dodal.devices.beamlines.i10.rasor.rasor_motors import (
 )
 from dodal.devices.beamlines.i10.rasor.rasor_scaler_cards import RasorScalerChannels
 from dodal.devices.common_mirror import XYZPiezoCollimatingMirror
-from dodal.devices.current_amplifiers import CurrentAmpDet
+from dodal.devices.current_amplifiers import CurrentAmpScalerCard
 from dodal.devices.motors import XYStage, XYZStage
 from dodal.devices.scaler_card import CountMode, Struck32ChannelScaler
 from dodal.devices.temperature_controller import (
@@ -151,8 +151,8 @@ def rasor_sr570() -> RasorSR570:
 @devices.factory()
 def rasor_sr570_scaler_det(
     rasor_scaler_controller: Struck32ChannelScaler, rasor_sr570: RasorSR570
-) -> CurrentAmpDet[RasorScalerChannels]:
-    return CurrentAmpDet(
+) -> CurrentAmpScalerCard[RasorScalerChannels]:
+    return CurrentAmpScalerCard(
         channels=RasorScalerChannels(
             rasor_scaler_controller, rasor_sr570.ca1, rasor_sr570.ca2, rasor_sr570.ca3
         ),
@@ -163,8 +163,8 @@ def rasor_sr570_scaler_det(
 @devices.factory()
 def rasor_femto_scaler_det(
     rasor_scaler_controller: Struck32ChannelScaler, rasor_femto: RasorFemto
-) -> CurrentAmpDet[RasorScalerChannels]:
-    return CurrentAmpDet(
+) -> CurrentAmpScalerCard[RasorScalerChannels]:
+    return CurrentAmpScalerCard(
         channels=RasorScalerChannels(
             rasor_scaler_controller, rasor_femto.ca1, rasor_femto.ca2, rasor_femto.ca3
         ),

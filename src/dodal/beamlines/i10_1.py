@@ -11,7 +11,7 @@ from dodal.devices.beamlines.i10_1 import (
     HighFieldMagnetTemperatureController,
 )
 from dodal.devices.common_mirror import XYZPiezoCollimatingMirror
-from dodal.devices.current_amplifiers import SR570, CurrentAmpDet, FemtoDDPCA
+from dodal.devices.current_amplifiers import SR570, CurrentAmpScalerCard, FemtoDDPCA
 from dodal.devices.motors import XYPitchStage
 from dodal.devices.scaler_card import CountMode, Struck32ChannelScaler
 from dodal.devices.temperature_controller.lakeshore.lakeshore import Lakeshore336
@@ -85,8 +85,8 @@ def electromagnet_scaler_card(
     mirror6_sr570: SR570,
     em_sr570_tey: SR570,
     em_sr570_fy: SR570,
-) -> CurrentAmpDet[ElectromagnetScalerChannels]:
-    return CurrentAmpDet(
+) -> CurrentAmpScalerCard[ElectromagnetScalerChannels]:
+    return CurrentAmpScalerCard(
         channels=ElectromagnetScalerChannels(
             electromagnet_scaler_card_controller,
             mon_amp=mirror6_sr570,
@@ -176,8 +176,8 @@ def hfm_scaler_card(
     hfm_sr570_tey: SR570,
     hfm_sr570_diode_1: SR570,
     hfm_sr570_diode_2: SR570,
-) -> CurrentAmpDet[HfmScalerChannels]:
-    return CurrentAmpDet(
+) -> CurrentAmpScalerCard[HfmScalerChannels]:
+    return CurrentAmpScalerCard(
         channels=HfmScalerChannels(
             hfm_scaler_card_controller,
             tey_amp=hfm_sr570_tey,

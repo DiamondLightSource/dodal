@@ -27,7 +27,7 @@ class CurrentAmpChannel(StandardReadable):
 
     Converts the measured amplifier output voltage into the current at its input, in
     Amps, and provides a single automatic gain adjustment step. Triggering is done by
-    the :class:`CurrentAmpDet` the channel belongs to, so that one count of the
+    the :class:`CurrentAmpScalerCard` the channel belongs to, so that one count of the
     card serves all of its channels.
 
     Attributes:
@@ -124,8 +124,8 @@ def _find_current_amp_channels(device: Device) -> list[CurrentAmpChannel]:
 ChannelsT = TypeVar("ChannelsT", bound=Device)
 
 
-class CurrentAmpDet(ScalerCard[ChannelsT]):
-    """Scaler card detector whose channels are fed by current amplifiers.
+class CurrentAmpScalerCard(ScalerCard[ChannelsT]):
+    """Scaler card whose channels are fed by current amplifiers.
 
     A single detector for a physical card: every trigger counts the card once, so all
     of its channels are acquired together. Channels may be :class:`CurrentAmpChannel`
@@ -141,7 +141,7 @@ class CurrentAmpDet(ScalerCard[ChannelsT]):
     def __init__(
         self, channels: ChannelsT, controller: ScalerCardController, name: str = ""
     ):
-        """Configure the current amplifier detector.
+        """Configure the current amplifier scaler card.
 
         Args:
             channels: Device holding the card channels, e.g. a custom device of

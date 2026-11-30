@@ -1,5 +1,5 @@
+from .current_amp_scaler_card import CurrentAmpChannel, CurrentAmpScalerCard
 from .current_amplifier import CurrentAmp
-from .current_amplifier_detector import CurrentAmpChannel, CurrentAmpDet
 from .enz_locum import (
     EnzLocum,
     EnzLocumBiasSource,
@@ -21,7 +21,6 @@ from .sr570 import (
     SR570GainTable,
     SR570RaiseTimeTable,
 )
-from .struck_scaler_counter import StruckScalerChannel
 
 __all__ = [
     "EnzLocum",
@@ -36,11 +35,10 @@ __all__ = [
     "FemtoDDPCA",
     "CurrentAmp",
     "CurrentAmpChannel",
-    "CurrentAmpDet",
+    "CurrentAmpScalerCard",
     "SR570",
     "SR570_GAIN_CONFIGURATION",
     "SR570GainTable",
     "SR570FineGainTable",
     "SR570RaiseTimeTable",
-    "StruckScalerChannel",
 ]

@@ -1,11 +1,7 @@
 from ophyd_async.core import StandardReadable
 
-from dodal.devices.current_amplifiers import (
-    CurrentAmp,
-    CurrentAmpChannel,
-    StruckScalerChannel,
-)
-from dodal.devices.scaler_card import Struck32ChannelScaler
+from dodal.devices.current_amplifiers import CurrentAmp, CurrentAmpChannel
+from dodal.devices.scaler_card import Struck32ChannelScaler, StruckScalerChannel
 
 
 class ElectromagnetScalerChannels(StandardReadable):
@@ -13,7 +9,7 @@ class ElectromagnetScalerChannels(StandardReadable):
 
     The monitor, TEY and FY channels are fed by current amplifiers and read as
     currents; FY2 is read as counts. To be used as the channels of a
-    :class:`dodal.devices.current_amplifiers.CurrentAmpDet` with the same controller.
+    :class:`dodal.devices.current_amplifiers.CurrentAmpScalerCard` with the same controller.
     """
 
     def __init__(
@@ -40,7 +36,7 @@ class HfmScalerChannels(StandardReadable):
 
     The TEY, FY and FY2 channels are fed by current amplifiers and read as currents;
     the monitor channel is read as counts. To be used as the channels of a
-    :class:`dodal.devices.current_amplifiers.CurrentAmpDet` with the same controller.
+    :class:`dodal.devices.current_amplifiers.CurrentAmpScalerCard` with the same controller.
     """
 
     def __init__(
