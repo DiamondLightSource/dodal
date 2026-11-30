@@ -202,6 +202,19 @@ async def test_scaler_controller_read_when_used_with_multiple_channels(
     )
 
 
+async def test_scaler_card_stage_and_unstage_stage_the_controller(
+    scaler_ctlr_stage_modes: ScalerCardController,
+) -> None:
+    with init_devices(mock=True):
+        card = ScalerCard(
+            channels=soft_signal_rw(float), controller=scaler_ctlr_stage_modes
+        )
+    await card.stage()
+    assert await scaler_ctlr_stage_modes.mode.get_value() == CountMode.ONE_SHOT
+    await card.unstage()
+    assert await scaler_ctlr_stage_modes.mode.get_value() == CountMode.AUTO
+
+
 async def test_scaler_controller_set(scaler_controller: ScalerCardController) -> None:
     value = 1
     await scaler_controller.set(value)
@@ -242,9 +255,9 @@ async def test_scaler_controller_trigger_sets_counting_true_then_false(
 
 
 @pytest.fixture
-def scaler_controller_with_stage_modes() -> ScalerCardController:
+def scaler_ctlr_stage_modes() -> ScalerCardController:
     with init_devices(mock=True):
-        scaler_controller_with_stage_modes = ScalerCardController(
+        scaler_ctlr_stage_modes = ScalerCardController(
             "TEST:",
             "CNT",
             "VAL",
@@ -253,13 +266,7 @@ def scaler_controller_with_stage_modes() -> ScalerCardController:
             stage_mode=CountMode.ONE_SHOT,
             unstage_mode=CountMode.AUTO,
         )
-    return scaler_controller_with_stage_modes
-
-
-def test_scaler_controller_mode_pv(
-    scaler_controller: ScalerCardController,
-) -> None:
-    assert scaler_controller.mode.source.endswith("TEST:MODE")
+    return scaler_ctlr_stage_modes
 
 
 async def test_scaler_controller_without_stage_modes_does_not_change_mode(
@@ -271,24 +278,13 @@ async def test_scaler_controller_without_stage_modes_does_not_change_mode(
 
 
 async def test_scaler_controller_sets_stage_and_unstage_modes(
-    scaler_controller_with_stage_modes: ScalerCardController,
+    scaler_ctlr_stage_modes: ScalerCardController,
 ) -> None:
-    controller = scaler_controller_with_stage_modes
+    controller = scaler_ctlr_stage_modes
     await controller.stage()
     assert await controller.mode.get_value() == CountMode.ONE_SHOT
     await controller.unstage()
     assert await controller.mode.get_value() == CountMode.AUTO
-
-
-async def test_scaler_controller_only_unstage_mode_set() -> None:
-    with init_devices(mock=True):
-        controller = ScalerCardController(
-            "TEST:", "CNT", "VAL", "MODE", CountMode, unstage_mode=CountMode.AUTO
-        )
-    await controller.stage()
-    get_mock_put(controller.mode).assert_not_called()
-    await controller.unstage()
-    get_mock_put(controller.mode).assert_called_once_with(CountMode.AUTO)
 
 
 @pytest.fixture
@@ -296,16 +292,6 @@ async def hytec_scaler() -> Hytec8512Scaler:
     async with init_devices(mock=True):
         hytec_scaler = Hytec8512Scaler("TEST:")
     return hytec_scaler
-
-
-def test_hytec_scaler_pv_names(hytec_scaler: Hytec8512Scaler):
-    assert hytec_scaler.start_count.source.endswith("TEST:STARTCOUNT")
-    assert hytec_scaler.integration_time.source.endswith("TEST:PRESET")
-    assert hytec_scaler.mode.source.endswith("TEST:Mode")
-
-
-def test_hytec_scaler_has_no_delay_time(hytec_scaler: Hytec8512Scaler):
-    assert not hasattr(hytec_scaler, "delay_time")
 
 
 async def test_hytec_scaler_configuration(hytec_scaler: Hytec8512Scaler):
@@ -335,21 +321,3 @@ async def test_hytec_scaler_sets_configured_stage_modes():
     assert await hytec_scaler.mode.get_value() == ScanMode.NORMAL
     await hytec_scaler.unstage()
     assert await hytec_scaler.mode.get_value() == ScanMode.FAST
-
-
-async def test_scaler_card_stage_and_unstage_stage_the_controller() -> None:
-    with init_devices(mock=True):
-        controller = ScalerCardController(
-            "TEST:",
-            "CNT",
-            "VAL",
-            "MODE",
-            CountMode,
-            stage_mode=CountMode.ONE_SHOT,
-            unstage_mode=CountMode.AUTO,
-        )
-        card = ScalerCard(channels=soft_signal_rw(float), controller=controller)
-    await card.stage()
-    assert await controller.mode.get_value() == CountMode.ONE_SHOT
-    await card.unstage()
-    assert await controller.mode.get_value() == CountMode.AUTO

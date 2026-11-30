@@ -5,16 +5,14 @@ from ophyd_async.core import (
     AsyncStatus,
     Device,
     Reference,
+    SignalR,
     StandardReadable,
     StandardReadableFormat,
     derived_signal_r,
     soft_signal_rw,
 )
 
-from dodal.devices.current_amplifiers.current_amplifier import (
-    CurrentAmp,
-    CurrentAmpCounter,
-)
+from dodal.devices.current_amplifiers.current_amplifier import CurrentAmp
 from dodal.devices.scaler_card import ScalerCard, ScalerCardController
 from dodal.log import LOGGER
 
@@ -25,16 +23,15 @@ def _current_in(voltage: float, gain: float) -> float:
 
 
 class CurrentAmpChannel(StandardReadable):
-    """A counter channel fed by a current amplifier.
+    """A card channel fed by a current amplifier.
 
-    Converts the counter output voltage into the current at the amplifier input, in
+    Converts the measured amplifier output voltage into the current at its input, in
     Amps, and provides a single automatic gain adjustment step. Triggering is done by
     the :class:`CurrentAmpDet` the channel belongs to, so that one count of the
     card serves all of its channels.
 
     Attributes:
-        counter (CurrentAmpCounter): Counter channel acquiring the amplifier output.
-        current (SignalR[float]): Derived current in Amps, calculated from the counter
+        current (SignalR[float]): Derived current in Amps, calculated from the
             output voltage and the amplifier gain.
         auto_mode (SignalRW[bool]): Configuration signal controlling whether the
             amplifier gain is automatically optimised on trigger.
@@ -43,27 +40,29 @@ class CurrentAmpChannel(StandardReadable):
     def __init__(
         self,
         current_amp: CurrentAmp,
-        counter: CurrentAmpCounter,
+        voltage: SignalR[float],
         auto_mode: bool = True,
         name: str = "",
     ) -> None:
         """Configure the current amplifier channel.
 
         Args:
-            current_amp: Current amplifier feeding the counter, providing the gain and
-                output voltage limits for gain optimisation.
-            counter: Counter channel acquiring the current amplifier output.
+            current_amp: Current amplifier providing the gain and output voltage
+                limits for gain optimisation.
+            voltage: Signal giving the current amplifier output in V, updated by a
+                count of the card. The device that owns it must be connected
+                separately, e.g. as a sibling in the same channel group.
             auto_mode: Whether to automatically optimise the amplifier gain on
                 trigger.
             name: Name of the device.
         """
         self._current_amp_ref = Reference(current_amp)
-        self.counter = counter
+        self._voltage_ref = Reference(voltage)
         with self.add_children_as_readables():
             self.current = derived_signal_r(
                 _current_in,
                 derived_units="A",
-                voltage=counter.voltage,
+                voltage=voltage,
                 gain=current_amp.gain,
             )
         with self.add_children_as_readables(StandardReadableFormat.CONFIG_SIGNAL):
@@ -84,7 +83,7 @@ class CurrentAmpChannel(StandardReadable):
         upper_limit, lower_limit, voltage = await asyncio.gather(
             self.current_amp.upperlimit.get_value(),
             self.current_amp.lowerlimit.get_value(),
-            self.counter.voltage.get_value(),
+            self._voltage_ref().get_value(),
         )
         voltage = abs(voltage)
 

@@ -1,4 +1,4 @@
-from .current_amplifier import CurrentAmp, CurrentAmpCounter
+from .current_amplifier import CurrentAmp
 from .current_amplifier_detector import CurrentAmpChannel, CurrentAmpDet
 from .enz_locum import (
     EnzLocum,
@@ -35,7 +35,6 @@ __all__ = [
     "Femto3xxRaiseTime",
     "FemtoDDPCA",
     "CurrentAmp",
-    "CurrentAmpCounter",
     "CurrentAmpChannel",
     "CurrentAmpDet",
     "SR570",

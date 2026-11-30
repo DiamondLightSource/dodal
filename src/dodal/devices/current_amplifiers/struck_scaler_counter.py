@@ -1,11 +1,11 @@
 from ophyd_async.core import (
+    StandardReadable,
     StandardReadableFormat,
     derived_signal_r,
     soft_signal_r_and_setter,
 )
 from ophyd_async.epics.core import epics_signal_r
 
-from dodal.devices.current_amplifiers.current_amplifier import CurrentAmpCounter
 from dodal.devices.scaler_card import Struck32ChannelScaler
 
 COUNT_PER_VOLTAGE = 100000
@@ -19,14 +19,15 @@ def _voltage_per_sec(count_per_sec: float, count_per_volt: float) -> float:
     return count_per_sec / count_per_volt
 
 
-class StruckScalerChannel(CurrentAmpCounter):
+class StruckScalerChannel(StandardReadable):
     """A single channel of a :class:`Struck32ChannelScaler` card.
 
-    Counting is controlled by the card, normally via a :class:`ScalerCard` or
-    :class:`CurrentAmpDet` built with the same controller, so every channel on a card
-    shares the same integration time and count. The channel can be read on its own as
-    counts, or be fed by a current amplifier via :class:`CurrentAmpChannel`, using
-    its additional signals that convert between count and voltage.
+    Counting is controlled by the card, so every channel on a card shares the same
+    integration time and count. Channels are normally grouped in a custom device and
+    given to a :class:`ScalerCard` with the controller, which registers them with the
+    controller. A channel fed by a current amplifier can be read as a current by
+    giving its ``voltage`` to a :class:`CurrentAmpChannel`, used as a channel of a
+    :class:`CurrentAmpDet` with the same controller.
 
     Attributes:
         count (SignalR[float]): Scaler channel output.

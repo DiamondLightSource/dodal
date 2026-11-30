@@ -88,7 +88,7 @@ async def mock_sr570_struck_scaler_detector(
 ) -> CurrentAmpDet[CurrentAmpChannel]:
     async with init_devices(mock=True):
         mock_sr570_struck_scaler_detector = CurrentAmpDet(
-            channels=CurrentAmpChannel(mock_sr570, mock_struck_scaler),
+            channels=CurrentAmpChannel(mock_sr570, mock_struck_scaler.voltage),
             controller=mock_scaler_controller,
         )
     return mock_sr570_struck_scaler_detector

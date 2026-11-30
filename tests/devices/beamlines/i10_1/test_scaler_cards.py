@@ -23,17 +23,17 @@ async def scaler_controller() -> Struck32ChannelScaler:
 
 
 @pytest.fixture
-async def amps() -> list[SR570]:
+async def amps() -> tuple[SR570, SR570, SR570]:
     async with init_devices(mock=True):
         amp1 = SR570("BLXX-DI-IAMP-01:")
         amp2 = SR570("BLXX-DI-IAMP-02:")
         amp3 = SR570("BLXX-DI-IAMP-03:")
-    return [amp1, amp2, amp3]
+    return amp1, amp2, amp3
 
 
 @pytest.fixture
 async def electromagnet_card(
-    scaler_controller: Struck32ChannelScaler, amps: list[SR570]
+    scaler_controller: Struck32ChannelScaler, amps: tuple[SR570, SR570, SR570]
 ) -> CurrentAmpDet[ElectromagnetScalerChannels]:
     async with init_devices(mock=True):
         electromagnet_card = CurrentAmpDet(
@@ -45,7 +45,7 @@ async def electromagnet_card(
 
 @pytest.fixture
 async def hfm_card(
-    scaler_controller: Struck32ChannelScaler, amps: list[SR570]
+    scaler_controller: Struck32ChannelScaler, amps: tuple[SR570, SR570, SR570]
 ) -> CurrentAmpDet[HfmScalerChannels]:
     async with init_devices(mock=True):
         hfm_card = CurrentAmpDet(

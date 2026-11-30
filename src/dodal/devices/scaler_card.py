@@ -190,7 +190,7 @@ class Hytec8512Scaler(ScalerCardController[ScanMode]):
             prefix=prefix,
             start_count_suffix="STARTCOUNT",
             count_suffix="PRESET",
-            mode_suffix="Mode",
+            mode_suffix="MODE",
             mode_type=ScanMode,
             stage_mode=stage_mode,
             unstage_mode=unstage_mode,

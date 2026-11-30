@@ -46,10 +46,12 @@ class TwoAmpChannels(StandardReadable):
         amp_b: FemtoDDPCA,
         name: str = "",
     ):
+        self.a_counter = StruckScalerChannel(controller, ".S2")
+        self.b_counter = StruckScalerChannel(controller, ".S3")
         with self.add_children_as_readables():
             self.mon = StruckScalerChannel(controller, suffix=".S1")
-            self.a = CurrentAmpChannel(amp_a, StruckScalerChannel(controller, ".S2"))
-            self.b = CurrentAmpChannel(amp_b, StruckScalerChannel(controller, ".S3"))
+            self.a = CurrentAmpChannel(amp_a, self.a_counter.voltage)
+            self.b = CurrentAmpChannel(amp_b, self.b_counter.voltage)
         super().__init__(name)
 
 
@@ -104,8 +106,8 @@ def _simulate_counts(
     """
     channels = {
         "mon": det.channel.mon,
-        "a": det.channel.a.counter,
-        "b": det.channel.b.counter,
+        "a": det.channel.a_counter,
+        "b": det.channel.b_counter,
     }
     iterators = {name: iter(values) for name, values in counts.items()}
     n_counts = [0]

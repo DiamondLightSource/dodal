@@ -3,7 +3,6 @@ from abc import ABC
 from bluesky.protocols import Movable
 from ophyd_async.core import (
     AsyncStatus,
-    SignalR,
     SignalRW,
     StandardReadable,
     StandardReadableFormat,
@@ -101,18 +100,3 @@ class CurrentAmp(ABC, StandardReadable, Movable[float]):
 
         await self.set(self.sorted_gain_values[target_index])
         return True
-
-
-class CurrentAmpCounter(ABC, StandardReadable):
-    """Base class for a counter channel acquiring a current amplifier output, as used
-    by :class:`CurrentAmpChannel`.
-
-    Counting is controlled by the card the channel belongs to, so a channel only needs
-    to provide its output as a voltage.
-
-    Attributes:
-        voltage (SignalR[float]): Counter output converted to the amplifier output
-            voltage.
-    """
-
-    voltage: SignalR[float]

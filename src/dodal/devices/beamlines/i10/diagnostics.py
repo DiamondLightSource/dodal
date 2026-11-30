@@ -186,13 +186,11 @@ class I10Diagnostic5AChannels(StandardReadable):
         diode_amp: CurrentAmp,
         name: str = "",
     ) -> None:
+        self.drain_counter = StruckScalerChannel(controller, suffix=".S17")
+        self.diode_counter = StruckScalerChannel(controller, suffix=".S18")
         with self.add_children_as_readables():
-            self.drain = CurrentAmpChannel(
-                drain_amp, StruckScalerChannel(controller, suffix=".S17")
-            )
-            self.diode = CurrentAmpChannel(
-                diode_amp, StruckScalerChannel(controller, suffix=".S18")
-            )
+            self.drain = CurrentAmpChannel(drain_amp, self.drain_counter.voltage)
+            self.diode = CurrentAmpChannel(diode_amp, self.diode_counter.voltage)
         super().__init__(name)
 
 

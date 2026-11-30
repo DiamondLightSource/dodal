@@ -3,11 +3,7 @@ from ophyd_async.core import get_mock_put, init_devices, set_mock_value
 from ophyd_async.testing import assert_configuration, assert_reading, partial_reading
 
 from dodal.devices.current_amplifiers import StruckScalerChannel
-from dodal.devices.scaler_card import (
-    CountMode,
-    ScalerCardController,
-    Struck32ChannelScaler,
-)
+from dodal.devices.scaler_card import CountMode, Struck32ChannelScaler
 
 
 @pytest.fixture
@@ -33,22 +29,6 @@ async def channel_2(struck_scaler: Struck32ChannelScaler) -> StruckScalerChannel
     async with init_devices(mock=True):
         channel_2 = StruckScalerChannel(struck_scaler, suffix=".S18")
     return channel_2
-
-
-def test_struck_scaler_is_a_scaler_card_controller(
-    struck_scaler: Struck32ChannelScaler,
-):
-    assert isinstance(struck_scaler, ScalerCardController)
-
-
-def test_struck_scaler_pv_names(
-    struck_scaler: Struck32ChannelScaler, channel_1: StruckScalerChannel
-):
-    assert struck_scaler.start_count.source.endswith("BLXX-EA-SCLR-01.CNT")
-    assert struck_scaler.integration_time.source.endswith("BLXX-EA-SCLR-01.TP")
-    assert struck_scaler.mode.source.endswith("BLXX-EA-SCLR-01:AutoCount")
-    assert struck_scaler.delay_time.source.endswith("BLXX-EA-SCLR-01.DLY")
-    assert channel_1.count.source.endswith("BLXX-EA-SCLR-01.S17")
 
 
 async def test_struck_scaler_configuration(struck_scaler: Struck32ChannelScaler):

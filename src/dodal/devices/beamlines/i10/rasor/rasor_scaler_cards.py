@@ -25,15 +25,12 @@ class RasorScalerChannels(StandardReadable):
         drain_amp: CurrentAmp,
         name: str = "",
     ) -> None:
+        self.det_counter = StruckScalerChannel(controller, suffix=".S18")
+        self.fluo_counter = StruckScalerChannel(controller, suffix=".S19")
+        self.drain_counter = StruckScalerChannel(controller, suffix=".S20")
         with self.add_children_as_readables():
             self.mon = StruckScalerChannel(controller, suffix=".S17")
-            self.det = CurrentAmpChannel(
-                det_amp, StruckScalerChannel(controller, suffix=".S18")
-            )
-            self.fluo = CurrentAmpChannel(
-                fluo_amp, StruckScalerChannel(controller, suffix=".S19")
-            )
-            self.drain = CurrentAmpChannel(
-                drain_amp, StruckScalerChannel(controller, suffix=".S20")
-            )
+            self.det = CurrentAmpChannel(det_amp, self.det_counter.voltage)
+            self.fluo = CurrentAmpChannel(fluo_amp, self.fluo_counter.voltage)
+            self.drain = CurrentAmpChannel(drain_amp, self.drain_counter.voltage)
         super().__init__(name)
