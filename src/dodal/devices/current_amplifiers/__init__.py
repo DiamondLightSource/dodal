@@ -1,5 +1,5 @@
 from .current_amplifier import CurrentAmp
-from .current_amplifier_detector import CurrentAmpCounter, CurrentAmpDet
+from .current_amplifier_detector import CurrentAmpDet
 from .enz_locum import (
     EnzLocum,
     EnzLocumBiasSource,
@@ -35,7 +35,6 @@ __all__ = [
     "Femto3xxRaiseTime",
     "FemtoDDPCA",
     "CurrentAmp",
-    "CurrentAmpCounter",
     "CurrentAmpDet",
     "SR570",
     "SR570_GAIN_CONFIGURATION",

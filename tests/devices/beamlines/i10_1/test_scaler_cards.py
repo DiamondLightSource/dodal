@@ -60,15 +60,6 @@ async def test_i10j_scaler_controller_reads_all_channels(
     )
 
 
-def test_i10j_scaler_channels_share_one_controller(
-    scaler_controller: Struck32ChannelScaler,
-    scaler_card: ScalerCard[I10JScalerChannels],
-):
-    channels = scaler_card.channel
-    for channel in [channels.mon, channels.tey, channels.fy, channels.fy2]:
-        assert channel.controller is scaler_controller
-
-
 async def test_i10j_scaler_card_stage_sets_controller_mode(
     scaler_controller: Struck32ChannelScaler,
     scaler_card: ScalerCard[I10JScalerChannels],

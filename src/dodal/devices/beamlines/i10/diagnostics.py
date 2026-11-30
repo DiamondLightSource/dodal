@@ -186,11 +186,15 @@ class I10Diagnostic5ADet(Device):
         self.drain_current_amp = FemtoDDPCA(prefix=prefix + "IAMP-06:", suffix="GAIN")
         self.drain_counter = StruckScalerChannel(self.scaler, suffix=".S17")
         self.drain_current = CurrentAmpDet(
-            current_amp=self.drain_current_amp, counter=self.drain_counter
+            current_amp=self.drain_current_amp,
+            voltage=self.drain_counter.voltage,
+            controller=self.scaler,
         )
         self.diode_current_amp = FemtoDDPCA(prefix=prefix + "IAMP-05:", suffix="GAIN")
         self.diode_current = StruckScalerChannel(self.scaler, suffix=".S18")
         self.diode = CurrentAmpDet(
-            current_amp=self.diode_current_amp, counter=self.diode_current
+            current_amp=self.diode_current_amp,
+            voltage=self.diode_current.voltage,
+            controller=self.scaler,
         )
         super().__init__(name=name)

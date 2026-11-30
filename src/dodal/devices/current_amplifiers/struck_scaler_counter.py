@@ -1,13 +1,11 @@
 from ophyd_async.core import (
-    AsyncStatus,
-    Reference,
+    StandardReadable,
     StandardReadableFormat,
     derived_signal_r,
     soft_signal_r_and_setter,
 )
 from ophyd_async.epics.core import epics_signal_r
 
-from dodal.devices.current_amplifiers.current_amplifier import CurrentAmpCounter
 from dodal.devices.scaler_card import Struck32ChannelScaler
 
 COUNT_PER_VOLTAGE = 100000
@@ -21,19 +19,14 @@ def _voltage_per_sec(count_per_sec: float, count_per_volt: float) -> float:
     return count_per_sec / count_per_volt
 
 
-class StruckScalerChannel(CurrentAmpCounter):
-    """A single channel of a :class:`Struck32ChannelScaler` card, for use with a current
-    amplifier via :class:`CurrentAmpDet`.
+class StruckScalerChannel(StandardReadable):
+    """A single channel of a :class:`Struck32ChannelScaler` card.
 
-    Setting and triggering are delegated to the shared card controller, so every
-    channel on a card uses the same integration time and count. Staging is not
-    delegated, as the controller stages its registered channels; the card's mode is
-    set when the :class:`ScalerCard` (or controller) is staged. Channels are
-    normally grouped in a custom device and given to a :class:`ScalerCard` with the
-    controller, which registers them with the controller. Card level configuration
-    (integration time, mode) is not repeated on each channel, as several channels of
-    the same card are often read together. It has additional signals that provide
-    conversion between count and voltage.
+    Counting is controlled by the card, so every channel on a card shares the same
+    integration time and count. Channels are normally grouped in a custom device and
+    given to a :class:`ScalerCard` with the controller, which registers them with the
+    controller. A channel fed by a current amplifier can be read as a current by
+    giving its ``voltage`` and the controller to a :class:`CurrentAmpDet`.
 
     Attributes:
         count (SignalR[float]): Scaler channel output.
@@ -68,15 +61,4 @@ class StruckScalerChannel(CurrentAmpCounter):
             count_per_sec=self.count_per_sec,
             count_per_volt=self.count_per_volt,
         )
-        self._controller_ref = Reference(controller)
         super().__init__(name=name)
-
-    @AsyncStatus.wrap
-    async def set(self, value: float) -> None:
-        """Set the integration time on the card controller."""
-        await self._controller_ref().set(value)
-
-    @AsyncStatus.wrap
-    async def trigger(self) -> None:
-        """Start a count on the card controller and wait for it to complete."""
-        await self._controller_ref().trigger()

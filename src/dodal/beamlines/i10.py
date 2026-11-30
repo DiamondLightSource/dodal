@@ -160,59 +160,77 @@ def rasor_sr570() -> RasorSR570:
 
 @devices.factory()
 def rasor_sr570_pa_scaler_det(
-    rasor_sr570: RasorSR570, rasor_det_scalers: ScalerCard[RasorScalerChannels]
+    rasor_sr570: RasorSR570,
+    rasor_det_scalers: ScalerCard[RasorScalerChannels],
+    rasor_scaler_controller: Struck32ChannelScaler,
 ) -> CurrentAmpDet:
     return CurrentAmpDet(
         current_amp=rasor_sr570.ca1,
-        counter=rasor_det_scalers.channel.det,
+        voltage=rasor_det_scalers.channel.det.voltage,
+        controller=rasor_scaler_controller,
     )
 
 
 @devices.factory()
 def rasor_femto_pa_scaler_det(
-    rasor_femto: RasorFemto, rasor_det_scalers: ScalerCard[RasorScalerChannels]
+    rasor_femto: RasorFemto,
+    rasor_det_scalers: ScalerCard[RasorScalerChannels],
+    rasor_scaler_controller: Struck32ChannelScaler,
 ) -> CurrentAmpDet:
     return CurrentAmpDet(
         current_amp=rasor_femto.ca1,
-        counter=rasor_det_scalers.channel.det,
+        voltage=rasor_det_scalers.channel.det.voltage,
+        controller=rasor_scaler_controller,
     )
 
 
 @devices.factory()
 def rasor_sr570_fluo_scaler_det(
-    rasor_sr570: RasorSR570, rasor_det_scalers: ScalerCard[RasorScalerChannels]
+    rasor_sr570: RasorSR570,
+    rasor_det_scalers: ScalerCard[RasorScalerChannels],
+    rasor_scaler_controller: Struck32ChannelScaler,
 ) -> CurrentAmpDet:
     return CurrentAmpDet(
         current_amp=rasor_sr570.ca2,
-        counter=rasor_det_scalers.channel.fluo,
+        voltage=rasor_det_scalers.channel.fluo.voltage,
+        controller=rasor_scaler_controller,
     )
 
 
 @devices.factory()
 def rasor_femto_fluo_scaler_det(
-    rasor_femto: RasorFemto, rasor_det_scalers: ScalerCard[RasorScalerChannels]
+    rasor_femto: RasorFemto,
+    rasor_det_scalers: ScalerCard[RasorScalerChannels],
+    rasor_scaler_controller: Struck32ChannelScaler,
 ) -> CurrentAmpDet:
     return CurrentAmpDet(
         current_amp=rasor_femto.ca2,
-        counter=rasor_det_scalers.channel.fluo,
+        voltage=rasor_det_scalers.channel.fluo.voltage,
+        controller=rasor_scaler_controller,
     )
 
 
 @devices.factory()
 def rasor_sr570_drain_scaler_det(
-    rasor_sr570: RasorSR570, rasor_det_scalers: ScalerCard[RasorScalerChannels]
+    rasor_sr570: RasorSR570,
+    rasor_det_scalers: ScalerCard[RasorScalerChannels],
+    rasor_scaler_controller: Struck32ChannelScaler,
 ) -> CurrentAmpDet:
     return CurrentAmpDet(
         current_amp=rasor_sr570.ca3,
-        counter=rasor_det_scalers.channel.drain,
+        voltage=rasor_det_scalers.channel.drain.voltage,
+        controller=rasor_scaler_controller,
     )
 
 
 @devices.factory()
 def rasor_femto_drain_scaler_det(
-    rasor_femto: RasorFemto, rasor_det_scalers: ScalerCard[RasorScalerChannels]
+    rasor_femto: RasorFemto,
+    rasor_det_scalers: ScalerCard[RasorScalerChannels],
+    rasor_scaler_controller: Struck32ChannelScaler,
 ) -> CurrentAmpDet:
     return CurrentAmpDet(
         current_amp=rasor_femto.ca3,
-        counter=rasor_det_scalers.channel.drain,
+        voltage=rasor_det_scalers.channel.drain.voltage,
+        controller=rasor_scaler_controller,
     )

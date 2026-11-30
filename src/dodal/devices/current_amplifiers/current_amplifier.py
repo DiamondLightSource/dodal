@@ -1,9 +1,8 @@
-from abc import ABC, abstractmethod
+from abc import ABC
 
-from bluesky.protocols import Movable, Triggerable
+from bluesky.protocols import Movable
 from ophyd_async.core import (
     AsyncStatus,
-    SignalR,
     SignalRW,
     StandardReadable,
     StandardReadableFormat,
@@ -101,21 +100,3 @@ class CurrentAmp(ABC, StandardReadable, Movable[float]):
 
         await self.set(self.sorted_gain_values[target_index])
         return True
-
-
-class CurrentAmpCounter(ABC, StandardReadable, Triggerable, Movable[float]):
-    """Base class for current amplifier counter, it contain the minimal implementations
-    required for a counter/detector to function with CurrentAmpDet.
-    """
-
-    voltage: SignalR[float]
-
-    @abstractmethod
-    @AsyncStatus.wrap
-    async def set(self, value: float) -> None:
-        """Set the counter integration time."""
-
-    @abstractmethod
-    @AsyncStatus.wrap
-    async def trigger(self) -> None:
-        """Trigger acquisition of detector."""

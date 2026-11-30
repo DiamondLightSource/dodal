@@ -36,9 +36,12 @@ def mirror6_sr570() -> SR570:
 def i10j_sr570_scaler_monitor(
     mirror6_sr570: SR570,
     electromagnet_scaler_card: ScalerCard[I10JScalerChannels],
+    electromagnet_scaler_card_controller: Struck32ChannelScaler,
 ) -> CurrentAmpDet:
     return CurrentAmpDet(
-        current_amp=mirror6_sr570, counter=electromagnet_scaler_card.channel.mon
+        current_amp=mirror6_sr570,
+        voltage=electromagnet_scaler_card.channel.mon.voltage,
+        controller=electromagnet_scaler_card_controller,
     )
 
 
@@ -116,10 +119,12 @@ def em_sr570_fy() -> SR570:
 def electromagnet_sr570_scaler_tey(
     em_sr570_tey: SR570,
     electromagnet_scaler_card: ScalerCard[I10JScalerChannels],
+    electromagnet_scaler_card_controller: Struck32ChannelScaler,
 ) -> CurrentAmpDet:
     return CurrentAmpDet(
         current_amp=em_sr570_tey,
-        counter=electromagnet_scaler_card.channel.tey,
+        voltage=electromagnet_scaler_card.channel.tey.voltage,
+        controller=electromagnet_scaler_card_controller,
     )
 
 
@@ -127,10 +132,12 @@ def electromagnet_sr570_scaler_tey(
 def electromagnet_sr570_scaler_fy(
     em_sr570_fy: SR570,
     electromagnet_scaler_card: ScalerCard[I10JScalerChannels],
+    electromagnet_scaler_card_controller: Struck32ChannelScaler,
 ) -> CurrentAmpDet:
     return CurrentAmpDet(
         current_amp=em_sr570_fy,
-        counter=electromagnet_scaler_card.channel.fy,
+        voltage=electromagnet_scaler_card.channel.fy.voltage,
+        controller=electromagnet_scaler_card_controller,
     )
 
 
@@ -208,10 +215,12 @@ def hfm_scaler_card(
 def hfm_sr570_scaler_tey(
     hfm_sr570_tey: SR570,
     hfm_scaler_card: ScalerCard[I10JScalerChannels],
+    hfm_scaler_card_controller: Struck32ChannelScaler,
 ) -> CurrentAmpDet:
     return CurrentAmpDet(
         current_amp=hfm_sr570_tey,
-        counter=hfm_scaler_card.channel.tey,
+        voltage=hfm_scaler_card.channel.tey.voltage,
+        controller=hfm_scaler_card_controller,
     )
 
 
@@ -219,10 +228,12 @@ def hfm_sr570_scaler_tey(
 def hfm_sr570_scaler_diode_1(
     hfm_sr570_diode_1: SR570,
     hfm_scaler_card: ScalerCard[I10JScalerChannels],
+    hfm_scaler_card_controller: Struck32ChannelScaler,
 ) -> CurrentAmpDet:
     return CurrentAmpDet(
         current_amp=hfm_sr570_diode_1,
-        counter=hfm_scaler_card.channel.fy,
+        voltage=hfm_scaler_card.channel.fy.voltage,
+        controller=hfm_scaler_card_controller,
     )
 
 
@@ -230,10 +241,12 @@ def hfm_sr570_scaler_diode_1(
 def hfm_sr570_scaler_diode_2(
     hfm_sr570_diode_2: SR570,
     hfm_scaler_card: ScalerCard[I10JScalerChannels],
+    hfm_scaler_card_controller: Struck32ChannelScaler,
 ) -> CurrentAmpDet:
     return CurrentAmpDet(
         current_amp=hfm_sr570_diode_2,
-        counter=hfm_scaler_card.channel.fy2,
+        voltage=hfm_scaler_card.channel.fy2.voltage,
+        controller=hfm_scaler_card_controller,
     )
 
 

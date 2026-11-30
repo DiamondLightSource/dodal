@@ -53,24 +53,6 @@ async def test_channel_read_and_configuration(channel_1: StruckScalerChannel):
     await assert_configuration(channel_1, {})
 
 
-async def test_channel_set_sets_shared_integration_time(
-    struck_scaler: Struck32ChannelScaler,
-    channel_1: StruckScalerChannel,
-    channel_2: StruckScalerChannel,
-):
-    await channel_1.set(2.5)
-    get_mock_put(struck_scaler.integration_time).assert_awaited_once_with(2.5)
-    assert await channel_2._controller_ref().integration_time.get_value() == 2.5
-
-
-async def test_channel_trigger_starts_a_single_card_count(
-    struck_scaler: Struck32ChannelScaler, channel_1: StruckScalerChannel
-):
-    await channel_1.trigger()
-    get_mock_put(struck_scaler.start_count).assert_awaited_once_with(True)
-    assert await struck_scaler.start_count.get_value() is False
-
-
 async def test_channel_stage_and_unstage_do_not_change_card_mode(
     struck_scaler: Struck32ChannelScaler, channel_1: StruckScalerChannel
 ):

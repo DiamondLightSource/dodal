@@ -51,23 +51,34 @@ async def mock_femto(
 
 
 @pytest.fixture
+async def mock_scaler_controller(
+    prefix: str = "BLXX-EA-DET-007:",
+) -> Struck32ChannelScaler:
+    async with init_devices(mock=True):
+        mock_scaler_controller = Struck32ChannelScaler(prefix=prefix)
+    return mock_scaler_controller
+
+
+@pytest.fixture
 async def mock_struck_scaler(
-    prefix: str = "BLXX-EA-DET-007:", suffix: str = ".s17"
+    mock_scaler_controller: Struck32ChannelScaler, suffix: str = ".s17"
 ) -> StruckScalerChannel:
     async with init_devices(mock=True):
-        controller = Struck32ChannelScaler(prefix=prefix)
-        mock_struck_scaler = StruckScalerChannel(controller, suffix=suffix)
+        mock_struck_scaler = StruckScalerChannel(mock_scaler_controller, suffix=suffix)
     return mock_struck_scaler
 
 
 @pytest.fixture
 async def mock_femto_struck_scaler_detector(
     mock_struck_scaler: StruckScalerChannel,
+    mock_scaler_controller: Struck32ChannelScaler,
     mock_femto: FemtoDDPCA,
 ) -> CurrentAmpDet:
     async with init_devices(mock=True):
         mock_femto_struck_scaler_detector = CurrentAmpDet(
-            current_amp=mock_femto, counter=mock_struck_scaler
+            current_amp=mock_femto,
+            voltage=mock_struck_scaler.voltage,
+            controller=mock_scaler_controller,
         )
     return mock_femto_struck_scaler_detector
 
@@ -220,6 +231,7 @@ async def test_femto_struck_scaler_read(
     run_engine_documents: Mapping[str, list[dict]],
     mock_femto: FemtoDDPCA,
     mock_struck_scaler: StruckScalerChannel,
+    mock_scaler_controller: Struck32ChannelScaler,
     mock_femto_struck_scaler_detector: CurrentAmpDet,
     gain: float,
     raw_voltage: float,
@@ -227,7 +239,7 @@ async def test_femto_struck_scaler_read(
 ):
     await mock_femto.set(gain)
 
-    set_mock_value(mock_struck_scaler.controller.integration_time, 1)
+    set_mock_value(mock_scaler_controller.integration_time, 1)
     set_mock_value(mock_struck_scaler.count, raw_voltage)
     set_mock_value(mock_femto_struck_scaler_detector.auto_mode, False)
 
@@ -256,6 +268,7 @@ async def test_femto_struck_scaler_read_with_auto_gain(
     run_engine_documents: Mapping[str, list[dict]],
     mock_femto: FemtoDDPCA,
     mock_struck_scaler: StruckScalerChannel,
+    mock_scaler_controller: Struck32ChannelScaler,
     mock_femto_struck_scaler_detector: CurrentAmpDet,
     gain: float,
     raw_voltage: list[float],
@@ -263,17 +276,17 @@ async def test_femto_struck_scaler_read_with_auto_gain(
 ):
     await mock_femto.set(gain)
 
-    set_mock_value(mock_struck_scaler.controller.integration_time, 1)
+    set_mock_value(mock_scaler_controller.integration_time, 1)
     set_mock_value(mock_femto_struck_scaler_detector.auto_mode, True)
 
     raw_counts = iter(raw_voltage)
 
     def set_mock_counter():
         set_mock_value(mock_struck_scaler.count, next(raw_counts))
-        set_mock_value(mock_struck_scaler.controller.start_count, False)
+        set_mock_value(mock_scaler_controller.start_count, False)
 
     callback_on_mock_put(
-        mock_struck_scaler.controller.start_count,
+        mock_scaler_controller.start_count,
         lambda *_, **__: set_mock_counter(),
     )
 
