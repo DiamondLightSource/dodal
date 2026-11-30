@@ -1,6 +1,6 @@
-from abc import ABC, abstractmethod
+from abc import ABC
 
-from bluesky.protocols import Movable, Triggerable
+from bluesky.protocols import Movable
 from ophyd_async.core import (
     AsyncStatus,
     SignalR,
@@ -103,19 +103,16 @@ class CurrentAmp(ABC, StandardReadable, Movable[float]):
         return True
 
 
-class CurrentAmpCounter(ABC, StandardReadable, Triggerable, Movable[float]):
-    """Base class for current amplifier counter, it contain the minimal implementations
-    required for a counter/detector to function with CurrentAmpDet.
+class CurrentAmpCounter(ABC, StandardReadable):
+    """Base class for a counter channel acquiring a current amplifier output, as used
+    by :class:`CurrentAmpChannel`.
+
+    Counting is controlled by the card the channel belongs to, so a channel only needs
+    to provide its output as a voltage.
+
+    Attributes:
+        voltage (SignalR[float]): Counter output converted to the amplifier output
+            voltage.
     """
 
     voltage: SignalR[float]
-
-    @abstractmethod
-    @AsyncStatus.wrap
-    async def set(self, value: float) -> None:
-        """Set the counter integration time."""
-
-    @abstractmethod
-    @AsyncStatus.wrap
-    async def trigger(self) -> None:
-        """Trigger acquisition of detector."""

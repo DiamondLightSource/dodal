@@ -1,8 +1,9 @@
 import asyncio
+from typing import TypeVar
 
-from bluesky.protocols import Movable, Triggerable
 from ophyd_async.core import (
     AsyncStatus,
+    Device,
     Reference,
     StandardReadable,
     StandardReadableFormat,
@@ -14,6 +15,7 @@ from dodal.devices.current_amplifiers.current_amplifier import (
     CurrentAmp,
     CurrentAmpCounter,
 )
+from dodal.devices.scaler_card import ScalerCard, ScalerCardController
 from dodal.log import LOGGER
 
 
@@ -22,23 +24,20 @@ def _current_in(voltage: float, gain: float) -> float:
     return voltage / gain
 
 
-class CurrentAmpDet(StandardReadable, Triggerable, Movable[float]):
-    """Current amplifier detector composed of references to a current amplifier device
-    and counter device.
+class CurrentAmpChannel(StandardReadable):
+    """A counter channel fed by a current amplifier.
 
-    Provides automatic gain optimisation to keep the amplifier output within a configured
-    voltage range and converts the counter output voltage into the corresponding detector
-    current in. Units are in Amps.
-
-    Automatic gain adjustment can be enabled or disabled via ``auto_mode`` signal.
-    When enabled, the amplifier gain is optimised before the final counter
-    acquisition.
+    Converts the counter output voltage into the current at the amplifier input, in
+    Amps, and provides a single automatic gain adjustment step. Triggering is done by
+    the :class:`CurrentAmpDet` the channel belongs to, so that one count of the
+    card serves all of its channels.
 
     Attributes:
-        current (SignalR[float]): Derived detector current in Amps, calculated from the
-            counter output and amplifier sensitivity.
-        auto_mode (SignalRW[bool]): Configuration signal controlling whether automatic
-            gain optimisation is performed before acquisition.
+        counter (CurrentAmpCounter): Counter channel acquiring the amplifier output.
+        current (SignalR[float]): Derived current in Amps, calculated from the counter
+            output voltage and the amplifier gain.
+        auto_mode (SignalRW[bool]): Configuration signal controlling whether the
+            amplifier gain is automatically optimised on trigger.
     """
 
     def __init__(
@@ -48,18 +47,18 @@ class CurrentAmpDet(StandardReadable, Triggerable, Movable[float]):
         auto_mode: bool = True,
         name: str = "",
     ) -> None:
-        """Configure the current amplifier detector.
+        """Configure the current amplifier channel.
 
         Args:
-            current_amp: Current amplifier providing the sensitivity and output voltage
-                limits for gain optimisation.
-            counter: Counter acquiring the current amplifier output.
-            auto_mode: Whether to automatically optimise the amplifier gain before each
-                acquisition.
+            current_amp: Current amplifier feeding the counter, providing the gain and
+                output voltage limits for gain optimisation.
+            counter: Counter channel acquiring the current amplifier output.
+            auto_mode: Whether to automatically optimise the amplifier gain on
+                trigger.
             name: Name of the device.
         """
         self._current_amp_ref = Reference(current_amp)
-        self._counter_ref = Reference(counter)
+        self.counter = counter
         with self.add_children_as_readables():
             self.current = derived_signal_r(
                 _current_in,
@@ -71,89 +70,126 @@ class CurrentAmpDet(StandardReadable, Triggerable, Movable[float]):
             self.auto_mode = soft_signal_rw(bool, initial_value=auto_mode)
         super().__init__(name)
 
-    @AsyncStatus.wrap
-    async def auto_gain(self) -> None:
-        """Automatically optimise the current amplifier gain.
+    @property
+    def current_amp(self) -> CurrentAmp:
+        return self._current_amp_ref()
 
-        Repeatedly trigger the counter and adjust the amplifier sensitivity
-        until its output voltage is within the configured lower and upper
-        limits. If the amplifier reaches its gain limit, return without
-        further adjustment. On return, the counter holds a measurement taken
-        at the final gain.
+    async def adjust_gain(self) -> bool:
+        """Adjust the amplifier gain by one step if the last measured voltage is out
+        of the amplifier's configured limits.
+
+        Returns:
+            bool: True if the gain was changed, so a new measurement is needed.
         """
-        upper_limit, lower_limit = await asyncio.gather(
-            self._current_amp_ref().upperlimit.get_value(),
-            self._current_amp_ref().lowerlimit.get_value(),
+        upper_limit, lower_limit, voltage = await asyncio.gather(
+            self.current_amp.upperlimit.get_value(),
+            self.current_amp.lowerlimit.get_value(),
+            self.counter.voltage.get_value(),
         )
-        max_attempts = len(self._current_amp_ref().sorted_gain_values)
+        voltage = abs(voltage)
+
+        if lower_limit <= voltage <= upper_limit:
+            return False
+
+        if voltage > upper_limit:
+            direction = "decrease"
+            self.log.debug(
+                f"Voltage {voltage} is above limit {upper_limit}. Decreasing gain..."
+            )
+            changed = await self.current_amp.decrease_gain()
+        else:
+            direction = "increase"
+            self.log.debug(
+                f"Voltage {voltage} is below limit {lower_limit}. Increasing gain..."
+            )
+            changed = await self.current_amp.increase_gain()
+
+        if not changed:
+            self.log.warning(
+                f"Couldn't {direction} gain further. "
+                "Input current might be out of range."
+            )
+        return changed
+
+
+def _find_current_amp_channels(device: Device) -> list[CurrentAmpChannel]:
+    if isinstance(device, CurrentAmpChannel):
+        return [device]
+    return [
+        channel
+        for _, child in device.children()
+        for channel in _find_current_amp_channels(child)
+    ]
+
+
+ChannelsT = TypeVar("ChannelsT", bound=Device)
+
+
+class CurrentAmpDet(ScalerCard[ChannelsT]):
+    """Scaler card detector whose channels are fed by current amplifiers.
+
+    A single detector for a physical card: every trigger counts the card once, so all
+    of its channels are acquired together. Channels may be :class:`CurrentAmpChannel`
+    (read as a current in Amps) or plain counter channels (read as counts), grouped
+    in a custom device or a DeviceMap.
+
+    Automatic gain optimisation is configured per channel via its ``auto_mode``. On
+    trigger, the card is counted and every auto channel whose voltage is out of range
+    has its gain adjusted at the same time. The card is counted again until no gain
+    changes, so the final count is valid for all channels.
+    """
+
+    def __init__(
+        self, channels: ChannelsT, controller: ScalerCardController, name: str = ""
+    ):
+        """Configure the current amplifier detector.
+
+        Args:
+            channels: Device holding the card channels, e.g. a custom device of
+                :class:`CurrentAmpChannel` and plain counter channels.
+            controller: Controller of the scaler card the channels belong to.
+            name: Name of the device.
+        """
+        self._current_amp_channels = _find_current_amp_channels(channels)
+        super().__init__(channels=channels, controller=controller, name=name)
+
+    async def auto_gain(self, channels: list[CurrentAmpChannel]) -> None:
+        """Count the card and optimise the given channels' gains until none change.
+
+        On return, the card holds a count taken at the final gains of all channels.
+        """
+        controller = self.controller_ref()
+        max_attempts = max(len(c.current_amp.sorted_gain_values) for c in channels)
         for _ in range(max_attempts):
-            # Acquire a fresh measurement at the current gain.
-            await self._counter_ref().trigger()
-
-            voltage = abs(await self._counter_ref().voltage.get_value())
-
-            if lower_limit <= voltage <= upper_limit:
-                self.log.debug("Don't need to adjust gain")
-                break
-
-            if voltage > upper_limit:
-                direction = "decrease"
-                self.log.debug(
-                    f"Voltage {voltage} is above limit {upper_limit}. "
-                    "Decreasing gain..."
-                )
-                changed = await self._current_amp_ref().decrease_gain()
-            else:
-                direction = "increase"
-                self.log.debug(
-                    f"Voltage {voltage} is below limit {lower_limit}. "
-                    "Increasing gain..."
-                )
-                changed = await self._current_amp_ref().increase_gain()
-
-            if not changed:
-                self.log.warning(
-                    f"Couldn't {direction} gain further. "
-                    "Input current might be out of range."
-                )
+            await controller.trigger()
+            changed = await asyncio.gather(*(c.adjust_gain() for c in channels))
+            if not any(changed):
                 break
         else:
             self.log.warning(
                 f"Reached maximum gain optimisation attempts of {max_attempts}."
             )
-            # The gain was changed on the final attempt, so take a fresh
-            # measurement at the final gain.
-            await self._counter_ref().trigger()
-
-        LOGGER.debug("Finished optimising gain.")
-
-    @AsyncStatus.wrap
-    async def stage(self) -> None:
-        await asyncio.gather(self._counter_ref().stage(), super().stage())
-
-    @AsyncStatus.wrap
-    async def set(self, value: float) -> None:
-        """Set the counter integration time."""
-        await self._counter_ref().set(value)
+            # A gain was changed on the final attempt, so take a fresh count at the
+            # final gains.
+            await controller.trigger()
+        LOGGER.debug(f"{self.name} finished optimising gain.")
 
     @AsyncStatus.wrap
     async def trigger(self) -> None:
-        """Trigger a detector acquisition.
+        """Count the card, optimising the gain of channels in auto mode first.
 
-        If automatic gain adjustment is enabled, optimise the amplifier gain;
-        the final measurement taken during optimisation is used as the
-        acquisition. Otherwise, trigger the counter directly using the current
-        amplifier gain.
+        The final count taken during optimisation is used as the acquisition.
         """
-        if await self.auto_mode.get_value():
+        auto_modes = await asyncio.gather(
+            *(c.auto_mode.get_value() for c in self._current_amp_channels)
+        )
+        auto_channels = [
+            c
+            for c, auto in zip(self._current_amp_channels, auto_modes, strict=True)
+            if auto
+        ]
+        if auto_channels:
             LOGGER.info(f"{self.name}-Attempting auto-gain")
-            await self.auto_gain()
-            LOGGER.info(
-                f"{self.name} new gain = {await self._current_amp_ref().gain.get_value()}."
-            )
+            await self.auto_gain(auto_channels)
         else:
-            await self._counter_ref().trigger()
-
-    @AsyncStatus.wrap
-    async def unstage(self) -> None:
-        await asyncio.gather(self._counter_ref().unstage(), super().unstage())
+            await self.controller_ref().trigger()

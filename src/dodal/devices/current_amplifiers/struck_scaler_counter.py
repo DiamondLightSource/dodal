@@ -1,6 +1,4 @@
 from ophyd_async.core import (
-    AsyncStatus,
-    Reference,
     StandardReadableFormat,
     derived_signal_r,
     soft_signal_r_and_setter,
@@ -22,18 +20,13 @@ def _voltage_per_sec(count_per_sec: float, count_per_volt: float) -> float:
 
 
 class StruckScalerChannel(CurrentAmpCounter):
-    """A single channel of a :class:`Struck32ChannelScaler` card, for use with a current
-    amplifier via :class:`CurrentAmpDet`.
+    """A single channel of a :class:`Struck32ChannelScaler` card.
 
-    Setting and triggering are delegated to the shared card controller, so every
-    channel on a card uses the same integration time and count. Staging is not
-    delegated, as the controller stages its registered channels; the card's mode is
-    set when the :class:`ScalerCard` (or controller) is staged. Channels are
-    normally grouped in a custom device and given to a :class:`ScalerCard` with the
-    controller, which registers them with the controller. Card level configuration
-    (integration time, mode) is not repeated on each channel, as several channels of
-    the same card are often read together. It has additional signals that provide
-    conversion between count and voltage.
+    Counting is controlled by the card, normally via a :class:`ScalerCard` or
+    :class:`CurrentAmpDet` built with the same controller, so every channel on a card
+    shares the same integration time and count. The channel can be read on its own as
+    counts, or be fed by a current amplifier via :class:`CurrentAmpChannel`, using
+    its additional signals that convert between count and voltage.
 
     Attributes:
         count (SignalR[float]): Scaler channel output.
@@ -68,19 +61,4 @@ class StruckScalerChannel(CurrentAmpCounter):
             count_per_sec=self.count_per_sec,
             count_per_volt=self.count_per_volt,
         )
-        self._controller_ref = Reference(controller)
         super().__init__(name=name)
-
-    @property
-    def controller(self) -> Struck32ChannelScaler:
-        return self._controller_ref()
-
-    @AsyncStatus.wrap
-    async def set(self, value: float) -> None:
-        """Set the integration time on the card controller."""
-        await self.controller.set(value)
-
-    @AsyncStatus.wrap
-    async def trigger(self) -> None:
-        """Start a count on the card controller and wait for it to complete."""
-        await self.controller.trigger()

@@ -1,9 +1,13 @@
 import pytest
-from ophyd_async.core import init_devices, set_mock_value
+from ophyd_async.core import get_mock_put, init_devices, set_mock_value
 from ophyd_async.testing import assert_configuration, assert_reading, partial_reading
 
-from dodal.devices.beamlines.i10_1 import I10JScalerChannels
-from dodal.devices.scaler_card import CountMode, ScalerCard, Struck32ChannelScaler
+from dodal.devices.beamlines.i10_1 import (
+    ElectromagnetScalerChannels,
+    HfmScalerChannels,
+)
+from dodal.devices.current_amplifiers import SR570, CurrentAmpDet
+from dodal.devices.scaler_card import CountMode, Struck32ChannelScaler
 
 
 @pytest.fixture
@@ -14,66 +18,101 @@ async def scaler_controller() -> Struck32ChannelScaler:
             stage_mode=CountMode.ONE_SHOT,
             unstage_mode=CountMode.AUTO,
         )
+    set_mock_value(scaler_controller.integration_time, 1)
     return scaler_controller
 
 
 @pytest.fixture
-async def scaler_card(
-    scaler_controller: Struck32ChannelScaler,
-) -> ScalerCard[I10JScalerChannels]:
+async def amps() -> list[SR570]:
     async with init_devices(mock=True):
-        scaler_card = ScalerCard(
-            channels=I10JScalerChannels(scaler_controller),
+        amp1 = SR570("BLXX-DI-IAMP-01:")
+        amp2 = SR570("BLXX-DI-IAMP-02:")
+        amp3 = SR570("BLXX-DI-IAMP-03:")
+    return [amp1, amp2, amp3]
+
+
+@pytest.fixture
+async def electromagnet_card(
+    scaler_controller: Struck32ChannelScaler, amps: list[SR570]
+) -> CurrentAmpDet[ElectromagnetScalerChannels]:
+    async with init_devices(mock=True):
+        electromagnet_card = CurrentAmpDet(
+            channels=ElectromagnetScalerChannels(scaler_controller, *amps),
             controller=scaler_controller,
         )
-    return scaler_card
+    return electromagnet_card
 
 
-async def test_i10j_scaler_card_read(scaler_card: ScalerCard[I10JScalerChannels]):
+@pytest.fixture
+async def hfm_card(
+    scaler_controller: Struck32ChannelScaler, amps: list[SR570]
+) -> CurrentAmpDet[HfmScalerChannels]:
+    async with init_devices(mock=True):
+        hfm_card = CurrentAmpDet(
+            channels=HfmScalerChannels(scaler_controller, *amps),
+            controller=scaler_controller,
+        )
+    return hfm_card
+
+
+async def test_electromagnet_card_reads_currents_and_plain_counts(
+    electromagnet_card: CurrentAmpDet[ElectromagnetScalerChannels],
+):
+    set_mock_value(electromagnet_card.channel.fy2.count, 7.0)
     await assert_reading(
-        scaler_card,
+        electromagnet_card,
         {
-            "scaler_card-channel-mon-count": partial_reading(0.0),
-            "scaler_card-channel-tey-count": partial_reading(0.0),
-            "scaler_card-channel-fy-count": partial_reading(0.0),
-            "scaler_card-channel-fy2-count": partial_reading(0.0),
+            "electromagnet_card-channel-mon-current": partial_reading(0.0),
+            "electromagnet_card-channel-tey-current": partial_reading(0.0),
+            "electromagnet_card-channel-fy-current": partial_reading(0.0),
+            "electromagnet_card-channel-fy2-count": partial_reading(7.0),
         },
     )
+
+
+async def test_hfm_card_reads_currents_and_plain_counts(
+    hfm_card: CurrentAmpDet[HfmScalerChannels],
+):
+    await assert_reading(
+        hfm_card,
+        {
+            "hfm_card-channel-mon-count": partial_reading(0.0),
+            "hfm_card-channel-tey-current": partial_reading(0.0),
+            "hfm_card-channel-fy-current": partial_reading(0.0),
+            "hfm_card-channel-fy2-current": partial_reading(0.0),
+        },
+    )
+
+
+async def test_card_configuration_has_integration_time_and_auto_modes(
+    hfm_card: CurrentAmpDet[HfmScalerChannels],
+):
     await assert_configuration(
-        scaler_card, {"scaler_controller-integration_time": partial_reading(0.0)}
-    )
-
-
-async def test_i10j_scaler_controller_reads_all_channels(
-    scaler_controller: Struck32ChannelScaler,
-    scaler_card: ScalerCard[I10JScalerChannels],
-):
-    set_mock_value(scaler_card.channel.tey.count, 3.0)
-    await assert_reading(
-        scaler_controller,
+        hfm_card,
         {
-            "scaler_card-channel-mon-count": partial_reading(0.0),
-            "scaler_card-channel-tey-count": partial_reading(3.0),
-            "scaler_card-channel-fy-count": partial_reading(0.0),
-            "scaler_card-channel-fy2-count": partial_reading(0.0),
+            "scaler_controller-integration_time": partial_reading(1.0),
+            "hfm_card-channel-tey-auto_mode": partial_reading(True),
+            "hfm_card-channel-fy-auto_mode": partial_reading(True),
+            "hfm_card-channel-fy2-auto_mode": partial_reading(True),
         },
     )
 
 
-def test_i10j_scaler_channels_share_one_controller(
+async def test_card_trigger_counts_once_without_auto_gain(
     scaler_controller: Struck32ChannelScaler,
-    scaler_card: ScalerCard[I10JScalerChannels],
+    hfm_card: CurrentAmpDet[HfmScalerChannels],
 ):
-    channels = scaler_card.channel
-    for channel in [channels.mon, channels.tey, channels.fy, channels.fy2]:
-        assert channel.controller is scaler_controller
+    for channel in [hfm_card.channel.tey, hfm_card.channel.fy, hfm_card.channel.fy2]:
+        set_mock_value(channel.auto_mode, False)
+    await hfm_card.trigger()
+    get_mock_put(scaler_controller.start_count).assert_called_once_with(True)
 
 
-async def test_i10j_scaler_card_stage_sets_controller_mode(
+async def test_card_stage_sets_controller_mode(
     scaler_controller: Struck32ChannelScaler,
-    scaler_card: ScalerCard[I10JScalerChannels],
+    hfm_card: CurrentAmpDet[HfmScalerChannels],
 ):
-    await scaler_card.stage()
+    await hfm_card.stage()
     assert await scaler_controller.mode.get_value() == CountMode.ONE_SHOT
-    await scaler_card.unstage()
+    await hfm_card.unstage()
     assert await scaler_controller.mode.get_value() == CountMode.AUTO

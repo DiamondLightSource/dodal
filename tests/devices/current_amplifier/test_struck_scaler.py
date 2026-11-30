@@ -51,15 +51,6 @@ def test_struck_scaler_pv_names(
     assert channel_1.count.source.endswith("BLXX-EA-SCLR-01.S17")
 
 
-def test_channels_share_the_card_controller(
-    struck_scaler: Struck32ChannelScaler,
-    channel_1: StruckScalerChannel,
-    channel_2: StruckScalerChannel,
-):
-    assert channel_1.controller is struck_scaler
-    assert channel_2.controller is struck_scaler
-
-
 async def test_struck_scaler_configuration(struck_scaler: Struck32ChannelScaler):
     await assert_configuration(
         struck_scaler,
@@ -82,24 +73,6 @@ async def test_channel_read_and_configuration(channel_1: StruckScalerChannel):
     await assert_configuration(channel_1, {})
 
 
-async def test_channel_set_sets_shared_integration_time(
-    struck_scaler: Struck32ChannelScaler,
-    channel_1: StruckScalerChannel,
-    channel_2: StruckScalerChannel,
-):
-    await channel_1.set(2.5)
-    get_mock_put(struck_scaler.integration_time).assert_awaited_once_with(2.5)
-    assert await channel_2.controller.integration_time.get_value() == 2.5
-
-
-async def test_channel_trigger_starts_a_single_card_count(
-    struck_scaler: Struck32ChannelScaler, channel_1: StruckScalerChannel
-):
-    await channel_1.trigger()
-    get_mock_put(struck_scaler.start_count).assert_awaited_once_with(True)
-    assert await struck_scaler.start_count.get_value() is False
-
-
 async def test_channel_stage_and_unstage_do_not_change_card_mode(
     struck_scaler: Struck32ChannelScaler, channel_1: StruckScalerChannel
 ):
@@ -115,6 +88,14 @@ async def test_struck_scaler_stage_and_unstage_set_configured_modes(
     assert await struck_scaler.mode.get_value() == CountMode.ONE_SHOT
     await struck_scaler.unstage()
     assert await struck_scaler.mode.get_value() == CountMode.AUTO
+
+
+async def test_struck_scaler_set_and_trigger(struck_scaler: Struck32ChannelScaler):
+    await struck_scaler.set(2.5)
+    get_mock_put(struck_scaler.integration_time).assert_awaited_once_with(2.5)
+    await struck_scaler.trigger()
+    get_mock_put(struck_scaler.start_count).assert_awaited_once_with(True)
+    assert await struck_scaler.start_count.get_value() is False
 
 
 async def test_channel_voltage_uses_card_integration_time(
