@@ -14,23 +14,23 @@ async def mock_simple_panda() -> SimplePanda:
 async def test_simple_panda_describe_and_read_timestamps(
     mock_simple_panda: SimplePanda,
 ) -> None:
-    signal = mock_simple_panda._trigger
+    signal = mock_simple_panda.trigger_
     set_mock_value(signal, True)
 
     description = await mock_simple_panda.describe()
-    expected_timestamp_description = dict(description["mock_simple_panda-_trigger"])
+    expected_timestamp_description = dict(description["mock_simple_panda-trigger_"])
     expected_timestamp_description["dtype"] = "number"
     assert (
-        description["mock_simple_panda-_trigger-timestamp"]
+        description["mock_simple_panda-trigger_-timestamp"]
         == expected_timestamp_description
     )
 
     reading = await mock_simple_panda.read()
     assert (
-        reading["mock_simple_panda-_trigger-timestamp"]["value"]
-        == reading["mock_simple_panda-_trigger"]["timestamp"]
+        reading["mock_simple_panda-trigger_-timestamp"]["value"]
+        == reading["mock_simple_panda-trigger_"]["timestamp"]
     )
     assert (
-        reading["mock_simple_panda-_trigger-timestamp"]["timestamp"]
-        == reading["mock_simple_panda-_trigger"]["timestamp"]
+        reading["mock_simple_panda-trigger_-timestamp"]["timestamp"]
+        == reading["mock_simple_panda-trigger_"]["timestamp"]
     )
