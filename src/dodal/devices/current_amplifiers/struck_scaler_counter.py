@@ -71,16 +71,12 @@ class StruckScalerChannel(CurrentAmpCounter):
         self._controller_ref = Reference(controller)
         super().__init__(name=name)
 
-    @property
-    def controller(self) -> Struck32ChannelScaler:
-        return self._controller_ref()
-
     @AsyncStatus.wrap
     async def set(self, value: float) -> None:
         """Set the integration time on the card controller."""
-        await self.controller.set(value)
+        await self._controller_ref().set(value)
 
     @AsyncStatus.wrap
     async def trigger(self) -> None:
         """Start a count on the card controller and wait for it to complete."""
-        await self.controller.trigger()
+        await self._controller_ref().trigger()
