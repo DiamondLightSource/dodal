@@ -340,3 +340,45 @@ async def test_sr570_struck_scaler_trigger_does_not_double_count(
     run_engine(count([mock_sr570_struck_scaler_detector]))
 
     assert rbv_mocks.get.call_count == expected_triggers
+
+
+async def test_sr570_struck_scaler_auto_gain_takes_final_count_when_attempts_exhausted(
+    run_engine: RunEngine,
+    run_engine_documents: Mapping[str, list[dict]],
+    mock_sr570_struck_scaler_detector: CurrentAmpDet,
+    mock_struck_scaler: StruckScaler,
+    caplog: pytest.LogCaptureFixture,
+):
+    current_amp = mock_sr570_struck_scaler_detector._current_amp_ref()
+    await current_amp.set(1e6)
+    set_mock_value(mock_sr570_struck_scaler_detector.auto_mode, True)
+
+    # Alternate between above the upper limit and below the lower limit, so the gain
+    # changes on every attempt and the attempts run out. The extra final count is
+    # taken at the final gain and is the one that gets read.
+    max_attempts = len(current_amp.sorted_gain_values)
+    final_count = 1e5
+    raw_count = [1e7 if i % 2 == 0 else 0.0 for i in range(max_attempts)]
+    raw_count.append(final_count)
+
+    rbv_mocks = Mock()
+    rbv_mocks.get.side_effect = raw_count
+
+    def set_mock_counter():
+        set_mock_value(mock_struck_scaler.count, rbv_mocks.get())
+
+    callback_on_mock_put(
+        mock_struck_scaler.trigger_start, lambda *_, **__: set_mock_counter()
+    )
+
+    run_engine(prepare(mock_sr570_struck_scaler_detector, 1))
+    run_engine(count([mock_sr570_struck_scaler_detector]))
+
+    assert rbv_mocks.get.call_count == max_attempts + 1
+    assert (
+        f"Reached maximum gain optimisation attempts of {max_attempts}." in caplog.text
+    )
+    final_gain = await current_amp.gain.get_value()
+    assert run_engine_documents["event"][0]["data"][
+        "mock_sr570_struck_scaler_detector-current"
+    ] == pytest.approx(final_count / 1e5 / final_gain)
