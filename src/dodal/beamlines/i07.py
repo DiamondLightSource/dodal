@@ -56,6 +56,4 @@ def id(harmonic: UndulatorOrder, config_client: ConfigClient) -> InsertionDevice
 
 @devices.factory()
 def stage() -> XYZStage:
-    return XYZStage(
-        f"{PREFIX.beamline_prefix}-MO-WA-01:", x_infix="X", y_infix="Y", z_infix="Z"
-    )
+    return XYZStage(f"{PREFIX.beamline_prefix}-MO-WA-01:")
