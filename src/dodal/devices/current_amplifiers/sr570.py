@@ -170,7 +170,12 @@ class SR570(CurrentAmp):
         coarse_gain, fine_gain = configuration
         LOGGER.info("%s gain changed to %s", self.name, value)
 
-        await asyncio.gather(
-            self.fine_gain.set(fine_gain), self.coarse_gain.set(coarse_gain)
-        )
+        # The fine gains available depend on the coarse gain: mA/V only has 1. Set
+        # them in an order where each step is valid for the gain currently set.
+        if coarse_gain == SR570GainTable.SEN_1:
+            await self.fine_gain.set(fine_gain)
+            await self.coarse_gain.set(coarse_gain)
+        else:
+            await self.coarse_gain.set(coarse_gain)
+            await self.fine_gain.set(fine_gain)
         await asyncio.sleep(self._raise_timetable[coarse_gain.name].value)

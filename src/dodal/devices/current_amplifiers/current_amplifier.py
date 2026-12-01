@@ -54,41 +54,42 @@ class CurrentAmp(ABC, StandardReadable, Movable[float]):
 
     async def increase_gain(self, value: int | None = None) -> bool:
         """Increase gain, increment by an optional amount. If not provided, then use a
-        configured default.
+        configured default. If the increment goes past the highest gain, the gain is
+        set to the highest gain.
 
         Returns:
-            bool: True if success.
+            bool: True if the gain was changed, False if it was already at the
+                highest gain.
         """
         if value is None:
             value = self._default_increase_gain
         current_gain = await self.gain.get_value()
         current_index = self.sorted_gain_values.index(current_gain)
-        target_index = current_index + value
-
-        if target_index >= len(self.sorted_gain_values):
-            await self.set(self.sorted_gain_values[-1])
+        max_index = len(self.sorted_gain_values) - 1
+        if current_index == max_index:
             return False
 
+        target_index = min(current_index + value, max_index)
         await self.set(self.sorted_gain_values[target_index])
         return True
 
     async def decrease_gain(self, value: int | None = None) -> bool:
-        """Decrease gain, increment by an optional amount. If not provided, then use a
-        configured default.
+        """Decrease gain, decrement by an optional amount. If not provided, then use a
+        configured default. If the decrement goes past the lowest gain, the gain is
+        set to the lowest gain.
 
         Returns:
-            bool: True if success.
+            bool: True if the gain was changed, False if it was already at the
+                lowest gain.
         """
         if value is None:
             value = self._default_decrease_gain
         current_gain = await self.gain.get_value()
         current_index = self.sorted_gain_values.index(current_gain)
-        target_index = current_index - value
-
-        if target_index < 0:
-            await self.set(self.sorted_gain_values[0])
+        if current_index == 0:
             return False
 
+        target_index = max(current_index - value, 0)
         await self.set(self.sorted_gain_values[target_index])
         return True
 
