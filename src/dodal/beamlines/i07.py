@@ -56,4 +56,9 @@ def id(harmonic: UndulatorOrder, config_client: ConfigClient) -> InsertionDevice
 
 @devices.factory()
 def stage() -> XYZStage:
+    """This will not connect most of the time as the stage is transient (they only need
+    it for some experiments and put it in storage the rest of the time).  When we
+    implement profiles in dodal we will be able to use those, in the mean time ignore
+    the errors from this device on connect.
+    """
     return XYZStage(f"{PREFIX.beamline_prefix}-MO-WA-01:")
