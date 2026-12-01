@@ -7,6 +7,7 @@ from dodal.common.beamlines.beamline_utils import set_config_client
 from dodal.device_manager import DeviceManager
 from dodal.devices.beamlines.i07.dcm import DCM
 from dodal.devices.beamlines.i07.id import InsertionDevice
+from dodal.devices.motors import XYZStage
 from dodal.devices.undulator import UndulatorOrder
 from dodal.log import set_beamline as set_log_beamline
 from dodal.utils import BeamlinePrefix, get_beamline_name
@@ -50,4 +51,11 @@ def id(harmonic: UndulatorOrder, config_client: ConfigClient) -> InsertionDevice
         harmonic,
         config_client,
         id_gap_lookup_table_path="/dls_sw/i07/software/gda/config/lookupTables/IIDCalibrationTable.txt",
+    )
+
+
+@devices.factory()
+def stage() -> XYZStage:
+    return XYZStage(
+        f"{PREFIX.beamline_prefix}-MO-WA-01:", x_infix="X", y_infix="Y", z_infix="Z"
     )
