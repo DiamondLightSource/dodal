@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>dodal.devices.current_amplifiers.FemtoDDPCA &#8212; dodal 3.1.1.dev4+gda8059d3d documentation</title>
+    <title>dodal.devices.current_amplifiers.FemtoDDPCA &#8212; dodal 3.1.1.dev5+gd96c66ddc documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
 
-    <script src="../../_static/documentation_options.js?v=7aa8a80f"></script>
+    <script src="../../_static/documentation_options.js?v=89be9924"></script>
     <script src="../../_static/doctools.js?v=9a2dae69"></script>
     <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,8 +59,8 @@
     <link rel="icon" href="../../_static/dls-logo.svg"/>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="dodal.devices.current_amplifiers.Femto3xxGainTable" href="dodal.devices.current_amplifiers.Femto3xxGainTable.html" />
-    <link rel="prev" title="dodal.devices.current_amplifiers.EnzLocumRangeReadback" href="dodal.devices.current_amplifiers.EnzLocumRangeReadback.html" />
+    <link rel="next" title="dodal.devices.current_amplifiers.CurrentAmp" href="dodal.devices.current_amplifiers.CurrentAmp.html" />
+    <link rel="prev" title="dodal.devices.current_amplifiers.Femto3xxRaiseTime" href="dodal.devices.current_amplifiers.Femto3xxRaiseTime.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="main" />
@@ -607,19 +607,17 @@
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.EnzLocumIntegrationWindow.html">dodal.devices.current_amplifiers.EnzLocumIntegrationWindow</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.EnzLocumRange.html">dodal.devices.current_amplifiers.EnzLocumRange</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.EnzLocumRangeReadback.html">dodal.devices.current_amplifiers.EnzLocumRangeReadback</a></li>
-<li class="toctree-l4 current active"><a class="current reference internal" href="#">dodal.devices.current_amplifiers.FemtoDDPCA</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.Femto3xxGainTable.html">dodal.devices.current_amplifiers.Femto3xxGainTable</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.Femto3xxRaiseTime.html">dodal.devices.current_amplifiers.Femto3xxRaiseTime</a></li>
+<li class="toctree-l4 current active"><a class="current reference internal" href="#">dodal.devices.current_amplifiers.FemtoDDPCA</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.CurrentAmp.html">dodal.devices.current_amplifiers.CurrentAmp</a></li>
-<li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.Femto3xxGainToCurrentTable.html">dodal.devices.current_amplifiers.Femto3xxGainToCurrentTable</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.CurrentAmpCounter.html">dodal.devices.current_amplifiers.CurrentAmpCounter</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.CurrentAmpDet.html">dodal.devices.current_amplifiers.CurrentAmpDet</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.SR570.html">dodal.devices.current_amplifiers.SR570</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.SR570GainTable.html">dodal.devices.current_amplifiers.SR570GainTable</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.SR570FineGainTable.html">dodal.devices.current_amplifiers.SR570FineGainTable</a></li>
-<li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.SR570FullGainTable.html">dodal.devices.current_amplifiers.SR570FullGainTable</a></li>
-<li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.SR570GainToCurrentTable.html">dodal.devices.current_amplifiers.SR570GainToCurrentTable</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.SR570RaiseTimeTable.html">dodal.devices.current_amplifiers.SR570RaiseTimeTable</a></li>
+<li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.CountState.html">dodal.devices.current_amplifiers.CountState</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.StruckScaler.html">dodal.devices.current_amplifiers.StruckScaler</a></li>
 </ul>
 </details></li>
@@ -1073,27 +1071,29 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="dodal.devices.current_amplifiers.FemtoDDPCA">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dodal.devices.current_amplifiers.</span></span><span class="sig-name descname"><span class="pre">FemtoDDPCA</span></span><a class="reference internal" href="../../_modules/dodal/devices/current_amplifiers/femto.html#FemtoDDPCA"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dodal.devices.current_amplifiers.FemtoDDPCA" title="Link to this definition">#</a></dt>
-<dd><p>Femto current amplifier device, this class should cover all DDPCA Femto current
-amplifiers, As the main different between all the DDPCA Femto is their gain table
-and response time table.</p>
+<dd><p>Femto current amplifier with derived numerical sensitivity.</p>
+<p>The Femto amplifier exposes its gain as an EPICS enumeration via gain_setting. This
+device provides a derived numerical gain signal representing the current-to-voltage
+sensitivity in V/A, using the Femto gain configuration table.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="dodal.devices.current_amplifiers.FemtoDDPCA.gain">
 <span class="sig-name descname"><span class="pre">gain</span></span><a class="headerlink" href="#dodal.devices.current_amplifiers.FemtoDDPCA.gain" title="Link to this definition">#</a></dt>
-<dd><p>This is the epic signal that control current amplifier gain.</p>
+<dd><p>Derived current-to-voltage sensitivity in V/A.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>SignalRW</p>
+<dd class="field-odd"><p>SignalRW[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>]</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="dodal.devices.current_amplifiers.FemtoDDPCA.gain_table">
-<span class="sig-name descname"><span class="pre">gain_table</span></span><a class="headerlink" href="#dodal.devices.current_amplifiers.FemtoDDPCA.gain_table" title="Link to this definition">#</a></dt>
-<dd><p>The table epic use to set gain.</p>
+<dt class="sig sig-object py" id="dodal.devices.current_amplifiers.FemtoDDPCA.gain_enum">
+<span class="sig-name descname"><span class="pre">gain_enum</span></span><a class="headerlink" href="#dodal.devices.current_amplifiers.FemtoDDPCA.gain_enum" title="Link to this definition">#</a></dt>
+<dd><p>EPICS signal controlling the amplifier
+gain setting via enum.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>strictEnum</p>
+<dd class="field-odd"><p>SignalRW[<a class="reference internal" href="dodal.devices.current_amplifiers.Femto3xxGainTable.html#dodal.devices.current_amplifiers.Femto3xxGainTable" title="dodal.devices.current_amplifiers.Femto3xxGainTable">Femto3xxGainTable</a>]</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1101,10 +1101,11 @@ and response time table.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="dodal.devices.current_amplifiers.FemtoDDPCA.upperlimit">
 <span class="sig-name descname"><span class="pre">upperlimit</span></span><a class="headerlink" href="#dodal.devices.current_amplifiers.FemtoDDPCA.upperlimit" title="Link to this definition">#</a></dt>
-<dd><p>upperlimit of the current amplifier</p>
+<dd><p>Upper output voltage threshold in V used by
+automatic gain adjustment.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+<dd class="field-odd"><p>SignalRW[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>]</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1112,33 +1113,11 @@ and response time table.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="dodal.devices.current_amplifiers.FemtoDDPCA.lowerlimit">
 <span class="sig-name descname"><span class="pre">lowerlimit</span></span><a class="headerlink" href="#dodal.devices.current_amplifiers.FemtoDDPCA.lowerlimit" title="Link to this definition">#</a></dt>
-<dd><p>lowerlimit of the current amplifier</p>
+<dd><p>Lower output voltage threshold in V used by
+automatic gain adjustment.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="dodal.devices.current_amplifiers.FemtoDDPCA.timeout">
-<span class="sig-name descname"><span class="pre">timeout</span></span><a class="headerlink" href="#dodal.devices.current_amplifiers.FemtoDDPCA.timeout" title="Link to this definition">#</a></dt>
-<dd><p>Maximum waiting time in second for setting gain.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="dodal.devices.current_amplifiers.FemtoDDPCA.raise_timetable">
-<span class="sig-name descname"><span class="pre">raise_timetable</span></span><a class="headerlink" href="#dodal.devices.current_amplifiers.FemtoDDPCA.raise_timetable" title="Link to this definition">#</a></dt>
-<dd><p>Table contain the minimum amount of time to wait after
-changing gain.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Enum</p>
+<dd class="field-odd"><p>SignalRW[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>]</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1148,43 +1127,54 @@ changing gain.</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>prefix</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>)</p></li>
 <li><p><strong>suffix</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>)</p></li>
-<li><p><strong>gain_table</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">type</span></code></a>[<code class="xref py py-class docutils literal notranslate"><span class="pre">StrictEnum</span></code>]</span>)</p></li>
-<li><p><strong>gain_to_current_table</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">type</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/enum.html#enum.Enum" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Enum</span></code></a>]</span>)</p></li>
-<li><p><strong>raise_timetable</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">type</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/enum.html#enum.Enum" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Enum</span></code></a>]</span>)</p></li>
+<li><p><strong>gain_enum_type</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">type</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.TypeVar" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">TypeVar</span></code></a>(<code class="docutils literal notranslate"><span class="pre">EnumTypesT</span></code>, bound= <code class="xref py py-class docutils literal notranslate"><span class="pre">StrictEnum</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">SubsetEnum</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">SupersetEnum</span></code>)]</span>, default: <code class="docutils literal notranslate"><span class="pre">&lt;enum</span> <span class="pre">'Femto3xxGainTable'&gt;</span></code>)</p></li>
+<li><p><strong>gain_to_value_config</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Mapping</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.TypeVar" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">TypeVar</span></code></a>(<code class="docutils literal notranslate"><span class="pre">EnumTypesT</span></code>, bound= <code class="xref py py-class docutils literal notranslate"><span class="pre">StrictEnum</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">SubsetEnum</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">SupersetEnum</span></code>), <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]</span>, default: <code class="docutils literal notranslate"><span class="pre">{&lt;Femto3xxGainTable.SEN_1:</span> <span class="pre">'10^4'&gt;:</span> <span class="pre">10000.0,</span> <span class="pre">&lt;Femto3xxGainTable.SEN_2:</span> <span class="pre">'10^5'&gt;:</span> <span class="pre">100000.0,</span> <span class="pre">&lt;Femto3xxGainTable.SEN_3:</span> <span class="pre">'10^6'&gt;:</span> <span class="pre">1000000.0,</span> <span class="pre">&lt;Femto3xxGainTable.SEN_4:</span> <span class="pre">'10^7'&gt;:</span> <span class="pre">10000000.0,</span> <span class="pre">&lt;Femto3xxGainTable.SEN_5:</span> <span class="pre">'10^8'&gt;:</span> <span class="pre">100000000.0,</span> <span class="pre">&lt;Femto3xxGainTable.SEN_6:</span> <span class="pre">'10^9'&gt;:</span> <span class="pre">1000000000.0,</span> <span class="pre">&lt;Femto3xxGainTable.SEN_7:</span> <span class="pre">'10^10'&gt;:</span> <span class="pre">10000000000.0,</span> <span class="pre">&lt;Femto3xxGainTable.SEN_8:</span> <span class="pre">'10^11'&gt;:</span> <span class="pre">100000000000.0,</span> <span class="pre">&lt;Femto3xxGainTable.SEN_9:</span> <span class="pre">'10^12'&gt;:</span> <span class="pre">1000000000000.0,</span> <span class="pre">&lt;Femto3xxGainTable.SEN_10:</span> <span class="pre">'10^13'&gt;:</span> <span class="pre">10000000000000.0}</span></code>)</p></li>
+<li><p><strong>raise_timetable</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">type</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/enum.html#enum.Enum" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Enum</span></code></a>]</span>, default: <code class="docutils literal notranslate"><span class="pre">&lt;enum</span> <span class="pre">'Femto3xxRaiseTime'&gt;</span></code>)</p></li>
 <li><p><strong>upperlimit</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>, default: <code class="docutils literal notranslate"><span class="pre">8.8</span></code>)</p></li>
 <li><p><strong>lowerlimit</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>, default: <code class="docutils literal notranslate"><span class="pre">0.68</span></code>)</p></li>
-<li><p><strong>timeout</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>, default: <code class="docutils literal notranslate"><span class="pre">1</span></code>)</p></li>
+<li><p><strong>default_increase_gain</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>, default: <code class="docutils literal notranslate"><span class="pre">1</span></code>)</p></li>
+<li><p><strong>default_decrease_gain</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>, default: <code class="docutils literal notranslate"><span class="pre">1</span></code>)</p></li>
 <li><p><strong>name</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>, default: <code class="docutils literal notranslate"><span class="pre">''</span></code>)</p></li>
+</ul>
+</dd>
+</dl>
+<p>Configure the Femto current amplifier.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>prefix</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – EPICS PV prefix for the amplifier.</p></li>
+<li><p><strong>suffix</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – EPICS PV suffix for the gain setting.</p></li>
+<li><p><strong>gain_enum_type</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">type</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.TypeVar" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">TypeVar</span></code></a>(<code class="docutils literal notranslate"><span class="pre">EnumTypesT</span></code>, bound= <code class="xref py py-class docutils literal notranslate"><span class="pre">StrictEnum</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">SubsetEnum</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">SupersetEnum</span></code>)]</span>, default: <code class="docutils literal notranslate"><span class="pre">&lt;enum</span> <span class="pre">'Femto3xxGainTable'&gt;</span></code>) – Enum type used for the amplifier’s gain settings.</p></li>
+<li><p><strong>gain_to_value_config</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Mapping</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.TypeVar" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">TypeVar</span></code></a>(<code class="docutils literal notranslate"><span class="pre">EnumTypesT</span></code>, bound= <code class="xref py py-class docutils literal notranslate"><span class="pre">StrictEnum</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">SubsetEnum</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">SupersetEnum</span></code>), <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]</span>, default: <code class="docutils literal notranslate"><span class="pre">{&lt;Femto3xxGainTable.SEN_1:</span> <span class="pre">'10^4'&gt;:</span> <span class="pre">10000.0,</span> <span class="pre">&lt;Femto3xxGainTable.SEN_2:</span> <span class="pre">'10^5'&gt;:</span> <span class="pre">100000.0,</span> <span class="pre">&lt;Femto3xxGainTable.SEN_3:</span> <span class="pre">'10^6'&gt;:</span> <span class="pre">1000000.0,</span> <span class="pre">&lt;Femto3xxGainTable.SEN_4:</span> <span class="pre">'10^7'&gt;:</span> <span class="pre">10000000.0,</span> <span class="pre">&lt;Femto3xxGainTable.SEN_5:</span> <span class="pre">'10^8'&gt;:</span> <span class="pre">100000000.0,</span> <span class="pre">&lt;Femto3xxGainTable.SEN_6:</span> <span class="pre">'10^9'&gt;:</span> <span class="pre">1000000000.0,</span> <span class="pre">&lt;Femto3xxGainTable.SEN_7:</span> <span class="pre">'10^10'&gt;:</span> <span class="pre">10000000000.0,</span> <span class="pre">&lt;Femto3xxGainTable.SEN_8:</span> <span class="pre">'10^11'&gt;:</span> <span class="pre">100000000000.0,</span> <span class="pre">&lt;Femto3xxGainTable.SEN_9:</span> <span class="pre">'10^12'&gt;:</span> <span class="pre">1000000000000.0,</span> <span class="pre">&lt;Femto3xxGainTable.SEN_10:</span> <span class="pre">'10^13'&gt;:</span> <span class="pre">10000000000000.0}</span></code>) – Mapping of gain enum members to sensitivity values in V/A.</p></li>
+<li><p><strong>raise_timetable</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">type</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/enum.html#enum.Enum" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Enum</span></code></a>]</span>, default: <code class="docutils literal notranslate"><span class="pre">&lt;enum</span> <span class="pre">'Femto3xxRaiseTime'&gt;</span></code>) – Table defining the settling time associated with each gain
+setting.</p></li>
+<li><p><strong>upperlimit</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>, default: <code class="docutils literal notranslate"><span class="pre">8.8</span></code>) – Upper output voltage threshold in V for automatic gain
+adjustment.</p></li>
+<li><p><strong>lowerlimit</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>, default: <code class="docutils literal notranslate"><span class="pre">0.68</span></code>) – Lower output voltage threshold in V for automatic gain
+adjustment.</p></li>
+<li><p><strong>default_increase_gain</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>, default: <code class="docutils literal notranslate"><span class="pre">1</span></code>) – When calling increase_gain method with no args, what
+default value to use.</p></li>
+<li><p><strong>default_decrease_gain</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>, default: <code class="docutils literal notranslate"><span class="pre">1</span></code>) – When calling decrease_gain method with no args, what
+default value to use.</p></li>
+<li><p><strong>name</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>, default: <code class="docutils literal notranslate"><span class="pre">''</span></code>) – Name of the device.</p></li>
 </ul>
 </dd>
 </dl>
 <p class="rubric">Methods</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table autosummary">
 <tbody>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">decrease_gain</span></code>([value])</p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_gain</span></code>()</p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_lowerlimit</span></code>()</p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_upperlimit</span></code>()</p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">increase_gain</span></code>([value])</p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">set</span></code>(value)</p></td>
-<td><p></p></td>
-</tr>
 </tbody>
 </table>
 </div>
 <p class="rubric">Attributes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table autosummary">
 <tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dodal.devices.current_amplifiers.FemtoDDPCA.gain" title="dodal.devices.current_amplifiers.FemtoDDPCA.gain"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gain</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">sorted_gain_values</span></code></p></td>
+<td><p></p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -1203,20 +1193,20 @@ changing gain.</p>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="dodal.devices.current_amplifiers.EnzLocumRangeReadback.html"
+       href="dodal.devices.current_amplifiers.Femto3xxRaiseTime.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">dodal.devices.current_amplifiers.EnzLocumRangeReadback</p>
+        <p class="prev-next-title">dodal.devices.current_amplifiers.Femto3xxRaiseTime</p>
       </div>
     </a>
     <a class="right-next"
-       href="dodal.devices.current_amplifiers.Femto3xxGainTable.html"
+       href="dodal.devices.current_amplifiers.CurrentAmp.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">dodal.devices.current_amplifiers.Femto3xxGainTable</p>
+        <p class="prev-next-title">dodal.devices.current_amplifiers.CurrentAmp</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -1241,11 +1231,9 @@ changing gain.</p>
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.FemtoDDPCA"><code class="docutils literal notranslate"><span class="pre">FemtoDDPCA</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.FemtoDDPCA.gain"><code class="docutils literal notranslate"><span class="pre">FemtoDDPCA.gain</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.FemtoDDPCA.gain_table"><code class="docutils literal notranslate"><span class="pre">FemtoDDPCA.gain_table</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.FemtoDDPCA.gain_enum"><code class="docutils literal notranslate"><span class="pre">FemtoDDPCA.gain_enum</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.FemtoDDPCA.upperlimit"><code class="docutils literal notranslate"><span class="pre">FemtoDDPCA.upperlimit</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.FemtoDDPCA.lowerlimit"><code class="docutils literal notranslate"><span class="pre">FemtoDDPCA.lowerlimit</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.FemtoDDPCA.timeout"><code class="docutils literal notranslate"><span class="pre">FemtoDDPCA.timeout</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.FemtoDDPCA.raise_timetable"><code class="docutils literal notranslate"><span class="pre">FemtoDDPCA.raise_timetable</span></code></a></li>
 </ul>
 </li>
 </ul>

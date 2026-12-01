@@ -20,19 +20,17 @@ dodal.devices.current\_amplifiers
    ~current_amplifiers.EnzLocumIntegrationWindow
    ~current_amplifiers.EnzLocumRange
    ~current_amplifiers.EnzLocumRangeReadback
-   ~current_amplifiers.FemtoDDPCA
    ~current_amplifiers.Femto3xxGainTable
    ~current_amplifiers.Femto3xxRaiseTime
+   ~current_amplifiers.FemtoDDPCA
    ~current_amplifiers.CurrentAmp
-   ~current_amplifiers.Femto3xxGainToCurrentTable
    ~current_amplifiers.CurrentAmpCounter
    ~current_amplifiers.CurrentAmpDet
    ~current_amplifiers.SR570
    ~current_amplifiers.SR570GainTable
    ~current_amplifiers.SR570FineGainTable
-   ~current_amplifiers.SR570FullGainTable
-   ~current_amplifiers.SR570GainToCurrentTable
    ~current_amplifiers.SR570RaiseTimeTable
+   ~current_amplifiers.CountState
    ~current_amplifiers.StruckScaler
 
 

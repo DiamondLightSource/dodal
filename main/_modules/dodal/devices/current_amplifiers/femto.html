@@ -7,7 +7,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>dodal.devices.current_amplifiers.femto &#8212; dodal 3.1.1.dev4+gda8059d3d documentation</title>
+    <title>dodal.devices.current_amplifiers.femto &#8212; dodal 3.1.1.dev5+gd96c66ddc documentation</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
 
-    <script src="../../../../_static/documentation_options.js?v=7aa8a80f"></script>
+    <script src="../../../../_static/documentation_options.js?v=89be9924"></script>
     <script src="../../../../_static/doctools.js?v=9a2dae69"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -808,23 +808,25 @@ window.runMermaid = runMermaid;</script>
                   
   <h1>Source code for dodal.devices.current_amplifiers.femto</h1><div class="highlight"><pre>
 <span></span><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">Enum</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Generic</span><span class="p">,</span> <span class="n">TypeVar</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.core</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">AsyncStatus</span><span class="p">,</span>
+    <span class="n">EnumTypes</span><span class="p">,</span>
     <span class="n">StandardReadableFormat</span><span class="p">,</span>
     <span class="n">StrictEnum</span><span class="p">,</span>
+    <span class="n">derived_signal_rw</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.epics.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">epics_signal_rw</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">dodal.devices.current_amplifiers</span><span class="w"> </span><span class="kn">import</span> <span class="n">CurrentAmp</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">dodal.log</span><span class="w"> </span><span class="kn">import</span> <span class="n">LOGGER</span>
 
 
 <div class="viewcode-block" id="Femto3xxGainTable">
 <a class="viewcode-back" href="../../../../reference/generated/dodal.devices.current_amplifiers.Femto3xxGainTable.html#dodal.devices.current_amplifiers.Femto3xxGainTable">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Femto3xxGainTable</span><span class="p">(</span><span class="n">StrictEnum</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""These are the sensitivity setting for Femto 3xx current amplifier."""</span>
+<span class="w">    </span><span class="sd">"""Sensitivity setting for Femto 3xx current amplifier."""</span>
 
     <span class="n">SEN_1</span> <span class="o">=</span> <span class="s2">"10^4"</span>
     <span class="n">SEN_2</span> <span class="o">=</span> <span class="s2">"10^5"</span>
@@ -839,28 +841,10 @@ window.runMermaid = runMermaid;</script>
 
 
 
-<div class="viewcode-block" id="Femto3xxGainToCurrentTable">
-<a class="viewcode-back" href="../../../../reference/generated/dodal.devices.current_amplifiers.Femto3xxGainToCurrentTable.html#dodal.devices.current_amplifiers.Femto3xxGainToCurrentTable">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">Femto3xxGainToCurrentTable</span><span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="n">Enum</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""These are the voltage to current setting for Femto 3xx current amplifier."""</span>
-
-    <span class="n">SEN_1</span> <span class="o">=</span> <span class="mf">1e4</span>
-    <span class="n">SEN_2</span> <span class="o">=</span> <span class="mf">1e5</span>
-    <span class="n">SEN_3</span> <span class="o">=</span> <span class="mf">1e6</span>
-    <span class="n">SEN_4</span> <span class="o">=</span> <span class="mf">1e7</span>
-    <span class="n">SEN_5</span> <span class="o">=</span> <span class="mf">1e8</span>
-    <span class="n">SEN_6</span> <span class="o">=</span> <span class="mf">1e9</span>
-    <span class="n">SEN_7</span> <span class="o">=</span> <span class="mf">1e10</span>
-    <span class="n">SEN_8</span> <span class="o">=</span> <span class="mf">1e11</span>
-    <span class="n">SEN_9</span> <span class="o">=</span> <span class="mf">1e12</span>
-    <span class="n">SEN_10</span> <span class="o">=</span> <span class="mf">1e13</span></div>
-
-
-
 <div class="viewcode-block" id="Femto3xxRaiseTime">
 <a class="viewcode-back" href="../../../../reference/generated/dodal.devices.current_amplifiers.Femto3xxRaiseTime.html#dodal.devices.current_amplifiers.Femto3xxRaiseTime">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Femto3xxRaiseTime</span><span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="n">Enum</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""These are the gain dependent raise time(s) for Femto 3xx current amplifier."""</span>
+<span class="w">    </span><span class="sd">"""Gain dependent raise time(s) for Femto 3xx current amplifier."""</span>
 
     <span class="n">SEN_1</span> <span class="o">=</span> <span class="mf">0.8e-3</span>
     <span class="n">SEN_2</span> <span class="o">=</span> <span class="mf">0.8e-3</span>
@@ -875,86 +859,123 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<span class="n">DEFAULT_FEMTO3XX_GAIN_TO_VALUE</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Femto3xxGainTable</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="n">Femto3xxGainTable</span><span class="o">.</span><span class="n">SEN_1</span><span class="p">:</span> <span class="mf">1e4</span><span class="p">,</span>
+    <span class="n">Femto3xxGainTable</span><span class="o">.</span><span class="n">SEN_2</span><span class="p">:</span> <span class="mf">1e5</span><span class="p">,</span>
+    <span class="n">Femto3xxGainTable</span><span class="o">.</span><span class="n">SEN_3</span><span class="p">:</span> <span class="mf">1e6</span><span class="p">,</span>
+    <span class="n">Femto3xxGainTable</span><span class="o">.</span><span class="n">SEN_4</span><span class="p">:</span> <span class="mf">1e7</span><span class="p">,</span>
+    <span class="n">Femto3xxGainTable</span><span class="o">.</span><span class="n">SEN_5</span><span class="p">:</span> <span class="mf">1e8</span><span class="p">,</span>
+    <span class="n">Femto3xxGainTable</span><span class="o">.</span><span class="n">SEN_6</span><span class="p">:</span> <span class="mf">1e9</span><span class="p">,</span>
+    <span class="n">Femto3xxGainTable</span><span class="o">.</span><span class="n">SEN_7</span><span class="p">:</span> <span class="mf">1e10</span><span class="p">,</span>
+    <span class="n">Femto3xxGainTable</span><span class="o">.</span><span class="n">SEN_8</span><span class="p">:</span> <span class="mf">1e11</span><span class="p">,</span>
+    <span class="n">Femto3xxGainTable</span><span class="o">.</span><span class="n">SEN_9</span><span class="p">:</span> <span class="mf">1e12</span><span class="p">,</span>
+    <span class="n">Femto3xxGainTable</span><span class="o">.</span><span class="n">SEN_10</span><span class="p">:</span> <span class="mf">1e13</span><span class="p">,</span>
+<span class="p">}</span>
+
+
+<span class="n">EnumTypesT</span> <span class="o">=</span> <span class="n">TypeVar</span><span class="p">(</span><span class="s2">"EnumTypesT"</span><span class="p">,</span> <span class="n">bound</span><span class="o">=</span><span class="n">EnumTypes</span><span class="p">)</span>
+
+
 <div class="viewcode-block" id="FemtoDDPCA">
 <a class="viewcode-back" href="../../../../reference/generated/dodal.devices.current_amplifiers.FemtoDDPCA.html#dodal.devices.current_amplifiers.FemtoDDPCA">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">FemtoDDPCA</span><span class="p">(</span><span class="n">CurrentAmp</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Femto current amplifier device, this class should cover all DDPCA Femto current</span>
-<span class="sd">    amplifiers, As the main different between all the DDPCA Femto is their gain table</span>
-<span class="sd">    and response time table.</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">FemtoDDPCA</span><span class="p">(</span><span class="n">CurrentAmp</span><span class="p">,</span> <span class="n">Generic</span><span class="p">[</span><span class="n">EnumTypesT</span><span class="p">]):</span>
+<span class="w">    </span><span class="sd">"""Femto current amplifier with derived numerical sensitivity.</span>
+
+<span class="sd">    The Femto amplifier exposes its gain as an EPICS enumeration via gain_setting. This</span>
+<span class="sd">    device provides a derived numerical gain signal representing the current-to-voltage</span>
+<span class="sd">    sensitivity in V/A, using the Femto gain configuration table.</span>
 
 <span class="sd">    Attributes:</span>
-<span class="sd">        gain (SignalRW): This is the epic signal that control current amplifier gain.</span>
-<span class="sd">        gain_table (strictEnum): The table epic use to set gain.</span>
-<span class="sd">        upperlimit (float): upperlimit of the current amplifier</span>
-<span class="sd">        lowerlimit (float): lowerlimit of the current amplifier</span>
-<span class="sd">        timeout (float): Maximum waiting time in second for setting gain.</span>
-<span class="sd">        raise_timetable (Enum): Table contain the minimum amount of time to wait after</span>
-<span class="sd">            changing gain.</span>
+<span class="sd">        gain (SignalRW[float]): Derived current-to-voltage sensitivity in V/A.</span>
+<span class="sd">        gain_enum (SignalRW[Femto3xxGainTable]): EPICS signal controlling the amplifier</span>
+<span class="sd">            gain setting via enum.</span>
+<span class="sd">        upperlimit (SignalRW[float]): Upper output voltage threshold in V used by</span>
+<span class="sd">            automatic gain adjustment.</span>
+<span class="sd">        lowerlimit (SignalRW[float]): Lower output voltage threshold in V used by</span>
+<span class="sd">            automatic gain adjustment.</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
         <span class="n">suffix</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-        <span class="n">gain_table</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">StrictEnum</span><span class="p">],</span>
-        <span class="n">gain_to_current_table</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">Enum</span><span class="p">],</span>
-        <span class="n">raise_timetable</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">Enum</span><span class="p">],</span>
+        <span class="n">gain_enum_type</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">EnumTypesT</span><span class="p">]</span> <span class="o">=</span> <span class="n">Femto3xxGainTable</span><span class="p">,</span>
+        <span class="n">gain_to_value_config</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span>
+            <span class="n">EnumTypesT</span><span class="p">,</span> <span class="nb">float</span>
+        <span class="p">]</span> <span class="o">=</span> <span class="n">DEFAULT_FEMTO3XX_GAIN_TO_VALUE</span><span class="p">,</span>
+        <span class="n">raise_timetable</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">Enum</span><span class="p">]</span> <span class="o">=</span> <span class="n">Femto3xxRaiseTime</span><span class="p">,</span>
         <span class="n">upperlimit</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">8.8</span><span class="p">,</span>
         <span class="n">lowerlimit</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.68</span><span class="p">,</span>
-        <span class="n">timeout</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+        <span class="n">default_increase_gain</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+        <span class="n">default_decrease_gain</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
         <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Configure the Femto current amplifier.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            prefix: EPICS PV prefix for the amplifier.</span>
+<span class="sd">            suffix: EPICS PV suffix for the gain setting.</span>
+<span class="sd">            gain_enum_type: Enum type used for the amplifier's gain settings.</span>
+<span class="sd">            gain_to_value_config: Mapping of gain enum members to sensitivity values in V/A.</span>
+<span class="sd">            raise_timetable: Table defining the settling time associated with each gain</span>
+<span class="sd">                setting.</span>
+<span class="sd">            upperlimit: Upper output voltage threshold in V for automatic gain</span>
+<span class="sd">                adjustment.</span>
+<span class="sd">            lowerlimit: Lower output voltage threshold in V for automatic gain</span>
+<span class="sd">                adjustment.</span>
+<span class="sd">            default_increase_gain: When calling increase_gain method with no args, what</span>
+<span class="sd">                default value to use.</span>
+<span class="sd">            default_decrease_gain: When calling decrease_gain method with no args, what</span>
+<span class="sd">                default value to use.</span>
+<span class="sd">            name: Name of the device.</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_gain_to_value_config</span> <span class="o">=</span> <span class="n">gain_to_value_config</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">sorted_gain_values</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_gain_to_value_config</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+        <span class="c1"># Create the inverse lookup table for _set_gain method.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_value_to_gain_config</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="n">sensitivity</span><span class="p">:</span> <span class="n">setting</span>
+            <span class="k">for</span> <span class="n">setting</span><span class="p">,</span> <span class="n">sensitivity</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_gain_to_value_config</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+        <span class="p">}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_raise_timetable</span> <span class="o">=</span> <span class="n">raise_timetable</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">gain_enum</span> <span class="o">=</span> <span class="n">epics_signal_rw</span><span class="p">(</span><span class="n">gain_enum_type</span><span class="p">,</span> <span class="n">prefix</span> <span class="o">+</span> <span class="n">suffix</span><span class="p">)</span>
+
         <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">add_children_as_readables</span><span class="p">(</span><span class="n">StandardReadableFormat</span><span class="o">.</span><span class="n">HINTED_SIGNAL</span><span class="p">):</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">gain</span> <span class="o">=</span> <span class="n">epics_signal_rw</span><span class="p">(</span><span class="n">gain_table</span><span class="p">,</span> <span class="n">prefix</span> <span class="o">+</span> <span class="n">suffix</span><span class="p">)</span>
-
-        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">add_children_as_readables</span><span class="p">(</span><span class="n">StandardReadableFormat</span><span class="o">.</span><span class="n">CONFIG_SIGNAL</span><span class="p">):</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">gain_table</span> <span class="o">=</span> <span class="n">gain_table</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">timeout</span> <span class="o">=</span> <span class="n">timeout</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">raise_timetable</span> <span class="o">=</span> <span class="n">raise_timetable</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">upperlimit</span> <span class="o">=</span> <span class="n">upperlimit</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">lowerlimit</span> <span class="o">=</span> <span class="n">lowerlimit</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span> <span class="n">gain_conversion_table</span><span class="o">=</span><span class="n">gain_to_current_table</span><span class="p">)</span>
-
-    <span class="nd">@AsyncStatus</span><span class="o">.</span><span class="n">wrap</span>
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">set</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">if</span> <span class="n">value</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="n">item</span><span class="o">.</span><span class="n">value</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">gain_conversion_table</span><span class="p">]:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"Gain value </span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s2"> is not within </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> range."</span>
-                <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2"> Available gain:"</span>
-                <span class="o">+</span> <span class="sa">f</span><span class="s2">" </span><span class="si">{</span><span class="p">[</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">c</span><span class="o">.</span><span class="n">value</span><span class="si">:</span><span class="s1">.0e</span><span class="si">}</span><span class="s1">'</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="bp">self</span><span class="o">.</span><span class="n">gain_conversion_table</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">gain</span> <span class="o">=</span> <span class="n">derived_signal_rw</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_gain_enum_to_value</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_set_gain</span><span class="p">,</span>
+                <span class="n">derived_units</span><span class="o">=</span><span class="s2">"V/A"</span><span class="p">,</span>
+                <span class="n">gain_enum</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">gain_enum</span><span class="p">,</span>
             <span class="p">)</span>
-        <span class="n">sensitivity_setting</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">gain_conversion_table</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="o">.</span><span class="n">name</span>
-        <span class="n">LOGGER</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> gain change to </span><span class="si">{</span><span class="n">sensitivity_setting</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-
-        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">gain</span><span class="o">.</span><span class="n">set</span><span class="p">(</span>
-            <span class="n">value</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">gain_table</span><span class="p">[</span><span class="n">sensitivity_setting</span><span class="p">],</span>
-            <span class="n">timeout</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">timeout</span><span class="p">,</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">upperlimit</span><span class="o">=</span><span class="n">upperlimit</span><span class="p">,</span>
+            <span class="n">lowerlimit</span><span class="o">=</span><span class="n">lowerlimit</span><span class="p">,</span>
+            <span class="n">default_increase_gain</span><span class="o">=</span><span class="n">default_increase_gain</span><span class="p">,</span>
+            <span class="n">default_decrease_gain</span><span class="o">=</span><span class="n">default_decrease_gain</span><span class="p">,</span>
+            <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="c1"># wait for current amplifier's bandpass filter to settle.</span>
-        <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">raise_timetable</span><span class="p">[</span><span class="n">sensitivity_setting</span><span class="p">]</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>
 
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">increase_gain</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">current_gain</span> <span class="o">=</span> <span class="nb">int</span><span class="p">((</span><span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_gain</span><span class="p">())</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"_"</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
-        <span class="n">current_gain</span> <span class="o">+=</span> <span class="n">value</span>
-        <span class="k">if</span> <span class="n">current_gain</span> <span class="o">&gt;</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">gain_table</span><span class="p">):</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Gain at max value"</span><span class="p">)</span>
-        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">gain_conversion_table</span><span class="p">[</span><span class="sa">f</span><span class="s2">"SEN_</span><span class="si">{</span><span class="n">current_gain</span><span class="si">}</span><span class="s2">"</span><span class="p">])</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_gain_enum_to_value</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">gain_enum</span><span class="p">:</span> <span class="n">EnumTypesT</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Convert Femto gain enum to numerical value V/A."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_gain_to_value_config</span><span class="p">[</span><span class="n">gain_enum</span><span class="p">]</span>
 
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">decrease_gain</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">current_gain</span> <span class="o">=</span> <span class="nb">int</span><span class="p">((</span><span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_gain</span><span class="p">())</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"_"</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
-        <span class="n">current_gain</span> <span class="o">-=</span> <span class="n">value</span>
-        <span class="k">if</span> <span class="n">current_gain</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Gain at min value"</span><span class="p">)</span>
-        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">gain_conversion_table</span><span class="p">[</span><span class="sa">f</span><span class="s2">"SEN_</span><span class="si">{</span><span class="n">current_gain</span><span class="si">}</span><span class="s2">"</span><span class="p">])</span>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_set_gain</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Set sensitivity in V/A."""</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">gain_enum</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_value_to_gain_config</span><span class="p">[</span><span class="n">value</span><span class="p">]</span>
+        <span class="k">except</span> <span class="ne">KeyError</span><span class="p">:</span>
+            <span class="n">available</span> <span class="o">=</span> <span class="p">[</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">sensitivity</span><span class="si">:</span><span class="s2">.0e</span><span class="si">}</span><span class="s2">"</span>
+                <span class="k">for</span> <span class="n">sensitivity</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_value_to_gain_config</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span>
+            <span class="p">]</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Gain value </span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s2"> is not within </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> range.</span><span class="se">\n</span><span class="s2">"</span>
+                <span class="sa">f</span><span class="s2">"Available gains: </span><span class="si">{</span><span class="n">available</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
 
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_gain</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Enum</span><span class="p">:</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">gain_conversion_table</span><span class="p">[(</span><span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">gain</span><span class="o">.</span><span class="n">get_value</span><span class="p">())</span><span class="o">.</span><span class="n">name</span><span class="p">]</span>
-
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_upperlimit</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">upperlimit</span>
-
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_lowerlimit</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">lowerlimit</span></div>
+        <span class="bp">self</span><span class="o">.</span><span class="n">log</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Gain change to enum </span><span class="si">{</span><span class="n">gain_enum</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> and value </span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">gain_enum</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">gain_enum</span><span class="p">)</span>
+        <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_raise_timetable</span><span class="p">[</span><span class="n">gain_enum</span><span class="o">.</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">value</span><span class="p">)</span></div>
 
 </pre></div>
 

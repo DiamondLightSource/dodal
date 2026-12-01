@@ -19,20 +19,14 @@ dodal.devices.current\_amplifiers.CurrentAmpCounter
       
       
       
-      ~CurrentAmpCounter.get_count
-      
-      
-      ~CurrentAmpCounter.get_count_per_sec
-      
-      
-      ~CurrentAmpCounter.get_voltage_per_sec
-      
-      
       ~CurrentAmpCounter.prepare
       
       
       
       
+      
+      
+      ~CurrentAmpCounter.trigger
       
       
    
@@ -47,6 +41,9 @@ dodal.devices.current\_amplifiers.CurrentAmpCounter
       
       
       
+      
+      
+      ~CurrentAmpCounter.voltage
       
    
    

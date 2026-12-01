@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>dodal.devices.current_amplifiers.StruckScaler &#8212; dodal 3.1.1.dev4+gda8059d3d documentation</title>
+    <title>dodal.devices.current_amplifiers.StruckScaler &#8212; dodal 3.1.1.dev5+gd96c66ddc documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
 
-    <script src="../../_static/documentation_options.js?v=7aa8a80f"></script>
+    <script src="../../_static/documentation_options.js?v=89be9924"></script>
     <script src="../../_static/doctools.js?v=9a2dae69"></script>
     <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
     <link rel="next" title="dodal.devices.defered_move_utils" href="dodal.devices.defered_move_utils.html" />
-    <link rel="prev" title="dodal.devices.current_amplifiers.SR570RaiseTimeTable" href="dodal.devices.current_amplifiers.SR570RaiseTimeTable.html" />
+    <link rel="prev" title="dodal.devices.current_amplifiers.CountState" href="dodal.devices.current_amplifiers.CountState.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="main" />
@@ -607,19 +607,17 @@
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.EnzLocumIntegrationWindow.html">dodal.devices.current_amplifiers.EnzLocumIntegrationWindow</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.EnzLocumRange.html">dodal.devices.current_amplifiers.EnzLocumRange</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.EnzLocumRangeReadback.html">dodal.devices.current_amplifiers.EnzLocumRangeReadback</a></li>
-<li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.FemtoDDPCA.html">dodal.devices.current_amplifiers.FemtoDDPCA</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.Femto3xxGainTable.html">dodal.devices.current_amplifiers.Femto3xxGainTable</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.Femto3xxRaiseTime.html">dodal.devices.current_amplifiers.Femto3xxRaiseTime</a></li>
+<li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.FemtoDDPCA.html">dodal.devices.current_amplifiers.FemtoDDPCA</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.CurrentAmp.html">dodal.devices.current_amplifiers.CurrentAmp</a></li>
-<li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.Femto3xxGainToCurrentTable.html">dodal.devices.current_amplifiers.Femto3xxGainToCurrentTable</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.CurrentAmpCounter.html">dodal.devices.current_amplifiers.CurrentAmpCounter</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.CurrentAmpDet.html">dodal.devices.current_amplifiers.CurrentAmpDet</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.SR570.html">dodal.devices.current_amplifiers.SR570</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.SR570GainTable.html">dodal.devices.current_amplifiers.SR570GainTable</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.SR570FineGainTable.html">dodal.devices.current_amplifiers.SR570FineGainTable</a></li>
-<li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.SR570FullGainTable.html">dodal.devices.current_amplifiers.SR570FullGainTable</a></li>
-<li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.SR570GainToCurrentTable.html">dodal.devices.current_amplifiers.SR570GainToCurrentTable</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.SR570RaiseTimeTable.html">dodal.devices.current_amplifiers.SR570RaiseTimeTable</a></li>
+<li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.CountState.html">dodal.devices.current_amplifiers.CountState</a></li>
 <li class="toctree-l4 current active"><a class="current reference internal" href="#">dodal.devices.current_amplifiers.StruckScaler</a></li>
 </ul>
 </details></li>
@@ -1073,13 +1071,13 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="dodal.devices.current_amplifiers.StruckScaler">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dodal.devices.current_amplifiers.</span></span><span class="sig-name descname"><span class="pre">StruckScaler</span></span><a class="reference internal" href="../../_modules/dodal/devices/current_amplifiers/struck_scaler_counter.html#StruckScaler"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dodal.devices.current_amplifiers.StruckScaler" title="Link to this definition">#</a></dt>
-<dd><p>StruckScaler is a counting card that record the output signal from a wide
-range of detectors. This class contains the basic control to run the struckscaler
-card together with a current amplifier. It has functions that provide conversion
-between count and voltage.</p>
+<dd><p>StruckScaler is a counting card that records the output signal from a wide
+range of detectors. This class contains the basic control to run the struck scaler
+card together with a current amplifier. It has additional signals that provide
+conversion between count and voltage.</p>
 <dl class="py attribute">
-<dt class="sig sig-object py" id="dodal.devices.current_amplifiers.StruckScaler.readout">
-<span class="sig-name descname"><span class="pre">readout</span></span><a class="headerlink" href="#dodal.devices.current_amplifiers.StruckScaler.readout" title="Link to this definition">#</a></dt>
+<dt class="sig sig-object py" id="dodal.devices.current_amplifiers.StruckScaler.count">
+<span class="sig-name descname"><span class="pre">count</span></span><a class="headerlink" href="#dodal.devices.current_amplifiers.StruckScaler.count" title="Link to this definition">#</a></dt>
 <dd><p>Scaler card output.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
@@ -1110,6 +1108,35 @@ between count and voltage.</p>
 </dl>
 </dd></dl>
 
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dodal.devices.current_amplifiers.StruckScaler.count_per_sec">
+<span class="sig-name descname"><span class="pre">count_per_sec</span></span><a class="headerlink" href="#dodal.devices.current_amplifiers.StruckScaler.count_per_sec" title="Link to this definition">#</a></dt>
+<dd><p>Derived signal from the count and count_time.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>SignalR[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dodal.devices.current_amplifiers.StruckScaler.count_per_volt">
+<span class="sig-name descname"><span class="pre">count_per_volt</span></span><a class="headerlink" href="#dodal.devices.current_amplifiers.StruckScaler.count_per_volt" title="Link to this definition">#</a></dt>
+<dd><p>Conversion factor between counter output and voltage.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>SignalR[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dodal.devices.current_amplifiers.StruckScaler.voltage">
+<span class="sig-name descname"><span class="pre">voltage</span></span><a class="headerlink" href="#dodal.devices.current_amplifiers.StruckScaler.voltage" title="Link to this definition">#</a></dt>
+<dd><p>(SignalR[float]): The calculated voltage output from the count and
+count_per_volt.</p>
+</dd></dl>
+
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1122,25 +1149,16 @@ between count and voltage.</p>
 <p class="rubric">Methods</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table autosummary">
 <tbody>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_count</span></code>()</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">prepare</span></code>(value)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_count_per_sec</span></code>()</p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">stage</span></code>()</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_voltage_per_sec</span></code>()</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">trigger</span></code>()</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">prepare</span></code>(value)</p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">stage</span></code>()</p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">trigger</span></code>()</p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">unstage</span></code>()</p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">unstage</span></code>()</p></td>
 <td><p></p></td>
 </tr>
 </tbody>
@@ -1149,6 +1167,9 @@ between count and voltage.</p>
 <p class="rubric">Attributes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table autosummary">
 <tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dodal.devices.current_amplifiers.StruckScaler.voltage" title="dodal.devices.current_amplifiers.StruckScaler.voltage"><code class="xref py py-obj docutils literal notranslate"><span class="pre">voltage</span></code></a></p></td>
+<td><p></p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -1167,12 +1188,12 @@ between count and voltage.</p>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="dodal.devices.current_amplifiers.SR570RaiseTimeTable.html"
+       href="dodal.devices.current_amplifiers.CountState.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">dodal.devices.current_amplifiers.SR570RaiseTimeTable</p>
+        <p class="prev-next-title">dodal.devices.current_amplifiers.CountState</p>
       </div>
     </a>
     <a class="right-next"
@@ -1204,9 +1225,12 @@ between count and voltage.</p>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.StruckScaler"><code class="docutils literal notranslate"><span class="pre">StruckScaler</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.StruckScaler.readout"><code class="docutils literal notranslate"><span class="pre">StruckScaler.readout</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.StruckScaler.count"><code class="docutils literal notranslate"><span class="pre">StruckScaler.count</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.StruckScaler.count_mode"><code class="docutils literal notranslate"><span class="pre">StruckScaler.count_mode</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.StruckScaler.count_time"><code class="docutils literal notranslate"><span class="pre">StruckScaler.count_time</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.StruckScaler.count_per_sec"><code class="docutils literal notranslate"><span class="pre">StruckScaler.count_per_sec</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.StruckScaler.count_per_volt"><code class="docutils literal notranslate"><span class="pre">StruckScaler.count_per_volt</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.StruckScaler.voltage"><code class="docutils literal notranslate"><span class="pre">StruckScaler.voltage</span></code></a></li>
 </ul>
 </li>
 </ul>

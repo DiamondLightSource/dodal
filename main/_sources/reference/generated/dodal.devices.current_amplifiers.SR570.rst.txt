@@ -17,26 +17,11 @@ dodal.devices.current\_amplifiers.SR570
       
       
       
-      ~SR570.decrease_gain
       
       
       
       
-      ~SR570.get_gain
       
-      
-      ~SR570.get_lowerlimit
-      
-      
-      ~SR570.get_upperlimit
-      
-      
-      ~SR570.increase_gain
-      
-      
-      
-      
-      ~SR570.set
       
       
       
@@ -53,6 +38,12 @@ dodal.devices.current\_amplifiers.SR570
       
       
       
+      
+      
+      ~SR570.gain
+      
+      
+      ~SR570.sorted_gain_values
       
    
    

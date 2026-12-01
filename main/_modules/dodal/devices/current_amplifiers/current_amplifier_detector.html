@@ -7,7 +7,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>dodal.devices.current_amplifiers.current_amplifier_detector &#8212; dodal 3.1.1.dev4+gda8059d3d documentation</title>
+    <title>dodal.devices.current_amplifiers.current_amplifier_detector &#8212; dodal 3.1.1.dev5+gd96c66ddc documentation</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
 
-    <script src="../../../../_static/documentation_options.js?v=7aa8a80f"></script>
+    <script src="../../../../_static/documentation_options.js?v=89be9924"></script>
     <script src="../../../../_static/doctools.js?v=9a2dae69"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -809,13 +809,13 @@ window.runMermaid = runMermaid;</script>
   <h1>Source code for dodal.devices.current_amplifiers.current_amplifier_detector</h1><div class="highlight"><pre>
 <span></span><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">bluesky.protocols</span><span class="w"> </span><span class="kn">import</span> <span class="n">Preparable</span><span class="p">,</span> <span class="n">Reading</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bluesky.protocols</span><span class="w"> </span><span class="kn">import</span> <span class="n">Preparable</span><span class="p">,</span> <span class="n">Triggerable</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.core</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">AsyncStatus</span><span class="p">,</span>
     <span class="n">Reference</span><span class="p">,</span>
     <span class="n">StandardReadable</span><span class="p">,</span>
     <span class="n">StandardReadableFormat</span><span class="p">,</span>
-    <span class="n">soft_signal_r_and_setter</span><span class="p">,</span>
+    <span class="n">derived_signal_r</span><span class="p">,</span>
     <span class="n">soft_signal_rw</span><span class="p">,</span>
 <span class="p">)</span>
 
@@ -826,103 +826,153 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dodal.log</span><span class="w"> </span><span class="kn">import</span> <span class="n">LOGGER</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_current_in</span><span class="p">(</span><span class="n">voltage</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">gain</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Convert voltage output back into the current input in Amp."""</span>
+    <span class="k">return</span> <span class="n">voltage</span> <span class="o">/</span> <span class="n">gain</span>
+
+
 <div class="viewcode-block" id="CurrentAmpDet">
 <a class="viewcode-back" href="../../../../reference/generated/dodal.devices.current_amplifiers.CurrentAmpDet.html#dodal.devices.current_amplifiers.CurrentAmpDet">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">CurrentAmpDet</span><span class="p">(</span><span class="n">StandardReadable</span><span class="p">,</span> <span class="n">Preparable</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""CurrentAmpDet composed of a CurrentAmp and a CurrentAmpCounter. It provides</span>
-<span class="sd">    the option for automatically changing the CurrentAmp gain to within the optimal</span>
-<span class="sd">    range. It also converts the currentAmp/counter output back into the detector</span>
-<span class="sd">    current output in Amp.</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">CurrentAmpDet</span><span class="p">(</span><span class="n">StandardReadable</span><span class="p">,</span> <span class="n">Preparable</span><span class="p">,</span> <span class="n">Triggerable</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Current amplifier detector composed of references to a current amplifier device</span>
+<span class="sd">    and counter device.</span>
+
+<span class="sd">    Provides automatic gain optimisation to keep the amplifier output within a configured</span>
+<span class="sd">    voltage range and converts the counter output voltage into the corresponding detector</span>
+<span class="sd">    current in. Units are in Amps.</span>
+
+<span class="sd">    Automatic gain adjustment can be enabled or disabled via ``auto_mode`` signal.</span>
+<span class="sd">    When enabled, the amplifier gain is optimised before the final counter</span>
+<span class="sd">    acquisition.</span>
 
 <span class="sd">    Attributes:</span>
-<span class="sd">        current_amp (currentAmp): Current amplifier type device.</span>
-<span class="sd">        counter (CurrentAmpCounter): Counter that capture the current amplifier output.</span>
-<span class="sd">        current (SignalRW([float]): Soft signal to store the corrected current.</span>
-<span class="sd">        auto_mode (signalR([bool])): Soft signal to store the flag for auto gain.</span>
-<span class="sd">        name (str): Name of the device.</span>
+<span class="sd">        current (SignalR[float]): Derived detector current in Amps, calculated from the</span>
+<span class="sd">            counter output and amplifier sensitivity.</span>
+<span class="sd">        auto_mode (SignalRW[bool]): Configuration signal controlling whether automatic</span>
+<span class="sd">            gain optimisation is performed before acquisition.</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">current_amp</span><span class="p">:</span> <span class="n">CurrentAmp</span><span class="p">,</span>
         <span class="n">counter</span><span class="p">:</span> <span class="n">CurrentAmpCounter</span><span class="p">,</span>
+        <span class="n">auto_mode</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
         <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">current_amp</span> <span class="o">=</span> <span class="n">Reference</span><span class="p">(</span><span class="n">current_amp</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">counter</span> <span class="o">=</span> <span class="n">Reference</span><span class="p">(</span><span class="n">counter</span><span class="p">)</span>
+<span class="w">        </span><span class="sd">"""Configure the current amplifier detector.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            current_amp: Current amplifier providing the sensitivity and output voltage</span>
+<span class="sd">                limits for gain optimisation.</span>
+<span class="sd">            counter: Counter acquiring the current amplifier output.</span>
+<span class="sd">            auto_mode: Whether to automatically optimise the amplifier gain before each</span>
+<span class="sd">                acquisition.</span>
+<span class="sd">            name: Name of the device.</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_current_amp_ref</span> <span class="o">=</span> <span class="n">Reference</span><span class="p">(</span><span class="n">current_amp</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_counter_ref</span> <span class="o">=</span> <span class="n">Reference</span><span class="p">(</span><span class="n">counter</span><span class="p">)</span>
         <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">add_children_as_readables</span><span class="p">():</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">current</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_set_current</span> <span class="o">=</span> <span class="n">soft_signal_r_and_setter</span><span class="p">(</span>
-                <span class="nb">float</span><span class="p">,</span> <span class="n">initial_value</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">"Amp"</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">current</span> <span class="o">=</span> <span class="n">derived_signal_r</span><span class="p">(</span>
+                <span class="n">_current_in</span><span class="p">,</span>
+                <span class="n">derived_units</span><span class="o">=</span><span class="s2">"A"</span><span class="p">,</span>
+                <span class="n">voltage</span><span class="o">=</span><span class="n">counter</span><span class="o">.</span><span class="n">voltage</span><span class="p">,</span>
+                <span class="n">gain</span><span class="o">=</span><span class="n">current_amp</span><span class="o">.</span><span class="n">gain</span><span class="p">,</span>
             <span class="p">)</span>
         <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">add_children_as_readables</span><span class="p">(</span><span class="n">StandardReadableFormat</span><span class="o">.</span><span class="n">CONFIG_SIGNAL</span><span class="p">):</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">auto_mode</span> <span class="o">=</span> <span class="n">soft_signal_rw</span><span class="p">(</span><span class="nb">bool</span><span class="p">,</span> <span class="n">initial_value</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">auto_mode</span> <span class="o">=</span> <span class="n">soft_signal_rw</span><span class="p">(</span><span class="nb">bool</span><span class="p">,</span> <span class="n">initial_value</span><span class="o">=</span><span class="n">auto_mode</span><span class="p">)</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
 
-<div class="viewcode-block" id="CurrentAmpDet.read">
-<a class="viewcode-back" href="../../../../reference/generated/dodal.devices.current_amplifiers.CurrentAmpDet.html#dodal.devices.current_amplifiers.CurrentAmpDet.read">[docs]</a>
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Reading</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Read is modified so that if auto_mode is true it will optimise gain before</span>
-<span class="sd">        taking the final reading.</span>
-<span class="sd">        """</span>
-        <span class="k">if</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">auto_mode</span><span class="o">.</span><span class="n">get_value</span><span class="p">():</span>
-            <span class="n">LOGGER</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">-Attempting auto-gain"</span><span class="p">)</span>
-            <span class="n">status</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">auto_gain</span><span class="p">()</span>
-            <span class="k">try</span><span class="p">:</span>
-                <span class="k">await</span> <span class="n">status</span>
-                <span class="n">LOGGER</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> new gain = </span><span class="si">{</span><span class="k">await</span><span class="w"> </span><span class="bp">self</span><span class="o">.</span><span class="n">current_amp</span><span class="p">()</span><span class="o">.</span><span class="n">get_gain</span><span class="p">()</span><span class="si">}</span><span class="s2">."</span>
-                <span class="p">)</span>
-            <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">ex</span><span class="p">:</span>
-                <span class="n">LOGGER</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> gain went outside limits"</span><span class="p">)</span>
-                <span class="c1"># Further details are provided to the user in the logged exception</span>
-                <span class="n">LOGGER</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="n">ex</span><span class="p">)</span>
-        <span class="n">current</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_corrected_current</span><span class="p">()</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_set_current</span><span class="p">(</span><span class="n">current</span><span class="p">)</span>
-        <span class="k">return</span> <span class="k">await</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">read</span><span class="p">()</span></div>
-
-
+<div class="viewcode-block" id="CurrentAmpDet.auto_gain">
+<a class="viewcode-back" href="../../../../reference/generated/dodal.devices.current_amplifiers.CurrentAmpDet.html#dodal.devices.current_amplifiers.CurrentAmpDet.auto_gain">[docs]</a>
     <span class="nd">@AsyncStatus</span><span class="o">.</span><span class="n">wrap</span>
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">auto_gain</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">within_limits</span> <span class="o">=</span> <span class="kc">False</span>
-        <span class="k">while</span> <span class="ow">not</span> <span class="n">within_limits</span><span class="p">:</span>
-            <span class="n">reading</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">counter</span><span class="p">()</span><span class="o">.</span><span class="n">get_voltage_per_sec</span><span class="p">())</span>
-            <span class="n">upper_limit</span><span class="p">,</span> <span class="n">lower_limit</span> <span class="o">=</span> <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">current_amp</span><span class="p">()</span><span class="o">.</span><span class="n">get_upperlimit</span><span class="p">(),</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">current_amp</span><span class="p">()</span><span class="o">.</span><span class="n">get_lowerlimit</span><span class="p">(),</span>
-            <span class="p">)</span>
-            <span class="k">if</span> <span class="n">reading</span> <span class="o">&gt;</span> <span class="n">upper_limit</span><span class="p">:</span>
-                <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">current_amp</span><span class="p">()</span><span class="o">.</span><span class="n">decrease_gain</span><span class="p">()</span>
-            <span class="k">elif</span> <span class="n">reading</span> <span class="o">&lt;</span> <span class="n">lower_limit</span><span class="p">:</span>
-                <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">current_amp</span><span class="p">()</span><span class="o">.</span><span class="n">increase_gain</span><span class="p">()</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="n">within_limits</span> <span class="o">=</span> <span class="kc">True</span>
+<span class="w">        </span><span class="sd">"""Automatically optimise the current amplifier gain.</span>
 
-<div class="viewcode-block" id="CurrentAmpDet.get_corrected_current">
-<a class="viewcode-back" href="../../../../reference/generated/dodal.devices.current_amplifiers.CurrentAmpDet.html#dodal.devices.current_amplifiers.CurrentAmpDet.get_corrected_current">[docs]</a>
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_corrected_current</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Convert the output (count and gain) back into the read detector output in</span>
-<span class="sd">        Amp.</span>
+<span class="sd">        Repeatedly trigger the counter and adjust the amplifier sensitivity</span>
+<span class="sd">        until its output voltage is within the configured lower and upper</span>
+<span class="sd">        limits. If the amplifier reaches its gain limit, return without</span>
+<span class="sd">        further adjustment. On return, the counter holds a measurement taken</span>
+<span class="sd">        at the final gain.</span>
 <span class="sd">        """</span>
-        <span class="n">current_gain</span><span class="p">,</span> <span class="n">voltage_per_sec</span> <span class="o">=</span> <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">current_amp</span><span class="p">()</span><span class="o">.</span><span class="n">get_gain</span><span class="p">(),</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">counter</span><span class="p">()</span><span class="o">.</span><span class="n">get_voltage_per_sec</span><span class="p">(),</span>
+        <span class="n">upper_limit</span><span class="p">,</span> <span class="n">lower_limit</span> <span class="o">=</span> <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_current_amp_ref</span><span class="p">()</span><span class="o">.</span><span class="n">upperlimit</span><span class="o">.</span><span class="n">get_value</span><span class="p">(),</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_current_amp_ref</span><span class="p">()</span><span class="o">.</span><span class="n">lowerlimit</span><span class="o">.</span><span class="n">get_value</span><span class="p">(),</span>
         <span class="p">)</span>
-        <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">current_gain</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="nb">float</span><span class="p">)</span>
-        <span class="n">corrected_current</span> <span class="o">=</span> <span class="n">voltage_per_sec</span> <span class="o">/</span> <span class="n">current_gain</span><span class="o">.</span><span class="n">value</span>
-        <span class="k">return</span> <span class="n">corrected_current</span></div>
+        <span class="n">max_attempts</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_current_amp_ref</span><span class="p">()</span><span class="o">.</span><span class="n">sorted_gain_values</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">max_attempts</span><span class="p">):</span>
+            <span class="c1"># Acquire a fresh measurement at the current gain.</span>
+            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_counter_ref</span><span class="p">()</span><span class="o">.</span><span class="n">trigger</span><span class="p">()</span>
+
+            <span class="n">voltage</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_counter_ref</span><span class="p">()</span><span class="o">.</span><span class="n">voltage</span><span class="o">.</span><span class="n">get_value</span><span class="p">())</span>
+
+            <span class="k">if</span> <span class="n">lower_limit</span> <span class="o">&lt;=</span> <span class="n">voltage</span> <span class="o">&lt;=</span> <span class="n">upper_limit</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">log</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Don't need to adjust gain"</span><span class="p">)</span>
+                <span class="k">break</span>
+
+            <span class="k">if</span> <span class="n">voltage</span> <span class="o">&gt;</span> <span class="n">upper_limit</span><span class="p">:</span>
+                <span class="n">direction</span> <span class="o">=</span> <span class="s2">"decrease"</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">log</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"Voltage </span><span class="si">{</span><span class="n">voltage</span><span class="si">}</span><span class="s2"> is above limit </span><span class="si">{</span><span class="n">upper_limit</span><span class="si">}</span><span class="s2">. "</span>
+                    <span class="s2">"Decreasing gain..."</span>
+                <span class="p">)</span>
+                <span class="n">changed</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_current_amp_ref</span><span class="p">()</span><span class="o">.</span><span class="n">decrease_gain</span><span class="p">()</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">direction</span> <span class="o">=</span> <span class="s2">"increase"</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">log</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"Voltage </span><span class="si">{</span><span class="n">voltage</span><span class="si">}</span><span class="s2"> is below limit </span><span class="si">{</span><span class="n">lower_limit</span><span class="si">}</span><span class="s2">. "</span>
+                    <span class="s2">"Increasing gain..."</span>
+                <span class="p">)</span>
+                <span class="n">changed</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_current_amp_ref</span><span class="p">()</span><span class="o">.</span><span class="n">increase_gain</span><span class="p">()</span>
+
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">changed</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">log</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"Couldn't </span><span class="si">{</span><span class="n">direction</span><span class="si">}</span><span class="s2"> gain further. "</span>
+                    <span class="s2">"Input current might be out of range."</span>
+                <span class="p">)</span>
+                <span class="k">break</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">log</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Reached maximum gain optimisation attempts of </span><span class="si">{</span><span class="n">max_attempts</span><span class="si">}</span><span class="s2">."</span>
+            <span class="p">)</span>
+            <span class="c1"># The gain was changed on the final attempt, so take a fresh</span>
+            <span class="c1"># measurement at the final gain.</span>
+            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_counter_ref</span><span class="p">()</span><span class="o">.</span><span class="n">trigger</span><span class="p">()</span>
+
+        <span class="n">LOGGER</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Finished optimising gain."</span><span class="p">)</span></div>
 
 
     <span class="nd">@AsyncStatus</span><span class="o">.</span><span class="n">wrap</span>
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">stage</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">counter</span><span class="p">()</span><span class="o">.</span><span class="n">stage</span><span class="p">()</span>
+        <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_counter_ref</span><span class="p">()</span><span class="o">.</span><span class="n">stage</span><span class="p">(),</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">stage</span><span class="p">())</span>
+
+    <span class="nd">@AsyncStatus</span><span class="o">.</span><span class="n">wrap</span>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">prepare</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_counter_ref</span><span class="p">()</span><span class="o">.</span><span class="n">prepare</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+
+<div class="viewcode-block" id="CurrentAmpDet.trigger">
+<a class="viewcode-back" href="../../../../reference/generated/dodal.devices.current_amplifiers.CurrentAmpDet.html#dodal.devices.current_amplifiers.CurrentAmpDet.trigger">[docs]</a>
+    <span class="nd">@AsyncStatus</span><span class="o">.</span><span class="n">wrap</span>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">trigger</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Trigger a detector acquisition.</span>
+
+<span class="sd">        If automatic gain adjustment is enabled, optimise the amplifier gain;</span>
+<span class="sd">        the final measurement taken during optimisation is used as the</span>
+<span class="sd">        acquisition. Otherwise, trigger the counter directly using the current</span>
+<span class="sd">        amplifier gain.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">auto_mode</span><span class="o">.</span><span class="n">get_value</span><span class="p">():</span>
+            <span class="n">LOGGER</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">-Attempting auto-gain"</span><span class="p">)</span>
+            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">auto_gain</span><span class="p">()</span>
+            <span class="n">LOGGER</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> new gain = </span><span class="si">{</span><span class="k">await</span><span class="w"> </span><span class="bp">self</span><span class="o">.</span><span class="n">_current_amp_ref</span><span class="p">()</span><span class="o">.</span><span class="n">gain</span><span class="o">.</span><span class="n">get_value</span><span class="p">()</span><span class="si">}</span><span class="s2">."</span>
+            <span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_counter_ref</span><span class="p">()</span><span class="o">.</span><span class="n">trigger</span><span class="p">()</span></div>
+
 
     <span class="nd">@AsyncStatus</span><span class="o">.</span><span class="n">wrap</span>
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">unstage</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">counter</span><span class="p">()</span><span class="o">.</span><span class="n">unstage</span><span class="p">()</span>
-
-    <span class="nd">@AsyncStatus</span><span class="o">.</span><span class="n">wrap</span>
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">prepare</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">counter</span><span class="p">()</span><span class="o">.</span><span class="n">prepare</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="n">value</span><span class="p">)</span></div>
+        <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_counter_ref</span><span class="p">()</span><span class="o">.</span><span class="n">unstage</span><span class="p">(),</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">unstage</span><span class="p">())</span></div>
 
 </pre></div>
 

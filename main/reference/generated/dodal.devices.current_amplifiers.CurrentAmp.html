@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>dodal.devices.current_amplifiers.CurrentAmp &#8212; dodal 3.1.1.dev4+gda8059d3d documentation</title>
+    <title>dodal.devices.current_amplifiers.CurrentAmp &#8212; dodal 3.1.1.dev5+gd96c66ddc documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
 
-    <script src="../../_static/documentation_options.js?v=7aa8a80f"></script>
+    <script src="../../_static/documentation_options.js?v=89be9924"></script>
     <script src="../../_static/doctools.js?v=9a2dae69"></script>
     <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,8 +59,8 @@
     <link rel="icon" href="../../_static/dls-logo.svg"/>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="dodal.devices.current_amplifiers.Femto3xxGainToCurrentTable" href="dodal.devices.current_amplifiers.Femto3xxGainToCurrentTable.html" />
-    <link rel="prev" title="dodal.devices.current_amplifiers.Femto3xxRaiseTime" href="dodal.devices.current_amplifiers.Femto3xxRaiseTime.html" />
+    <link rel="next" title="dodal.devices.current_amplifiers.CurrentAmpCounter" href="dodal.devices.current_amplifiers.CurrentAmpCounter.html" />
+    <link rel="prev" title="dodal.devices.current_amplifiers.FemtoDDPCA" href="dodal.devices.current_amplifiers.FemtoDDPCA.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="main" />
@@ -607,19 +607,17 @@
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.EnzLocumIntegrationWindow.html">dodal.devices.current_amplifiers.EnzLocumIntegrationWindow</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.EnzLocumRange.html">dodal.devices.current_amplifiers.EnzLocumRange</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.EnzLocumRangeReadback.html">dodal.devices.current_amplifiers.EnzLocumRangeReadback</a></li>
-<li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.FemtoDDPCA.html">dodal.devices.current_amplifiers.FemtoDDPCA</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.Femto3xxGainTable.html">dodal.devices.current_amplifiers.Femto3xxGainTable</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.Femto3xxRaiseTime.html">dodal.devices.current_amplifiers.Femto3xxRaiseTime</a></li>
+<li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.FemtoDDPCA.html">dodal.devices.current_amplifiers.FemtoDDPCA</a></li>
 <li class="toctree-l4 current active"><a class="current reference internal" href="#">dodal.devices.current_amplifiers.CurrentAmp</a></li>
-<li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.Femto3xxGainToCurrentTable.html">dodal.devices.current_amplifiers.Femto3xxGainToCurrentTable</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.CurrentAmpCounter.html">dodal.devices.current_amplifiers.CurrentAmpCounter</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.CurrentAmpDet.html">dodal.devices.current_amplifiers.CurrentAmpDet</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.SR570.html">dodal.devices.current_amplifiers.SR570</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.SR570GainTable.html">dodal.devices.current_amplifiers.SR570GainTable</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.SR570FineGainTable.html">dodal.devices.current_amplifiers.SR570FineGainTable</a></li>
-<li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.SR570FullGainTable.html">dodal.devices.current_amplifiers.SR570FullGainTable</a></li>
-<li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.SR570GainToCurrentTable.html">dodal.devices.current_amplifiers.SR570GainToCurrentTable</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.SR570RaiseTimeTable.html">dodal.devices.current_amplifiers.SR570RaiseTimeTable</a></li>
+<li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.CountState.html">dodal.devices.current_amplifiers.CountState</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.StruckScaler.html">dodal.devices.current_amplifiers.StruckScaler</a></li>
 </ul>
 </details></li>
@@ -1073,16 +1071,41 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="dodal.devices.current_amplifiers.CurrentAmp">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dodal.devices.current_amplifiers.</span></span><span class="sig-name descname"><span class="pre">CurrentAmp</span></span><a class="reference internal" href="../../_modules/dodal/devices/current_amplifiers/current_amplifier.html#CurrentAmp"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dodal.devices.current_amplifiers.CurrentAmp" title="Link to this definition">#</a></dt>
-<dd><p>Base class for current amplifier, it contains the minimal functionality
-a current amplifier needs:</p>
+<dd><p>Abstract base class for current amplifier devices.</p>
+<p>Provides a common interface for current amplifiers, including gain
+adjustment and configurable output voltage thresholds for automatic
+gain optimisation.</p>
 <dl class="py attribute">
-<dt class="sig sig-object py" id="dodal.devices.current_amplifiers.CurrentAmp.gain_conversion_table">
-<span class="sig-name descname"><span class="pre">gain_conversion_table</span></span><a class="headerlink" href="#dodal.devices.current_amplifiers.CurrentAmp.gain_conversion_table" title="Link to this definition">#</a></dt>
-<dd><p>The conversion table between current
-and gain setting.</p>
+<dt class="sig sig-object py" id="dodal.devices.current_amplifiers.CurrentAmp.gain">
+<span class="sig-name descname"><span class="pre">gain</span></span><a class="headerlink" href="#dodal.devices.current_amplifiers.CurrentAmp.gain" title="Link to this definition">#</a></dt>
+<dd><p>Current-to-voltage sensitivity in V/A.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Enum</p>
+<dd class="field-odd"><p>SignalRW[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dodal.devices.current_amplifiers.CurrentAmp.upperlimit">
+<span class="sig-name descname"><span class="pre">upperlimit</span></span><a class="headerlink" href="#dodal.devices.current_amplifiers.CurrentAmp.upperlimit" title="Link to this definition">#</a></dt>
+<dd><p>Upper output voltage threshold in V
+used by automatic gain adjustment.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>SignalRW[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dodal.devices.current_amplifiers.CurrentAmp.lowerlimit">
+<span class="sig-name descname"><span class="pre">lowerlimit</span></span><a class="headerlink" href="#dodal.devices.current_amplifiers.CurrentAmp.lowerlimit" title="Link to this definition">#</a></dt>
+<dd><p>Lower output voltage threshold in V
+used by automatic gain adjustment.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>SignalRW[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>]</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1090,8 +1113,27 @@ and gain setting.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>gain_conversion_table</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">type</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/enum.html#enum.Enum" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Enum</span></code></a>]</span>)</p></li>
+<li><p><strong>upperlimit</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>)</p></li>
+<li><p><strong>lowerlimit</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>)</p></li>
+<li><p><strong>default_increase_gain</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>, default: <code class="docutils literal notranslate"><span class="pre">1</span></code>)</p></li>
+<li><p><strong>default_decrease_gain</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>, default: <code class="docutils literal notranslate"><span class="pre">1</span></code>)</p></li>
 <li><p><strong>name</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>, default: <code class="docutils literal notranslate"><span class="pre">''</span></code>)</p></li>
+</ul>
+</dd>
+</dl>
+<p>Configuration for the current amplifier.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>upperlimit</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Upper output voltage threshold in V for automatic
+gain adjustment.</p></li>
+<li><p><strong>lowerlimit</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Lower output voltage threshold in V for automatic
+gain adjustment.</p></li>
+<li><p><strong>default_increase_gain</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>, default: <code class="docutils literal notranslate"><span class="pre">1</span></code>) – When calling increase_gain method with no args, what
+default value to use.</p></li>
+<li><p><strong>default_decrease_gain</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>, default: <code class="docutils literal notranslate"><span class="pre">1</span></code>) – When calling decrease_gain method with no args, what
+default value to use.</p></li>
+<li><p><strong>name</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Name of the device (optional).</p></li>
 </ul>
 </dd>
 </dl>
@@ -1099,19 +1141,13 @@ and gain setting.</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table autosummary">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#dodal.devices.current_amplifiers.CurrentAmp.decrease_gain" title="dodal.devices.current_amplifiers.CurrentAmp.decrease_gain"><code class="xref py py-obj docutils literal notranslate"><span class="pre">decrease_gain</span></code></a>([value])</p></td>
-<td><p>Decrease gain, decrement by 1 by default.</p></td>
+<td><p>Decrease gain, decrement by an optional amount.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dodal.devices.current_amplifiers.CurrentAmp.get_gain" title="dodal.devices.current_amplifiers.CurrentAmp.get_gain"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_gain</span></code></a>()</p></td>
-<td><p>Get the current gain setting.</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dodal.devices.current_amplifiers.CurrentAmp.increase_gain" title="dodal.devices.current_amplifiers.CurrentAmp.increase_gain"><code class="xref py py-obj docutils literal notranslate"><span class="pre">increase_gain</span></code></a>([value])</p></td>
+<td><p>Increase gain, increment by an optional amount.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dodal.devices.current_amplifiers.CurrentAmp.get_lowerlimit" title="dodal.devices.current_amplifiers.CurrentAmp.get_lowerlimit"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_lowerlimit</span></code></a>()</p></td>
-<td><p>Get the lower limit of the current amplifier.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dodal.devices.current_amplifiers.CurrentAmp.get_upperlimit" title="dodal.devices.current_amplifiers.CurrentAmp.get_upperlimit"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_upperlimit</span></code></a>()</p></td>
-<td><p>Get the upper limit of the current amplifier.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dodal.devices.current_amplifiers.CurrentAmp.increase_gain" title="dodal.devices.current_amplifiers.CurrentAmp.increase_gain"><code class="xref py py-obj docutils literal notranslate"><span class="pre">increase_gain</span></code></a>([value])</p></td>
-<td><p>Increase gain, increment by 1 by default.</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">set</span></code>(value)</p></td>
+<td><p></p></td>
 </tr>
 </tbody>
 </table>
@@ -1119,75 +1155,57 @@ and gain setting.</p>
 <p class="rubric">Attributes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table autosummary">
 <tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dodal.devices.current_amplifiers.CurrentAmp.gain" title="dodal.devices.current_amplifiers.CurrentAmp.gain"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gain</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">sorted_gain_values</span></code></p></td>
+<td><p></p></td>
+</tr>
 </tbody>
 </table>
 </div>
 <dl class="py method">
 <dt class="sig sig-object py" id="dodal.devices.current_amplifiers.CurrentAmp.increase_gain">
-<em class="property"><span class="pre">abstract</span><span class="w"> </span><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">increase_gain</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/dodal/devices/current_amplifiers/current_amplifier.html#CurrentAmp.increase_gain"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dodal.devices.current_amplifiers.CurrentAmp.increase_gain" title="Link to this definition">#</a></dt>
-<dd><p>Increase gain, increment by 1 by default.</p>
+<em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">increase_gain</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="reference internal" href="../../_modules/dodal/devices/current_amplifiers/current_amplifier.html#CurrentAmp.increase_gain"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dodal.devices.current_amplifiers.CurrentAmp.increase_gain" title="Link to this definition">#</a></dt>
+<dd><p>Increase gain, increment by an optional amount. If not provided, then use a
+configured default. If the increment goes past the highest gain, the gain is
+set to the highest gain.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>True if success.</p>
+<dd class="field-odd"><p><dl class="simple">
+<dt>True if the gain was changed, False if it was already at the</dt><dd><p>highest gain.</p>
+</dd>
+</dl>
+</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>
 </dd>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>value</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>, default: <code class="docutils literal notranslate"><span class="pre">1</span></code>)</p>
+<dd class="field-odd"><p><strong>value</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>, default: <code class="docutils literal notranslate"><span class="pre">None</span></code>)</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="dodal.devices.current_amplifiers.CurrentAmp.decrease_gain">
-<em class="property"><span class="pre">abstract</span><span class="w"> </span><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">decrease_gain</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/dodal/devices/current_amplifiers/current_amplifier.html#CurrentAmp.decrease_gain"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dodal.devices.current_amplifiers.CurrentAmp.decrease_gain" title="Link to this definition">#</a></dt>
-<dd><p>Decrease gain, decrement by 1 by default.</p>
+<em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">decrease_gain</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="reference internal" href="../../_modules/dodal/devices/current_amplifiers/current_amplifier.html#CurrentAmp.decrease_gain"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dodal.devices.current_amplifiers.CurrentAmp.decrease_gain" title="Link to this definition">#</a></dt>
+<dd><p>Decrease gain, decrement by an optional amount. If not provided, then use a
+configured default. If the decrement goes past the lowest gain, the gain is
+set to the lowest gain.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>True if success.</p>
+<dd class="field-odd"><p><dl class="simple">
+<dt>True if the gain was changed, False if it was already at the</dt><dd><p>lowest gain.</p>
+</dd>
+</dl>
+</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>
 </dd>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>value</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>, default: <code class="docutils literal notranslate"><span class="pre">1</span></code>)</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="dodal.devices.current_amplifiers.CurrentAmp.get_gain">
-<em class="property"><span class="pre">abstract</span><span class="w"> </span><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">get_gain</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/enum.html#enum.Enum" title="(in Python v3.15)"><span class="pre">Enum</span></a></span></span><a class="reference internal" href="../../_modules/dodal/devices/current_amplifiers/current_amplifier.html#CurrentAmp.get_gain"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dodal.devices.current_amplifiers.CurrentAmp.get_gain" title="Link to this definition">#</a></dt>
-<dd><p>Get the current gain setting.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>The member name of the current gain setting in gain_conversion_table.</p>
-</dd>
-<dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>Enum</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="dodal.devices.current_amplifiers.CurrentAmp.get_upperlimit">
-<em class="property"><span class="pre">abstract</span><span class="w"> </span><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">get_upperlimit</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></span><a class="reference internal" href="../../_modules/dodal/devices/current_amplifiers/current_amplifier.html#CurrentAmp.get_upperlimit"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dodal.devices.current_amplifiers.CurrentAmp.get_upperlimit" title="Link to this definition">#</a></dt>
-<dd><p>Get the upper limit of the current amplifier.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="dodal.devices.current_amplifiers.CurrentAmp.get_lowerlimit">
-<em class="property"><span class="pre">abstract</span><span class="w"> </span><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">get_lowerlimit</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></span><a class="reference internal" href="../../_modules/dodal/devices/current_amplifiers/current_amplifier.html#CurrentAmp.get_lowerlimit"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dodal.devices.current_amplifiers.CurrentAmp.get_lowerlimit" title="Link to this definition">#</a></dt>
-<dd><p>Get the lower limit of the current amplifier.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span></p>
+<dd class="field-odd"><p><strong>value</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>, default: <code class="docutils literal notranslate"><span class="pre">None</span></code>)</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1207,20 +1225,20 @@ and gain setting.</p>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="dodal.devices.current_amplifiers.Femto3xxRaiseTime.html"
+       href="dodal.devices.current_amplifiers.FemtoDDPCA.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">dodal.devices.current_amplifiers.Femto3xxRaiseTime</p>
+        <p class="prev-next-title">dodal.devices.current_amplifiers.FemtoDDPCA</p>
       </div>
     </a>
     <a class="right-next"
-       href="dodal.devices.current_amplifiers.Femto3xxGainToCurrentTable.html"
+       href="dodal.devices.current_amplifiers.CurrentAmpCounter.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">dodal.devices.current_amplifiers.Femto3xxGainToCurrentTable</p>
+        <p class="prev-next-title">dodal.devices.current_amplifiers.CurrentAmpCounter</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -1244,12 +1262,11 @@ and gain setting.</p>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.CurrentAmp"><code class="docutils literal notranslate"><span class="pre">CurrentAmp</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.CurrentAmp.gain_conversion_table"><code class="docutils literal notranslate"><span class="pre">CurrentAmp.gain_conversion_table</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.CurrentAmp.gain"><code class="docutils literal notranslate"><span class="pre">CurrentAmp.gain</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.CurrentAmp.upperlimit"><code class="docutils literal notranslate"><span class="pre">CurrentAmp.upperlimit</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.CurrentAmp.lowerlimit"><code class="docutils literal notranslate"><span class="pre">CurrentAmp.lowerlimit</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.CurrentAmp.increase_gain"><code class="docutils literal notranslate"><span class="pre">CurrentAmp.increase_gain()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.CurrentAmp.decrease_gain"><code class="docutils literal notranslate"><span class="pre">CurrentAmp.decrease_gain()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.CurrentAmp.get_gain"><code class="docutils literal notranslate"><span class="pre">CurrentAmp.get_gain()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.CurrentAmp.get_upperlimit"><code class="docutils literal notranslate"><span class="pre">CurrentAmp.get_upperlimit()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.CurrentAmp.get_lowerlimit"><code class="docutils literal notranslate"><span class="pre">CurrentAmp.get_lowerlimit()</span></code></a></li>
 </ul>
 </li>
 </ul>

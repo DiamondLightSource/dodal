@@ -22,19 +22,12 @@ dodal.devices.current\_amplifiers.CurrentAmp
       
       
       
-      ~CurrentAmp.get_gain
-      
-      
-      ~CurrentAmp.get_lowerlimit
-      
-      
-      ~CurrentAmp.get_upperlimit
-      
-      
       ~CurrentAmp.increase_gain
       
       
       
+      
+      ~CurrentAmp.set
       
       
       
@@ -51,6 +44,12 @@ dodal.devices.current\_amplifiers.CurrentAmp
       
       
       
+      
+      
+      ~CurrentAmp.gain
+      
+      
+      ~CurrentAmp.sorted_gain_values
       
    
    

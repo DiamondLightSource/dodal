@@ -7,7 +7,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>dodal.devices.beamlines.i10.diagnostics &#8212; dodal 3.1.1.dev4+gda8059d3d documentation</title>
+    <title>dodal.devices.beamlines.i10.diagnostics &#8212; dodal 3.1.1.dev5+gd96c66ddc documentation</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
 <link rel="preload" as="script" href="../../../../../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
 
-    <script src="../../../../../_static/documentation_options.js?v=7aa8a80f"></script>
+    <script src="../../../../../_static/documentation_options.js?v=89be9924"></script>
     <script src="../../../../../_static/doctools.js?v=9a2dae69"></script>
     <script src="../../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -807,28 +807,12 @@ window.runMermaid = runMermaid;</script>
                 <article class="bd-article">
                   
   <h1>Source code for dodal.devices.beamlines.i10.diagnostics</h1><div class="highlight"><pre>
-<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.core</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">Device</span><span class="p">,</span>
-    <span class="n">StandardReadable</span><span class="p">,</span>
-    <span class="n">StrictEnum</span><span class="p">,</span>
-<span class="p">)</span>
+<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">Device</span><span class="p">,</span> <span class="n">StandardReadable</span><span class="p">,</span> <span class="n">StrictEnum</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">StandardReadableFormat</span> <span class="k">as</span> <span class="n">Format</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.epics.adaravis</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">AravisDriverIO</span><span class="p">,</span>
-<span class="p">)</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.epics.core</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">epics_signal_r</span><span class="p">,</span>
-    <span class="n">epics_signal_rw</span><span class="p">,</span>
-<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.epics.adaravis</span><span class="w"> </span><span class="kn">import</span> <span class="n">AravisDriverIO</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.epics.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">epics_signal_r</span><span class="p">,</span> <span class="n">epics_signal_rw</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">dodal.devices.current_amplifiers</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">CurrentAmpDet</span><span class="p">,</span>
-    <span class="n">Femto3xxGainTable</span><span class="p">,</span>
-    <span class="n">Femto3xxGainToCurrentTable</span><span class="p">,</span>
-    <span class="n">Femto3xxRaiseTime</span><span class="p">,</span>
-    <span class="n">FemtoDDPCA</span><span class="p">,</span>
-    <span class="n">StruckScaler</span><span class="p">,</span>
-<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dodal.devices.current_amplifiers</span><span class="w"> </span><span class="kn">import</span> <span class="n">CurrentAmpDet</span><span class="p">,</span> <span class="n">FemtoDDPCA</span><span class="p">,</span> <span class="n">StruckScaler</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dodal.devices.positioner</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_positioner</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dodal.devices.single_trigger_detector</span><span class="w"> </span><span class="kn">import</span> <span class="n">SingleTriggerDetector</span>
 
@@ -955,15 +939,8 @@ window.runMermaid = runMermaid;</script>
         <span class="n">cam_infix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"DCAM:"</span><span class="p">,</span>
         <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">positioner</span> <span class="o">=</span> <span class="n">create_positioner</span><span class="p">(</span>
-            <span class="n">positioner_enum</span><span class="p">,</span>
-            <span class="n">prefix</span> <span class="o">+</span> <span class="n">positioner_suffix</span><span class="p">,</span>
-        <span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">screen</span> <span class="o">=</span> <span class="n">ScreenCam</span><span class="p">(</span>
-            <span class="n">prefix</span><span class="p">,</span>
-            <span class="n">cam_infix</span><span class="p">,</span>
-            <span class="n">name</span><span class="p">,</span>
-        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">positioner</span> <span class="o">=</span> <span class="n">create_positioner</span><span class="p">(</span><span class="n">positioner_enum</span><span class="p">,</span> <span class="n">prefix</span> <span class="o">+</span> <span class="n">positioner_suffix</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">screen</span> <span class="o">=</span> <span class="n">ScreenCam</span><span class="p">(</span><span class="n">prefix</span><span class="p">,</span> <span class="n">cam_infix</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
 
 
@@ -1019,33 +996,19 @@ window.runMermaid = runMermaid;</script>
 <span class="w">    </span><span class="sd">"""Diagnostic 5a detection with drain current and photo diode."""</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">drain_current_amp</span> <span class="o">=</span> <span class="n">FemtoDDPCA</span><span class="p">(</span>
-            <span class="n">prefix</span><span class="o">=</span><span class="n">prefix</span> <span class="o">+</span> <span class="s2">"IAMP-06:"</span><span class="p">,</span>
-            <span class="n">suffix</span><span class="o">=</span><span class="s2">"GAIN"</span><span class="p">,</span>
-            <span class="n">gain_table</span><span class="o">=</span><span class="n">Femto3xxGainTable</span><span class="p">,</span>
-            <span class="n">gain_to_current_table</span><span class="o">=</span><span class="n">Femto3xxGainToCurrentTable</span><span class="p">,</span>
-            <span class="n">raise_timetable</span><span class="o">=</span><span class="n">Femto3xxRaiseTime</span><span class="p">,</span>
-        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">drain_current_amp</span> <span class="o">=</span> <span class="n">FemtoDDPCA</span><span class="p">(</span><span class="n">prefix</span><span class="o">=</span><span class="n">prefix</span> <span class="o">+</span> <span class="s2">"IAMP-06:"</span><span class="p">,</span> <span class="n">suffix</span><span class="o">=</span><span class="s2">"GAIN"</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">drain_counter</span> <span class="o">=</span> <span class="n">StruckScaler</span><span class="p">(</span>
             <span class="n">prefix</span><span class="o">=</span><span class="n">prefix</span> <span class="o">+</span> <span class="s2">"SCLR-02:SCALER2"</span><span class="p">,</span> <span class="n">suffix</span><span class="o">=</span><span class="s2">".S17"</span>
         <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">drain_current</span> <span class="o">=</span> <span class="n">CurrentAmpDet</span><span class="p">(</span>
-            <span class="n">current_amp</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">drain_current_amp</span><span class="p">,</span>
-            <span class="n">counter</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">drain_counter</span><span class="p">,</span>
+            <span class="n">current_amp</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">drain_current_amp</span><span class="p">,</span> <span class="n">counter</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">drain_counter</span>
         <span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">diode_current_amp</span> <span class="o">=</span> <span class="n">FemtoDDPCA</span><span class="p">(</span>
-            <span class="n">prefix</span><span class="o">=</span><span class="n">prefix</span> <span class="o">+</span> <span class="s2">"IAMP-05:"</span><span class="p">,</span>
-            <span class="n">suffix</span><span class="o">=</span><span class="s2">"GAIN"</span><span class="p">,</span>
-            <span class="n">gain_table</span><span class="o">=</span><span class="n">Femto3xxGainTable</span><span class="p">,</span>
-            <span class="n">gain_to_current_table</span><span class="o">=</span><span class="n">Femto3xxGainToCurrentTable</span><span class="p">,</span>
-            <span class="n">raise_timetable</span><span class="o">=</span><span class="n">Femto3xxRaiseTime</span><span class="p">,</span>
-        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">diode_current_amp</span> <span class="o">=</span> <span class="n">FemtoDDPCA</span><span class="p">(</span><span class="n">prefix</span><span class="o">=</span><span class="n">prefix</span> <span class="o">+</span> <span class="s2">"IAMP-05:"</span><span class="p">,</span> <span class="n">suffix</span><span class="o">=</span><span class="s2">"GAIN"</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">diode_current</span> <span class="o">=</span> <span class="n">StruckScaler</span><span class="p">(</span>
             <span class="n">prefix</span><span class="o">=</span><span class="n">prefix</span> <span class="o">+</span> <span class="s2">"SCLR-02:SCALER2"</span><span class="p">,</span> <span class="n">suffix</span><span class="o">=</span><span class="s2">".S18"</span>
         <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">diode</span> <span class="o">=</span> <span class="n">CurrentAmpDet</span><span class="p">(</span>
-            <span class="n">current_amp</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">diode_current_amp</span><span class="p">,</span>
-            <span class="n">counter</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">diode_current</span><span class="p">,</span>
+            <span class="n">current_amp</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">diode_current_amp</span><span class="p">,</span> <span class="n">counter</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">diode_current</span>
         <span class="p">)</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span></div>
 

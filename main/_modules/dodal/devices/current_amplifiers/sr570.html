@@ -7,7 +7,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>dodal.devices.current_amplifiers.sr570 &#8212; dodal 3.1.1.dev4+gda8059d3d documentation</title>
+    <title>dodal.devices.current_amplifiers.sr570 &#8212; dodal 3.1.1.dev5+gd96c66ddc documentation</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
 
-    <script src="../../../../_static/documentation_options.js?v=7aa8a80f"></script>
+    <script src="../../../../_static/documentation_options.js?v=89be9924"></script>
     <script src="../../../../_static/doctools.js?v=9a2dae69"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -810,11 +810,7 @@ window.runMermaid = runMermaid;</script>
 <span></span><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">Enum</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.core</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">AsyncStatus</span><span class="p">,</span>
-    <span class="n">StandardReadableFormat</span><span class="p">,</span>
-    <span class="n">StrictEnum</span><span class="p">,</span>
-<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">StandardReadableFormat</span><span class="p">,</span> <span class="n">StrictEnum</span><span class="p">,</span> <span class="n">derived_signal_rw</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.epics.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">epics_signal_rw</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">dodal.devices.current_amplifiers.current_amplifier</span><span class="w"> </span><span class="kn">import</span> <span class="n">CurrentAmp</span>
@@ -853,7 +849,7 @@ window.runMermaid = runMermaid;</script>
 <div class="viewcode-block" id="SR570RaiseTimeTable">
 <a class="viewcode-back" href="../../../../reference/generated/dodal.devices.current_amplifiers.SR570RaiseTimeTable.html#dodal.devices.current_amplifiers.SR570RaiseTimeTable">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">SR570RaiseTimeTable</span><span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="n">Enum</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""These are the gain dependent raise time(s) for SR570 current amplifier."""</span>
+<span class="w">    </span><span class="sd">"""Gain-dependent raise time(s) for SR570 current amplifier."""</span>
 
     <span class="n">SEN_1</span> <span class="o">=</span> <span class="mf">1e-4</span>
     <span class="n">SEN_2</span> <span class="o">=</span> <span class="mf">1e-2</span>
@@ -862,177 +858,159 @@ window.runMermaid = runMermaid;</script>
 
 
 
-<div class="viewcode-block" id="SR570FullGainTable">
-<a class="viewcode-back" href="../../../../reference/generated/dodal.devices.current_amplifiers.SR570FullGainTable.html#dodal.devices.current_amplifiers.SR570FullGainTable">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">SR570FullGainTable</span><span class="p">(</span><span class="n">Enum</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Combined gain table, as each gain step is a combination of both coarse gain and</span>
-<span class="sd">    fine gain setting.</span>
-<span class="sd">    """</span>
-
-    <span class="n">SEN_1</span> <span class="o">=</span> <span class="p">[</span><span class="n">SR570GainTable</span><span class="o">.</span><span class="n">SEN_1</span><span class="p">,</span> <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_1</span><span class="p">]</span>
-    <span class="n">SEN_2</span> <span class="o">=</span> <span class="p">[</span><span class="n">SR570GainTable</span><span class="o">.</span><span class="n">SEN_2</span><span class="p">,</span> <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_9</span><span class="p">]</span>
-    <span class="n">SEN_3</span> <span class="o">=</span> <span class="p">[</span><span class="n">SR570GainTable</span><span class="o">.</span><span class="n">SEN_2</span><span class="p">,</span> <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_8</span><span class="p">]</span>
-    <span class="n">SEN_4</span> <span class="o">=</span> <span class="p">[</span><span class="n">SR570GainTable</span><span class="o">.</span><span class="n">SEN_2</span><span class="p">,</span> <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_7</span><span class="p">]</span>
-    <span class="n">SEN_5</span> <span class="o">=</span> <span class="p">[</span><span class="n">SR570GainTable</span><span class="o">.</span><span class="n">SEN_2</span><span class="p">,</span> <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_6</span><span class="p">]</span>
-    <span class="n">SEN_6</span> <span class="o">=</span> <span class="p">[</span><span class="n">SR570GainTable</span><span class="o">.</span><span class="n">SEN_2</span><span class="p">,</span> <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_5</span><span class="p">]</span>
-    <span class="n">SEN_7</span> <span class="o">=</span> <span class="p">[</span><span class="n">SR570GainTable</span><span class="o">.</span><span class="n">SEN_2</span><span class="p">,</span> <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_4</span><span class="p">]</span>
-    <span class="n">SEN_8</span> <span class="o">=</span> <span class="p">[</span><span class="n">SR570GainTable</span><span class="o">.</span><span class="n">SEN_2</span><span class="p">,</span> <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_3</span><span class="p">]</span>
-    <span class="n">SEN_9</span> <span class="o">=</span> <span class="p">[</span><span class="n">SR570GainTable</span><span class="o">.</span><span class="n">SEN_2</span><span class="p">,</span> <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_2</span><span class="p">]</span>
-    <span class="n">SEN_10</span> <span class="o">=</span> <span class="p">[</span><span class="n">SR570GainTable</span><span class="o">.</span><span class="n">SEN_2</span><span class="p">,</span> <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_1</span><span class="p">]</span>
-    <span class="n">SEN_11</span> <span class="o">=</span> <span class="p">[</span><span class="n">SR570GainTable</span><span class="o">.</span><span class="n">SEN_3</span><span class="p">,</span> <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_9</span><span class="p">]</span>
-    <span class="n">SEN_12</span> <span class="o">=</span> <span class="p">[</span><span class="n">SR570GainTable</span><span class="o">.</span><span class="n">SEN_3</span><span class="p">,</span> <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_8</span><span class="p">]</span>
-    <span class="n">SEN_13</span> <span class="o">=</span> <span class="p">[</span><span class="n">SR570GainTable</span><span class="o">.</span><span class="n">SEN_3</span><span class="p">,</span> <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_7</span><span class="p">]</span>
-    <span class="n">SEN_14</span> <span class="o">=</span> <span class="p">[</span><span class="n">SR570GainTable</span><span class="o">.</span><span class="n">SEN_3</span><span class="p">,</span> <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_6</span><span class="p">]</span>
-    <span class="n">SEN_15</span> <span class="o">=</span> <span class="p">[</span><span class="n">SR570GainTable</span><span class="o">.</span><span class="n">SEN_3</span><span class="p">,</span> <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_5</span><span class="p">]</span>
-    <span class="n">SEN_16</span> <span class="o">=</span> <span class="p">[</span><span class="n">SR570GainTable</span><span class="o">.</span><span class="n">SEN_3</span><span class="p">,</span> <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_4</span><span class="p">]</span>
-    <span class="n">SEN_17</span> <span class="o">=</span> <span class="p">[</span><span class="n">SR570GainTable</span><span class="o">.</span><span class="n">SEN_3</span><span class="p">,</span> <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_3</span><span class="p">]</span>
-    <span class="n">SEN_18</span> <span class="o">=</span> <span class="p">[</span><span class="n">SR570GainTable</span><span class="o">.</span><span class="n">SEN_3</span><span class="p">,</span> <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_2</span><span class="p">]</span>
-    <span class="n">SEN_19</span> <span class="o">=</span> <span class="p">[</span><span class="n">SR570GainTable</span><span class="o">.</span><span class="n">SEN_3</span><span class="p">,</span> <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_1</span><span class="p">]</span>
-    <span class="n">SEN_20</span> <span class="o">=</span> <span class="p">[</span><span class="n">SR570GainTable</span><span class="o">.</span><span class="n">SEN_4</span><span class="p">,</span> <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_9</span><span class="p">]</span>
-    <span class="n">SEN_21</span> <span class="o">=</span> <span class="p">[</span><span class="n">SR570GainTable</span><span class="o">.</span><span class="n">SEN_4</span><span class="p">,</span> <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_8</span><span class="p">]</span>
-    <span class="n">SEN_22</span> <span class="o">=</span> <span class="p">[</span><span class="n">SR570GainTable</span><span class="o">.</span><span class="n">SEN_4</span><span class="p">,</span> <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_7</span><span class="p">]</span>
-    <span class="n">SEN_23</span> <span class="o">=</span> <span class="p">[</span><span class="n">SR570GainTable</span><span class="o">.</span><span class="n">SEN_4</span><span class="p">,</span> <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_6</span><span class="p">]</span>
-    <span class="n">SEN_24</span> <span class="o">=</span> <span class="p">[</span><span class="n">SR570GainTable</span><span class="o">.</span><span class="n">SEN_4</span><span class="p">,</span> <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_5</span><span class="p">]</span>
-    <span class="n">SEN_25</span> <span class="o">=</span> <span class="p">[</span><span class="n">SR570GainTable</span><span class="o">.</span><span class="n">SEN_4</span><span class="p">,</span> <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_4</span><span class="p">]</span>
-    <span class="n">SEN_26</span> <span class="o">=</span> <span class="p">[</span><span class="n">SR570GainTable</span><span class="o">.</span><span class="n">SEN_4</span><span class="p">,</span> <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_3</span><span class="p">]</span>
-    <span class="n">SEN_27</span> <span class="o">=</span> <span class="p">[</span><span class="n">SR570GainTable</span><span class="o">.</span><span class="n">SEN_4</span><span class="p">,</span> <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_2</span><span class="p">]</span>
-    <span class="n">SEN_28</span> <span class="o">=</span> <span class="p">[</span><span class="n">SR570GainTable</span><span class="o">.</span><span class="n">SEN_4</span><span class="p">,</span> <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_1</span><span class="p">]</span></div>
-
-
-
-<div class="viewcode-block" id="SR570GainToCurrentTable">
-<a class="viewcode-back" href="../../../../reference/generated/dodal.devices.current_amplifiers.SR570GainToCurrentTable.html#dodal.devices.current_amplifiers.SR570GainToCurrentTable">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">SR570GainToCurrentTable</span><span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="n">Enum</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Conversion table for gain (sensitivity) to current."""</span>
-
-    <span class="n">SEN_1</span> <span class="o">=</span> <span class="mf">1e3</span>
-    <span class="n">SEN_2</span> <span class="o">=</span> <span class="mf">2e3</span>
-    <span class="n">SEN_3</span> <span class="o">=</span> <span class="mf">5e3</span>
-    <span class="n">SEN_4</span> <span class="o">=</span> <span class="mf">1e4</span>
-    <span class="n">SEN_5</span> <span class="o">=</span> <span class="mf">2e4</span>
-    <span class="n">SEN_6</span> <span class="o">=</span> <span class="mf">5e4</span>
-    <span class="n">SEN_7</span> <span class="o">=</span> <span class="mf">1e5</span>
-    <span class="n">SEN_8</span> <span class="o">=</span> <span class="mf">2e5</span>
-    <span class="n">SEN_9</span> <span class="o">=</span> <span class="mf">5e5</span>
-    <span class="n">SEN_10</span> <span class="o">=</span> <span class="mf">1e6</span>
-    <span class="n">SEN_11</span> <span class="o">=</span> <span class="mf">2e6</span>
-    <span class="n">SEN_12</span> <span class="o">=</span> <span class="mf">5e6</span>
-    <span class="n">SEN_13</span> <span class="o">=</span> <span class="mf">1e7</span>
-    <span class="n">SEN_14</span> <span class="o">=</span> <span class="mf">2e7</span>
-    <span class="n">SEN_15</span> <span class="o">=</span> <span class="mf">5e7</span>
-    <span class="n">SEN_16</span> <span class="o">=</span> <span class="mf">1e8</span>
-    <span class="n">SEN_17</span> <span class="o">=</span> <span class="mf">2e8</span>
-    <span class="n">SEN_18</span> <span class="o">=</span> <span class="mf">5e8</span>
-    <span class="n">SEN_19</span> <span class="o">=</span> <span class="mf">1e9</span>
-    <span class="n">SEN_20</span> <span class="o">=</span> <span class="mf">2e9</span>
-    <span class="n">SEN_21</span> <span class="o">=</span> <span class="mf">5e9</span>
-    <span class="n">SEN_22</span> <span class="o">=</span> <span class="mf">1e10</span>
-    <span class="n">SEN_23</span> <span class="o">=</span> <span class="mf">2e10</span>
-    <span class="n">SEN_24</span> <span class="o">=</span> <span class="mf">5e10</span>
-    <span class="n">SEN_25</span> <span class="o">=</span> <span class="mf">1e11</span>
-    <span class="n">SEN_26</span> <span class="o">=</span> <span class="mf">2e11</span>
-    <span class="n">SEN_27</span> <span class="o">=</span> <span class="mf">5e11</span>
-    <span class="n">SEN_28</span> <span class="o">=</span> <span class="mf">1e12</span></div>
-
+<span class="n">SR570_GAIN_CONFIGURATION</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">SR570GainTable</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="n">SR570FineGainTable</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="n">SR570GainTable</span><span class="o">.</span><span class="n">SEN_1</span><span class="p">:</span> <span class="p">{</span>
+        <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_1</span><span class="p">:</span> <span class="mf">1e3</span><span class="p">,</span>
+    <span class="p">},</span>
+    <span class="n">SR570GainTable</span><span class="o">.</span><span class="n">SEN_2</span><span class="p">:</span> <span class="p">{</span>
+        <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_9</span><span class="p">:</span> <span class="mf">2e3</span><span class="p">,</span>
+        <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_8</span><span class="p">:</span> <span class="mf">5e3</span><span class="p">,</span>
+        <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_7</span><span class="p">:</span> <span class="mf">1e4</span><span class="p">,</span>
+        <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_6</span><span class="p">:</span> <span class="mf">2e4</span><span class="p">,</span>
+        <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_5</span><span class="p">:</span> <span class="mf">5e4</span><span class="p">,</span>
+        <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_4</span><span class="p">:</span> <span class="mf">1e5</span><span class="p">,</span>
+        <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_3</span><span class="p">:</span> <span class="mf">2e5</span><span class="p">,</span>
+        <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_2</span><span class="p">:</span> <span class="mf">5e5</span><span class="p">,</span>
+        <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_1</span><span class="p">:</span> <span class="mf">1e6</span><span class="p">,</span>
+    <span class="p">},</span>
+    <span class="n">SR570GainTable</span><span class="o">.</span><span class="n">SEN_3</span><span class="p">:</span> <span class="p">{</span>
+        <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_9</span><span class="p">:</span> <span class="mf">2e6</span><span class="p">,</span>
+        <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_8</span><span class="p">:</span> <span class="mf">5e6</span><span class="p">,</span>
+        <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_7</span><span class="p">:</span> <span class="mf">1e7</span><span class="p">,</span>
+        <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_6</span><span class="p">:</span> <span class="mf">2e7</span><span class="p">,</span>
+        <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_5</span><span class="p">:</span> <span class="mf">5e7</span><span class="p">,</span>
+        <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_4</span><span class="p">:</span> <span class="mf">1e8</span><span class="p">,</span>
+        <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_3</span><span class="p">:</span> <span class="mf">2e8</span><span class="p">,</span>
+        <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_2</span><span class="p">:</span> <span class="mf">5e8</span><span class="p">,</span>
+        <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_1</span><span class="p">:</span> <span class="mf">1e9</span><span class="p">,</span>
+    <span class="p">},</span>
+    <span class="n">SR570GainTable</span><span class="o">.</span><span class="n">SEN_4</span><span class="p">:</span> <span class="p">{</span>
+        <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_9</span><span class="p">:</span> <span class="mf">2e9</span><span class="p">,</span>
+        <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_8</span><span class="p">:</span> <span class="mf">5e9</span><span class="p">,</span>
+        <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_7</span><span class="p">:</span> <span class="mf">1e10</span><span class="p">,</span>
+        <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_6</span><span class="p">:</span> <span class="mf">2e10</span><span class="p">,</span>
+        <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_5</span><span class="p">:</span> <span class="mf">5e10</span><span class="p">,</span>
+        <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_4</span><span class="p">:</span> <span class="mf">1e11</span><span class="p">,</span>
+        <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_3</span><span class="p">:</span> <span class="mf">2e11</span><span class="p">,</span>
+        <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_2</span><span class="p">:</span> <span class="mf">5e11</span><span class="p">,</span>
+        <span class="n">SR570FineGainTable</span><span class="o">.</span><span class="n">SEN_1</span><span class="p">:</span> <span class="mf">1e12</span><span class="p">,</span>
+    <span class="p">},</span>
+<span class="p">}</span>
 
 
 <div class="viewcode-block" id="SR570">
 <a class="viewcode-back" href="../../../../reference/generated/dodal.devices.current_amplifiers.SR570.html#dodal.devices.current_amplifiers.SR570">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">SR570</span><span class="p">(</span><span class="n">CurrentAmp</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""SR570 current amplifier device. This is similar to Femto with the only different</span>
-<span class="sd">    is SR570 has two gain setting fine and coarse, therefore it requires extra</span>
-<span class="sd">    gain tables.</span>
+<span class="w">    </span><span class="sd">"""Standford Research Systems current amplifier has two gain settings: coarse and</span>
+<span class="sd">    fine. These are combined into a single derived gain signal of gain representing the</span>
+<span class="sd">    overall current-to-voltage sensitivity.</span>
 
 <span class="sd">    Attributes:</span>
-<span class="sd">        fine_gain (SignalRW): This is the epic signal that control SR570 fine gain.</span>
-<span class="sd">        coarse_gain (SignalRW): This is the epic signal that control SR570 coarse gain.</span>
-<span class="sd">        fine_gain_table (strictEnum): The table that fine_gain use to set gain.</span>
-<span class="sd">        coarse_gain_table (strictEnum): The table that coarse_gain use to set gain.</span>
-<span class="sd">        timeout (float): Maximum waiting time in second for setting gain.</span>
-<span class="sd">        raise_timetable (Enum): Table contain the amount of time to wait after</span>
-<span class="sd">            setting gain.</span>
-<span class="sd">        combined_table (Enum): Table that combine fine and coarse table into one.</span>
-<span class="sd">        gain (SignalRW([str]): Soft signal to store the member name of the current gain</span>
-<span class="sd">            setting in gain_conversion_table.</span>
-<span class="sd">        upperlimit (float): upperlimit of the current amplifier</span>
-<span class="sd">        lowerlimit (float): lowerlimit of the current amplifier</span>
+<span class="sd">        gain (SignalRW[float]): Derived current-to-voltage sensitivity in V/A,</span>
+<span class="sd">            calculated from the coarse and fine gain settings. Is the hinted signal.</span>
+<span class="sd">        fine_gain (SignalRW[SR570FineGainTable]): EPICS signal controlling the fine gain</span>
+<span class="sd">            setting via enum.</span>
+<span class="sd">        coarse_gain (SignalRW[SR570GainTable]): EPICS signal controlling the coarse gain</span>
+<span class="sd">            setting via enum.</span>
+<span class="sd">        upperlimit (SignalRW[float]): Upper threshold for the amplifier output</span>
+<span class="sd">            voltage used by automatic gain adjustment.</span>
+<span class="sd">        lowerlimit (SignalRW[float]): Lower threshold for the amplifier output</span>
+<span class="sd">            voltage used by automatic gain adjustment.</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
         <span class="n">suffix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"SENS:SEL"</span><span class="p">,</span>
-        <span class="n">fine_gain_table</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">StrictEnum</span><span class="p">]</span> <span class="o">=</span> <span class="n">SR570FineGainTable</span><span class="p">,</span>
-        <span class="n">coarse_gain_table</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">StrictEnum</span><span class="p">]</span> <span class="o">=</span> <span class="n">SR570GainTable</span><span class="p">,</span>
-        <span class="n">combined_table</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">Enum</span><span class="p">]</span> <span class="o">=</span> <span class="n">SR570FullGainTable</span><span class="p">,</span>
-        <span class="n">gain_to_current_table</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">Enum</span><span class="p">]</span> <span class="o">=</span> <span class="n">SR570GainToCurrentTable</span><span class="p">,</span>
         <span class="n">raise_timetable</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">Enum</span><span class="p">]</span> <span class="o">=</span> <span class="n">SR570RaiseTimeTable</span><span class="p">,</span>
         <span class="n">upperlimit</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">4.8</span><span class="p">,</span>
         <span class="n">lowerlimit</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.4</span><span class="p">,</span>
-        <span class="n">timeout</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+        <span class="n">default_increase_gain</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3</span><span class="p">,</span>
+        <span class="n">default_decrease_gain</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3</span><span class="p">,</span>
         <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span> <span class="n">gain_conversion_table</span><span class="o">=</span><span class="n">gain_to_current_table</span><span class="p">)</span>
+<span class="w">        </span><span class="sd">"""Configuration for SR570 current amplifier.</span>
 
-        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">add_children_as_readables</span><span class="p">(</span><span class="n">StandardReadableFormat</span><span class="o">.</span><span class="n">CONFIG_SIGNAL</span><span class="p">):</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">fine_gain</span> <span class="o">=</span> <span class="n">epics_signal_rw</span><span class="p">(</span><span class="n">fine_gain_table</span><span class="p">,</span> <span class="n">prefix</span> <span class="o">+</span> <span class="n">suffix</span> <span class="o">+</span> <span class="s2">"1"</span><span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">coarse_gain</span> <span class="o">=</span> <span class="n">epics_signal_rw</span><span class="p">(</span><span class="n">coarse_gain_table</span><span class="p">,</span> <span class="n">prefix</span> <span class="o">+</span> <span class="n">suffix</span> <span class="o">+</span> <span class="s2">"2"</span><span class="p">)</span>
+<span class="sd">        Args:</span>
+<span class="sd">            prefix: EPICS PV prefix for the current amplifier.</span>
+<span class="sd">            suffix: PV suffix preceding the coarse and fine gain settings.</span>
+<span class="sd">            raise_timetable: Table defining the settling time associated with</span>
+<span class="sd">                each gain setting.</span>
+<span class="sd">            upperlimit: Upper threshold for the amplifier output voltage used</span>
+<span class="sd">                by automatic gain adjustment, in V.</span>
+<span class="sd">            lowerlimit: Lower threshold for the amplifier output voltage used</span>
+<span class="sd">                by automatic gain adjustment, in V.</span>
+<span class="sd">            default_increase_gain: When calling increase_gain method with no args, what</span>
+<span class="sd">                default value to use.</span>
+<span class="sd">            default_decrease_gain: When calling decrease_gain method with no args, what</span>
+<span class="sd">                default value to use.</span>
+<span class="sd">            name: Name of the device.</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_raise_timetable</span> <span class="o">=</span> <span class="n">raise_timetable</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">sorted_gain_values</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span>
+            <span class="n">sensitivity</span>
+            <span class="k">for</span> <span class="n">fine_gains</span> <span class="ow">in</span> <span class="n">SR570_GAIN_CONFIGURATION</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>
+            <span class="k">for</span> <span class="n">sensitivity</span> <span class="ow">in</span> <span class="n">fine_gains</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">fine_gain</span> <span class="o">=</span> <span class="n">epics_signal_rw</span><span class="p">(</span><span class="n">SR570FineGainTable</span><span class="p">,</span> <span class="n">prefix</span> <span class="o">+</span> <span class="n">suffix</span> <span class="o">+</span> <span class="s2">"1"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">coarse_gain</span> <span class="o">=</span> <span class="n">epics_signal_rw</span><span class="p">(</span><span class="n">SR570GainTable</span><span class="p">,</span> <span class="n">prefix</span> <span class="o">+</span> <span class="n">suffix</span> <span class="o">+</span> <span class="s2">"2"</span><span class="p">)</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">fine_gain_table</span> <span class="o">=</span> <span class="n">fine_gain_table</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">coarse_gain_table</span> <span class="o">=</span> <span class="n">coarse_gain_table</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">timeout</span> <span class="o">=</span> <span class="n">timeout</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">raise_timetable</span> <span class="o">=</span> <span class="n">raise_timetable</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">combined_table</span> <span class="o">=</span> <span class="n">combined_table</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">upperlimit</span> <span class="o">=</span> <span class="n">upperlimit</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">lowerlimit</span> <span class="o">=</span> <span class="n">lowerlimit</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">add_children_as_readables</span><span class="p">(</span><span class="n">StandardReadableFormat</span><span class="o">.</span><span class="n">HINTED_SIGNAL</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">gain</span> <span class="o">=</span> <span class="n">derived_signal_rw</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_gain_enum_to_value</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_set_gain</span><span class="p">,</span>
+                <span class="n">derived_units</span><span class="o">=</span><span class="s2">"V/A"</span><span class="p">,</span>
+                <span class="n">coarse_gain</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">coarse_gain</span><span class="p">,</span>
+                <span class="n">fine_gain</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">fine_gain</span><span class="p">,</span>
+            <span class="p">)</span>
 
-    <span class="nd">@AsyncStatus</span><span class="o">.</span><span class="n">wrap</span>
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">set</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">if</span> <span class="n">value</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="n">item</span><span class="o">.</span><span class="n">value</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">gain_conversion_table</span><span class="p">]:</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">upperlimit</span><span class="o">=</span><span class="n">upperlimit</span><span class="p">,</span>
+            <span class="n">lowerlimit</span><span class="o">=</span><span class="n">lowerlimit</span><span class="p">,</span>
+            <span class="n">default_increase_gain</span><span class="o">=</span><span class="n">default_increase_gain</span><span class="p">,</span>
+            <span class="n">default_decrease_gain</span><span class="o">=</span><span class="n">default_decrease_gain</span><span class="p">,</span>
+            <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_gain_enum_to_value</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">coarse_gain</span><span class="p">:</span> <span class="n">SR570GainTable</span><span class="p">,</span> <span class="n">fine_gain</span><span class="p">:</span> <span class="n">SR570FineGainTable</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Calculate the SR570 sensitivity from its coarse and fine settings."""</span>
+        <span class="k">return</span> <span class="n">SR570_GAIN_CONFIGURATION</span><span class="p">[</span><span class="n">coarse_gain</span><span class="p">][</span><span class="n">fine_gain</span><span class="p">]</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_set_gain</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">configuration</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span>
+            <span class="p">(</span>
+                <span class="p">(</span><span class="n">coarse_gain</span><span class="p">,</span> <span class="n">fine_gain</span><span class="p">)</span>
+                <span class="k">for</span> <span class="n">coarse_gain</span><span class="p">,</span> <span class="n">fine_gains</span> <span class="ow">in</span> <span class="n">SR570_GAIN_CONFIGURATION</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+                <span class="k">for</span> <span class="n">fine_gain</span><span class="p">,</span> <span class="n">sensitivity</span> <span class="ow">in</span> <span class="n">fine_gains</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+                <span class="k">if</span> <span class="n">sensitivity</span> <span class="o">==</span> <span class="n">value</span>
+            <span class="p">),</span>
+            <span class="kc">None</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">configuration</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">available</span> <span class="o">=</span> <span class="p">[</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">sensitivity</span><span class="si">:</span><span class="s2">.0e</span><span class="si">}</span><span class="s2">"</span>
+                <span class="k">for</span> <span class="n">fine_gains</span> <span class="ow">in</span> <span class="n">SR570_GAIN_CONFIGURATION</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>
+                <span class="k">for</span> <span class="n">sensitivity</span> <span class="ow">in</span> <span class="n">fine_gains</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>
+            <span class="p">]</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"Gain value </span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s2"> is not within </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> range."</span>
-                <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2"> Available gain:"</span>
-                <span class="o">+</span> <span class="sa">f</span><span class="s2">" </span><span class="si">{</span><span class="p">[</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">c</span><span class="o">.</span><span class="n">value</span><span class="si">:</span><span class="s1">.0e</span><span class="si">}</span><span class="s1">'</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="bp">self</span><span class="o">.</span><span class="n">gain_conversion_table</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+                <span class="sa">f</span><span class="s2">"Gain value </span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s2"> is not within </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> range.</span><span class="se">\n</span><span class="s2">"</span>
+                <span class="sa">f</span><span class="s2">"Available gains: </span><span class="si">{</span><span class="n">available</span><span class="si">}</span><span class="s2">"</span>
             <span class="p">)</span>
-        <span class="n">sensitivity_setting</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">gain_conversion_table</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="o">.</span><span class="n">name</span>
-        <span class="n">LOGGER</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> gain change to </span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-        <span class="n">coarse_gain</span><span class="p">,</span> <span class="n">fine_gain</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">combined_table</span><span class="p">[</span><span class="n">sensitivity_setting</span><span class="p">]</span><span class="o">.</span><span class="n">value</span>
-        <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">fine_gain</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="n">fine_gain</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">timeout</span><span class="p">),</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">coarse_gain</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="n">coarse_gain</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">timeout</span><span class="p">),</span>
-        <span class="p">)</span>
-        <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">raise_timetable</span><span class="p">[</span><span class="n">coarse_gain</span><span class="o">.</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>
+        <span class="n">coarse_gain</span><span class="p">,</span> <span class="n">fine_gain</span> <span class="o">=</span> <span class="n">configuration</span>
+        <span class="n">LOGGER</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"</span><span class="si">%s</span><span class="s2"> gain changed to </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
 
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">increase_gain</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">current_gain</span> <span class="o">=</span> <span class="nb">int</span><span class="p">((</span><span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_gain</span><span class="p">())</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"_"</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
-        <span class="n">current_gain</span> <span class="o">+=</span> <span class="n">value</span>
-        <span class="k">if</span> <span class="n">current_gain</span> <span class="o">&gt;</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">combined_table</span><span class="p">):</span>
-            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">set</span><span class="p">(</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">gain_conversion_table</span><span class="p">[</span><span class="sa">f</span><span class="s2">"SEN_</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">combined_table</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span>
-            <span class="p">)</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Gain at max value"</span><span class="p">)</span>
-        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">gain_conversion_table</span><span class="p">[</span><span class="sa">f</span><span class="s2">"SEN_</span><span class="si">{</span><span class="n">current_gain</span><span class="si">}</span><span class="s2">"</span><span class="p">])</span>
-
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">decrease_gain</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">current_gain</span> <span class="o">=</span> <span class="nb">int</span><span class="p">((</span><span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_gain</span><span class="p">())</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"_"</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
-        <span class="n">current_gain</span> <span class="o">-=</span> <span class="n">value</span>
-        <span class="k">if</span> <span class="n">current_gain</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
-            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">gain_conversion_table</span><span class="p">[</span><span class="s2">"SEN_1"</span><span class="p">])</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Gain at min value"</span><span class="p">)</span>
-        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">gain_conversion_table</span><span class="p">[</span><span class="sa">f</span><span class="s2">"SEN_</span><span class="si">{</span><span class="n">current_gain</span><span class="si">}</span><span class="s2">"</span><span class="p">])</span>
-
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_gain</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Enum</span><span class="p">:</span>
-        <span class="n">result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">coarse_gain</span><span class="o">.</span><span class="n">get_value</span><span class="p">(),</span> <span class="bp">self</span><span class="o">.</span><span class="n">fine_gain</span><span class="o">.</span><span class="n">get_value</span><span class="p">()</span>
-        <span class="p">)</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">gain_conversion_table</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">combined_table</span><span class="p">(</span><span class="n">result</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="p">]</span>
-
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_upperlimit</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">upperlimit</span>
-
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_lowerlimit</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">lowerlimit</span></div>
+        <span class="c1"># The fine gains available depend on the coarse gain: mA/V only has 1. Set</span>
+        <span class="c1"># them in an order where each step is valid for the gain currently set.</span>
+        <span class="k">if</span> <span class="n">coarse_gain</span> <span class="o">==</span> <span class="n">SR570GainTable</span><span class="o">.</span><span class="n">SEN_1</span><span class="p">:</span>
+            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">fine_gain</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">fine_gain</span><span class="p">)</span>
+            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">coarse_gain</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">coarse_gain</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">coarse_gain</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">coarse_gain</span><span class="p">)</span>
+            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">fine_gain</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">fine_gain</span><span class="p">)</span>
+        <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_raise_timetable</span><span class="p">[</span><span class="n">coarse_gain</span><span class="o">.</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">value</span><span class="p">)</span></div>
 
 </pre></div>
 

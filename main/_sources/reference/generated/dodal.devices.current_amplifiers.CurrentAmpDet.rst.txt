@@ -22,18 +22,16 @@ dodal.devices.current\_amplifiers.CurrentAmpDet
       
       
       
-      ~CurrentAmpDet.get_corrected_current
-      
-      
       ~CurrentAmpDet.prepare
       
-      
-      ~CurrentAmpDet.read
       
       
       
       
       ~CurrentAmpDet.stage
+      
+      
+      ~CurrentAmpDet.trigger
       
       
       ~CurrentAmpDet.unstage

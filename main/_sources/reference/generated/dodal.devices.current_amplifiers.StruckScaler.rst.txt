@@ -19,15 +19,6 @@ dodal.devices.current\_amplifiers.StruckScaler
       
       
       
-      ~StruckScaler.get_count
-      
-      
-      ~StruckScaler.get_count_per_sec
-      
-      
-      ~StruckScaler.get_voltage_per_sec
-      
-      
       ~StruckScaler.prepare
       
       
@@ -54,6 +45,9 @@ dodal.devices.current\_amplifiers.StruckScaler
       
       
       
+      
+      
+      ~StruckScaler.voltage
       
    
    

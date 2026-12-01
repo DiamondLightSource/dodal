@@ -17,26 +17,11 @@ dodal.devices.current\_amplifiers.FemtoDDPCA
       
       
       
-      ~FemtoDDPCA.decrease_gain
       
       
       
       
-      ~FemtoDDPCA.get_gain
       
-      
-      ~FemtoDDPCA.get_lowerlimit
-      
-      
-      ~FemtoDDPCA.get_upperlimit
-      
-      
-      ~FemtoDDPCA.increase_gain
-      
-      
-      
-      
-      ~FemtoDDPCA.set
       
       
       
@@ -53,6 +38,12 @@ dodal.devices.current\_amplifiers.FemtoDDPCA
       
       
       
+      
+      
+      ~FemtoDDPCA.gain
+      
+      
+      ~FemtoDDPCA.sorted_gain_values
       
    
    

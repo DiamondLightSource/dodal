@@ -7,7 +7,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>dodal.devices.current_amplifiers.current_amplifier &#8212; dodal 3.1.1.dev4+gda8059d3d documentation</title>
+    <title>dodal.devices.current_amplifiers.current_amplifier &#8212; dodal 3.1.1.dev5+gd96c66ddc documentation</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
 
-    <script src="../../../../_static/documentation_options.js?v=7aa8a80f"></script>
+    <script src="../../../../_static/documentation_options.js?v=89be9924"></script>
     <script src="../../../../_static/doctools.js?v=9a2dae69"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -808,125 +808,128 @@ window.runMermaid = runMermaid;</script>
                   
   <h1>Source code for dodal.devices.current_amplifiers.current_amplifier</h1><div class="highlight"><pre>
 <span></span><span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ABC</span><span class="p">,</span> <span class="n">abstractmethod</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">Enum</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">bluesky.protocols</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">Movable</span><span class="p">,</span>
-    <span class="n">Preparable</span><span class="p">,</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bluesky.protocols</span><span class="w"> </span><span class="kn">import</span> <span class="n">Movable</span><span class="p">,</span> <span class="n">Preparable</span><span class="p">,</span> <span class="n">Triggerable</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.core</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">AsyncStatus</span><span class="p">,</span>
+    <span class="n">SignalR</span><span class="p">,</span>
+    <span class="n">SignalRW</span><span class="p">,</span>
+    <span class="n">StandardReadable</span><span class="p">,</span>
+    <span class="n">StandardReadableFormat</span><span class="p">,</span>
+    <span class="n">soft_signal_rw</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncStatus</span><span class="p">,</span> <span class="n">StandardReadable</span>
 
 
 <div class="viewcode-block" id="CurrentAmp">
 <a class="viewcode-back" href="../../../../reference/generated/dodal.devices.current_amplifiers.CurrentAmp.html#dodal.devices.current_amplifiers.CurrentAmp">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">CurrentAmp</span><span class="p">(</span><span class="n">ABC</span><span class="p">,</span> <span class="n">StandardReadable</span><span class="p">,</span> <span class="n">Movable</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Base class for current amplifier, it contains the minimal functionality</span>
-<span class="sd">    a current amplifier needs:</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">CurrentAmp</span><span class="p">(</span><span class="n">ABC</span><span class="p">,</span> <span class="n">StandardReadable</span><span class="p">,</span> <span class="n">Movable</span><span class="p">[</span><span class="nb">float</span><span class="p">]):</span>
+<span class="w">    </span><span class="sd">"""Abstract base class for current amplifier devices.</span>
+
+<span class="sd">    Provides a common interface for current amplifiers, including gain</span>
+<span class="sd">    adjustment and configurable output voltage thresholds for automatic</span>
+<span class="sd">    gain optimisation.</span>
 
 <span class="sd">    Attributes:</span>
-<span class="sd">        gain_conversion_table (Enum): The conversion table between current</span>
-<span class="sd">            and gain setting.</span>
-<span class="sd">    """</span>  <span class="c1"># noqa D415</span>
+<span class="sd">        gain (SignalRW[float]): Current-to-voltage sensitivity in V/A.</span>
+<span class="sd">        upperlimit (SignalRW[float]): Upper output voltage threshold in V</span>
+<span class="sd">            used by automatic gain adjustment.</span>
+<span class="sd">        lowerlimit (SignalRW[float]): Lower output voltage threshold in V</span>
+<span class="sd">            used by automatic gain adjustment.</span>
+<span class="sd">    """</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">gain_conversion_table</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">Enum</span><span class="p">],</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">gain_conversion_table</span> <span class="o">=</span> <span class="n">gain_conversion_table</span>
+    <span class="n">gain</span><span class="p">:</span> <span class="n">SignalRW</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+    <span class="n">sorted_gain_values</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">upperlimit</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">lowerlimit</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">default_increase_gain</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+        <span class="n">default_decrease_gain</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+        <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Configuration for the current amplifier.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            upperlimit (float): Upper output voltage threshold in V for automatic</span>
+<span class="sd">                gain adjustment.</span>
+<span class="sd">            lowerlimit (float): Lower output voltage threshold in V for automatic</span>
+<span class="sd">                gain adjustment.</span>
+<span class="sd">            default_increase_gain: When calling increase_gain method with no args, what</span>
+<span class="sd">                default value to use.</span>
+<span class="sd">            default_decrease_gain: When calling decrease_gain method with no args, what</span>
+<span class="sd">                default value to use.</span>
+<span class="sd">            name (str): Name of the device (optional).</span>
+<span class="sd">        """</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">add_children_as_readables</span><span class="p">(</span><span class="n">StandardReadableFormat</span><span class="o">.</span><span class="n">CONFIG_SIGNAL</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">upperlimit</span> <span class="o">=</span> <span class="n">soft_signal_rw</span><span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="n">initial_value</span><span class="o">=</span><span class="n">upperlimit</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">"V"</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">lowerlimit</span> <span class="o">=</span> <span class="n">soft_signal_rw</span><span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="n">initial_value</span><span class="o">=</span><span class="n">lowerlimit</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">"V"</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_default_increase_gain</span> <span class="o">=</span> <span class="n">default_increase_gain</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_default_decrease_gain</span> <span class="o">=</span> <span class="n">default_decrease_gain</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+
+    <span class="nd">@AsyncStatus</span><span class="o">.</span><span class="n">wrap</span>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">set</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">float</span><span class="p">):</span>
+        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">gain</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
 
 <div class="viewcode-block" id="CurrentAmp.increase_gain">
 <a class="viewcode-back" href="../../../../reference/generated/dodal.devices.current_amplifiers.CurrentAmp.html#dodal.devices.current_amplifiers.CurrentAmp.increase_gain">[docs]</a>
-    <span class="nd">@abstractmethod</span>
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">increase_gain</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Increase gain, increment by 1 by default.</span>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">increase_gain</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Increase gain, increment by an optional amount. If not provided, then use a</span>
+<span class="sd">        configured default. If the increment goes past the highest gain, the gain is</span>
+<span class="sd">        set to the highest gain.</span>
 
 <span class="sd">        Returns:</span>
-<span class="sd">            bool: True if success.</span>
-<span class="sd">        """</span></div>
+<span class="sd">            bool: True if the gain was changed, False if it was already at the</span>
+<span class="sd">                highest gain.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_default_increase_gain</span>
+        <span class="n">current_gain</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">gain</span><span class="o">.</span><span class="n">get_value</span><span class="p">()</span>
+        <span class="n">current_index</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sorted_gain_values</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">current_gain</span><span class="p">)</span>
+        <span class="n">max_index</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">sorted_gain_values</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+        <span class="k">if</span> <span class="n">current_index</span> <span class="o">==</span> <span class="n">max_index</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+
+        <span class="n">target_index</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">current_index</span> <span class="o">+</span> <span class="n">value</span><span class="p">,</span> <span class="n">max_index</span><span class="p">)</span>
+        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">sorted_gain_values</span><span class="p">[</span><span class="n">target_index</span><span class="p">])</span>
+        <span class="k">return</span> <span class="kc">True</span></div>
 
 
 <div class="viewcode-block" id="CurrentAmp.decrease_gain">
 <a class="viewcode-back" href="../../../../reference/generated/dodal.devices.current_amplifiers.CurrentAmp.html#dodal.devices.current_amplifiers.CurrentAmp.decrease_gain">[docs]</a>
-    <span class="nd">@abstractmethod</span>
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">decrease_gain</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Decrease gain, decrement by 1 by default.</span>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">decrease_gain</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Decrease gain, decrement by an optional amount. If not provided, then use a</span>
+<span class="sd">        configured default. If the decrement goes past the lowest gain, the gain is</span>
+<span class="sd">        set to the lowest gain.</span>
 
 <span class="sd">        Returns:</span>
-<span class="sd">            bool: True if success.</span>
-<span class="sd">        """</span></div>
+<span class="sd">            bool: True if the gain was changed, False if it was already at the</span>
+<span class="sd">                lowest gain.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_default_decrease_gain</span>
+        <span class="n">current_gain</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">gain</span><span class="o">.</span><span class="n">get_value</span><span class="p">()</span>
+        <span class="n">current_index</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sorted_gain_values</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">current_gain</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">current_index</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
 
-
-<div class="viewcode-block" id="CurrentAmp.get_gain">
-<a class="viewcode-back" href="../../../../reference/generated/dodal.devices.current_amplifiers.CurrentAmp.html#dodal.devices.current_amplifiers.CurrentAmp.get_gain">[docs]</a>
-    <span class="nd">@abstractmethod</span>
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_gain</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Enum</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Get the current gain setting.</span>
-
-<span class="sd">        Returns:</span>
-<span class="sd">            Enum: The member name of the current gain setting in gain_conversion_table.</span>
-<span class="sd">        """</span></div>
-
-
-<div class="viewcode-block" id="CurrentAmp.get_upperlimit">
-<a class="viewcode-back" href="../../../../reference/generated/dodal.devices.current_amplifiers.CurrentAmp.html#dodal.devices.current_amplifiers.CurrentAmp.get_upperlimit">[docs]</a>
-    <span class="nd">@abstractmethod</span>
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_upperlimit</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Get the upper limit of the current amplifier."""</span></div>
-
-
-<div class="viewcode-block" id="CurrentAmp.get_lowerlimit">
-<a class="viewcode-back" href="../../../../reference/generated/dodal.devices.current_amplifiers.CurrentAmp.html#dodal.devices.current_amplifiers.CurrentAmp.get_lowerlimit">[docs]</a>
-    <span class="nd">@abstractmethod</span>
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_lowerlimit</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Get the lower limit of the current amplifier."""</span></div>
+        <span class="n">target_index</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">current_index</span> <span class="o">-</span> <span class="n">value</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">sorted_gain_values</span><span class="p">[</span><span class="n">target_index</span><span class="p">])</span>
+        <span class="k">return</span> <span class="kc">True</span></div>
 </div>
 
 
 
 <div class="viewcode-block" id="CurrentAmpCounter">
 <a class="viewcode-back" href="../../../../reference/generated/dodal.devices.current_amplifiers.CurrentAmpCounter.html#dodal.devices.current_amplifiers.CurrentAmpCounter">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">CurrentAmpCounter</span><span class="p">(</span><span class="n">ABC</span><span class="p">,</span> <span class="n">StandardReadable</span><span class="p">,</span> <span class="n">Preparable</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">CurrentAmpCounter</span><span class="p">(</span><span class="n">ABC</span><span class="p">,</span> <span class="n">StandardReadable</span><span class="p">,</span> <span class="n">Preparable</span><span class="p">,</span> <span class="n">Triggerable</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Base class for current amplifier counter, it contain the minimal implementations</span>
-<span class="sd">        required for a counter/detector to function with CurrentAmpDet.</span>
-
-<span class="sd">    Attributes:</span>
-<span class="sd">        count_per_volt (float): The conversion factor between counter output and voltage.</span>
+<span class="sd">    required for a counter/detector to function with CurrentAmpDet.</span>
 <span class="sd">    """</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">count_per_volt</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">):</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">count_per_volt</span> <span class="o">=</span> <span class="n">count_per_volt</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
-
-<div class="viewcode-block" id="CurrentAmpCounter.get_count">
-<a class="viewcode-back" href="../../../../reference/generated/dodal.devices.current_amplifiers.CurrentAmpCounter.html#dodal.devices.current_amplifiers.CurrentAmpCounter.get_count">[docs]</a>
-    <span class="nd">@abstractmethod</span>
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_count</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Get count.</span>
-
-<span class="sd">        Returns:</span>
-<span class="sd">            float: Current count.</span>
-<span class="sd">        """</span></div>
-
-
-<div class="viewcode-block" id="CurrentAmpCounter.get_count_per_sec">
-<a class="viewcode-back" href="../../../../reference/generated/dodal.devices.current_amplifiers.CurrentAmpCounter.html#dodal.devices.current_amplifiers.CurrentAmpCounter.get_count_per_sec">[docs]</a>
-    <span class="nd">@abstractmethod</span>
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_count_per_sec</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Get count per second.</span>
-
-<span class="sd">        Returns:</span>
-<span class="sd">            float: Current count per second.</span>
-<span class="sd">        """</span></div>
-
-
-<div class="viewcode-block" id="CurrentAmpCounter.get_voltage_per_sec">
-<a class="viewcode-back" href="../../../../reference/generated/dodal.devices.current_amplifiers.CurrentAmpCounter.html#dodal.devices.current_amplifiers.CurrentAmpCounter.get_voltage_per_sec">[docs]</a>
-    <span class="nd">@abstractmethod</span>
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_voltage_per_sec</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Get count per second in voltage.</span>
-
-<span class="sd">        Returns:</span>
-<span class="sd">            float: Current count in volt per second.</span>
-<span class="sd">        """</span></div>
-
+    <span class="n">voltage</span><span class="p">:</span> <span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
 
 <div class="viewcode-block" id="CurrentAmpCounter.prepare">
 <a class="viewcode-back" href="../../../../reference/generated/dodal.devices.current_amplifiers.CurrentAmpCounter.html#dodal.devices.current_amplifiers.CurrentAmpCounter.prepare">[docs]</a>
@@ -934,6 +937,14 @@ window.runMermaid = runMermaid;</script>
     <span class="nd">@AsyncStatus</span><span class="o">.</span><span class="n">wrap</span>
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">prepare</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Prepare method for setting up the counter."""</span></div>
+
+
+<div class="viewcode-block" id="CurrentAmpCounter.trigger">
+<a class="viewcode-back" href="../../../../reference/generated/dodal.devices.current_amplifiers.CurrentAmpCounter.html#dodal.devices.current_amplifiers.CurrentAmpCounter.trigger">[docs]</a>
+    <span class="nd">@abstractmethod</span>
+    <span class="nd">@AsyncStatus</span><span class="o">.</span><span class="n">wrap</span>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">trigger</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Trigger acquisition of detector."""</span></div>
 </div>
 
 </pre></div>

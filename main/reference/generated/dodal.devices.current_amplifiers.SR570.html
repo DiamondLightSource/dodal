@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>dodal.devices.current_amplifiers.SR570 &#8212; dodal 3.1.1.dev4+gda8059d3d documentation</title>
+    <title>dodal.devices.current_amplifiers.SR570 &#8212; dodal 3.1.1.dev5+gd96c66ddc documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
 
-    <script src="../../_static/documentation_options.js?v=7aa8a80f"></script>
+    <script src="../../_static/documentation_options.js?v=89be9924"></script>
     <script src="../../_static/doctools.js?v=9a2dae69"></script>
     <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -607,19 +607,17 @@
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.EnzLocumIntegrationWindow.html">dodal.devices.current_amplifiers.EnzLocumIntegrationWindow</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.EnzLocumRange.html">dodal.devices.current_amplifiers.EnzLocumRange</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.EnzLocumRangeReadback.html">dodal.devices.current_amplifiers.EnzLocumRangeReadback</a></li>
-<li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.FemtoDDPCA.html">dodal.devices.current_amplifiers.FemtoDDPCA</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.Femto3xxGainTable.html">dodal.devices.current_amplifiers.Femto3xxGainTable</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.Femto3xxRaiseTime.html">dodal.devices.current_amplifiers.Femto3xxRaiseTime</a></li>
+<li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.FemtoDDPCA.html">dodal.devices.current_amplifiers.FemtoDDPCA</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.CurrentAmp.html">dodal.devices.current_amplifiers.CurrentAmp</a></li>
-<li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.Femto3xxGainToCurrentTable.html">dodal.devices.current_amplifiers.Femto3xxGainToCurrentTable</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.CurrentAmpCounter.html">dodal.devices.current_amplifiers.CurrentAmpCounter</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.CurrentAmpDet.html">dodal.devices.current_amplifiers.CurrentAmpDet</a></li>
 <li class="toctree-l4 current active"><a class="current reference internal" href="#">dodal.devices.current_amplifiers.SR570</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.SR570GainTable.html">dodal.devices.current_amplifiers.SR570GainTable</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.SR570FineGainTable.html">dodal.devices.current_amplifiers.SR570FineGainTable</a></li>
-<li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.SR570FullGainTable.html">dodal.devices.current_amplifiers.SR570FullGainTable</a></li>
-<li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.SR570GainToCurrentTable.html">dodal.devices.current_amplifiers.SR570GainToCurrentTable</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.SR570RaiseTimeTable.html">dodal.devices.current_amplifiers.SR570RaiseTimeTable</a></li>
+<li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.CountState.html">dodal.devices.current_amplifiers.CountState</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dodal.devices.current_amplifiers.StruckScaler.html">dodal.devices.current_amplifiers.StruckScaler</a></li>
 </ul>
 </details></li>
@@ -1073,16 +1071,29 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="dodal.devices.current_amplifiers.SR570">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dodal.devices.current_amplifiers.</span></span><span class="sig-name descname"><span class="pre">SR570</span></span><a class="reference internal" href="../../_modules/dodal/devices/current_amplifiers/sr570.html#SR570"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dodal.devices.current_amplifiers.SR570" title="Link to this definition">#</a></dt>
-<dd><p>SR570 current amplifier device. This is similar to Femto with the only different
-is SR570 has two gain setting fine and coarse, therefore it requires extra
-gain tables.</p>
+<dd><p>Standford Research Systems current amplifier has two gain settings: coarse and
+fine. These are combined into a single derived gain signal of gain representing the
+overall current-to-voltage sensitivity.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dodal.devices.current_amplifiers.SR570.gain">
+<span class="sig-name descname"><span class="pre">gain</span></span><a class="headerlink" href="#dodal.devices.current_amplifiers.SR570.gain" title="Link to this definition">#</a></dt>
+<dd><p>Derived current-to-voltage sensitivity in V/A,
+calculated from the coarse and fine gain settings. Is the hinted signal.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>SignalRW[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py attribute">
 <dt class="sig sig-object py" id="dodal.devices.current_amplifiers.SR570.fine_gain">
 <span class="sig-name descname"><span class="pre">fine_gain</span></span><a class="headerlink" href="#dodal.devices.current_amplifiers.SR570.fine_gain" title="Link to this definition">#</a></dt>
-<dd><p>This is the epic signal that control SR570 fine gain.</p>
+<dd><p>EPICS signal controlling the fine gain
+setting via enum.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>SignalRW</p>
+<dd class="field-odd"><p>SignalRW[<a class="reference internal" href="dodal.devices.current_amplifiers.SR570FineGainTable.html#dodal.devices.current_amplifiers.SR570FineGainTable" title="dodal.devices.current_amplifiers.SR570FineGainTable">SR570FineGainTable</a>]</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1090,78 +1101,11 @@ gain tables.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="dodal.devices.current_amplifiers.SR570.coarse_gain">
 <span class="sig-name descname"><span class="pre">coarse_gain</span></span><a class="headerlink" href="#dodal.devices.current_amplifiers.SR570.coarse_gain" title="Link to this definition">#</a></dt>
-<dd><p>This is the epic signal that control SR570 coarse gain.</p>
+<dd><p>EPICS signal controlling the coarse gain
+setting via enum.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>SignalRW</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="dodal.devices.current_amplifiers.SR570.fine_gain_table">
-<span class="sig-name descname"><span class="pre">fine_gain_table</span></span><a class="headerlink" href="#dodal.devices.current_amplifiers.SR570.fine_gain_table" title="Link to this definition">#</a></dt>
-<dd><p>The table that fine_gain use to set gain.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>strictEnum</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="dodal.devices.current_amplifiers.SR570.coarse_gain_table">
-<span class="sig-name descname"><span class="pre">coarse_gain_table</span></span><a class="headerlink" href="#dodal.devices.current_amplifiers.SR570.coarse_gain_table" title="Link to this definition">#</a></dt>
-<dd><p>The table that coarse_gain use to set gain.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>strictEnum</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="dodal.devices.current_amplifiers.SR570.timeout">
-<span class="sig-name descname"><span class="pre">timeout</span></span><a class="headerlink" href="#dodal.devices.current_amplifiers.SR570.timeout" title="Link to this definition">#</a></dt>
-<dd><p>Maximum waiting time in second for setting gain.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="dodal.devices.current_amplifiers.SR570.raise_timetable">
-<span class="sig-name descname"><span class="pre">raise_timetable</span></span><a class="headerlink" href="#dodal.devices.current_amplifiers.SR570.raise_timetable" title="Link to this definition">#</a></dt>
-<dd><p>Table contain the amount of time to wait after
-setting gain.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Enum</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="dodal.devices.current_amplifiers.SR570.combined_table">
-<span class="sig-name descname"><span class="pre">combined_table</span></span><a class="headerlink" href="#dodal.devices.current_amplifiers.SR570.combined_table" title="Link to this definition">#</a></dt>
-<dd><p>Table that combine fine and coarse table into one.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Enum</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="dodal.devices.current_amplifiers.SR570.gain">
-<span class="sig-name descname"><span class="pre">gain</span></span><a class="headerlink" href="#dodal.devices.current_amplifiers.SR570.gain" title="Link to this definition">#</a></dt>
-<dd><p>Soft signal to store the member name of the current gain
-setting in gain_conversion_table.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>SignalRW([<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]</p>
+<dd class="field-odd"><p>SignalRW[<a class="reference internal" href="dodal.devices.current_amplifiers.SR570GainTable.html#dodal.devices.current_amplifiers.SR570GainTable" title="dodal.devices.current_amplifiers.SR570GainTable">SR570GainTable</a>]</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1169,10 +1113,11 @@ setting in gain_conversion_table.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="dodal.devices.current_amplifiers.SR570.upperlimit">
 <span class="sig-name descname"><span class="pre">upperlimit</span></span><a class="headerlink" href="#dodal.devices.current_amplifiers.SR570.upperlimit" title="Link to this definition">#</a></dt>
-<dd><p>upperlimit of the current amplifier</p>
+<dd><p>Upper threshold for the amplifier output
+voltage used by automatic gain adjustment.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+<dd class="field-odd"><p>SignalRW[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>]</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1180,10 +1125,11 @@ setting in gain_conversion_table.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="dodal.devices.current_amplifiers.SR570.lowerlimit">
 <span class="sig-name descname"><span class="pre">lowerlimit</span></span><a class="headerlink" href="#dodal.devices.current_amplifiers.SR570.lowerlimit" title="Link to this definition">#</a></dt>
-<dd><p>lowerlimit of the current amplifier</p>
+<dd><p>Lower threshold for the amplifier output
+voltage used by automatic gain adjustment.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+<dd class="field-odd"><p>SignalRW[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>]</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1193,45 +1139,50 @@ setting in gain_conversion_table.</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>prefix</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>)</p></li>
 <li><p><strong>suffix</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>, default: <code class="docutils literal notranslate"><span class="pre">'SENS:SEL'</span></code>)</p></li>
-<li><p><strong>fine_gain_table</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">type</span></code></a>[<code class="xref py py-class docutils literal notranslate"><span class="pre">StrictEnum</span></code>]</span>, default: <code class="docutils literal notranslate"><span class="pre">&lt;enum</span> <span class="pre">'SR570FineGainTable'&gt;</span></code>)</p></li>
-<li><p><strong>coarse_gain_table</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">type</span></code></a>[<code class="xref py py-class docutils literal notranslate"><span class="pre">StrictEnum</span></code>]</span>, default: <code class="docutils literal notranslate"><span class="pre">&lt;enum</span> <span class="pre">'SR570GainTable'&gt;</span></code>)</p></li>
-<li><p><strong>combined_table</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">type</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/enum.html#enum.Enum" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Enum</span></code></a>]</span>, default: <code class="docutils literal notranslate"><span class="pre">&lt;enum</span> <span class="pre">'SR570FullGainTable'&gt;</span></code>)</p></li>
-<li><p><strong>gain_to_current_table</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">type</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/enum.html#enum.Enum" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Enum</span></code></a>]</span>, default: <code class="docutils literal notranslate"><span class="pre">&lt;enum</span> <span class="pre">'SR570GainToCurrentTable'&gt;</span></code>)</p></li>
 <li><p><strong>raise_timetable</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">type</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/enum.html#enum.Enum" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Enum</span></code></a>]</span>, default: <code class="docutils literal notranslate"><span class="pre">&lt;enum</span> <span class="pre">'SR570RaiseTimeTable'&gt;</span></code>)</p></li>
 <li><p><strong>upperlimit</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>, default: <code class="docutils literal notranslate"><span class="pre">4.8</span></code>)</p></li>
 <li><p><strong>lowerlimit</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>, default: <code class="docutils literal notranslate"><span class="pre">0.4</span></code>)</p></li>
-<li><p><strong>timeout</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>, default: <code class="docutils literal notranslate"><span class="pre">1</span></code>)</p></li>
+<li><p><strong>default_increase_gain</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>, default: <code class="docutils literal notranslate"><span class="pre">3</span></code>)</p></li>
+<li><p><strong>default_decrease_gain</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>, default: <code class="docutils literal notranslate"><span class="pre">3</span></code>)</p></li>
 <li><p><strong>name</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>, default: <code class="docutils literal notranslate"><span class="pre">''</span></code>)</p></li>
+</ul>
+</dd>
+</dl>
+<p>Configuration for SR570 current amplifier.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>prefix</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – EPICS PV prefix for the current amplifier.</p></li>
+<li><p><strong>suffix</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>, default: <code class="docutils literal notranslate"><span class="pre">'SENS:SEL'</span></code>) – PV suffix preceding the coarse and fine gain settings.</p></li>
+<li><p><strong>raise_timetable</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">type</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/enum.html#enum.Enum" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Enum</span></code></a>]</span>, default: <code class="docutils literal notranslate"><span class="pre">&lt;enum</span> <span class="pre">'SR570RaiseTimeTable'&gt;</span></code>) – Table defining the settling time associated with
+each gain setting.</p></li>
+<li><p><strong>upperlimit</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>, default: <code class="docutils literal notranslate"><span class="pre">4.8</span></code>) – Upper threshold for the amplifier output voltage used
+by automatic gain adjustment, in V.</p></li>
+<li><p><strong>lowerlimit</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>, default: <code class="docutils literal notranslate"><span class="pre">0.4</span></code>) – Lower threshold for the amplifier output voltage used
+by automatic gain adjustment, in V.</p></li>
+<li><p><strong>default_increase_gain</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>, default: <code class="docutils literal notranslate"><span class="pre">3</span></code>) – When calling increase_gain method with no args, what
+default value to use.</p></li>
+<li><p><strong>default_decrease_gain</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>, default: <code class="docutils literal notranslate"><span class="pre">3</span></code>) – When calling decrease_gain method with no args, what
+default value to use.</p></li>
+<li><p><strong>name</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>, default: <code class="docutils literal notranslate"><span class="pre">''</span></code>) – Name of the device.</p></li>
 </ul>
 </dd>
 </dl>
 <p class="rubric">Methods</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table autosummary">
 <tbody>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">decrease_gain</span></code>([value])</p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_gain</span></code>()</p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_lowerlimit</span></code>()</p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_upperlimit</span></code>()</p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">increase_gain</span></code>([value])</p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">set</span></code>(value)</p></td>
-<td><p></p></td>
-</tr>
 </tbody>
 </table>
 </div>
 <p class="rubric">Attributes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table autosummary">
 <tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dodal.devices.current_amplifiers.SR570.gain" title="dodal.devices.current_amplifiers.SR570.gain"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gain</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">sorted_gain_values</span></code></p></td>
+<td><p></p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -1287,14 +1238,9 @@ setting in gain_conversion_table.</p>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.SR570"><code class="docutils literal notranslate"><span class="pre">SR570</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.SR570.gain"><code class="docutils literal notranslate"><span class="pre">SR570.gain</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.SR570.fine_gain"><code class="docutils literal notranslate"><span class="pre">SR570.fine_gain</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.SR570.coarse_gain"><code class="docutils literal notranslate"><span class="pre">SR570.coarse_gain</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.SR570.fine_gain_table"><code class="docutils literal notranslate"><span class="pre">SR570.fine_gain_table</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.SR570.coarse_gain_table"><code class="docutils literal notranslate"><span class="pre">SR570.coarse_gain_table</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.SR570.timeout"><code class="docutils literal notranslate"><span class="pre">SR570.timeout</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.SR570.raise_timetable"><code class="docutils literal notranslate"><span class="pre">SR570.raise_timetable</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.SR570.combined_table"><code class="docutils literal notranslate"><span class="pre">SR570.combined_table</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.SR570.gain"><code class="docutils literal notranslate"><span class="pre">SR570.gain</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.SR570.upperlimit"><code class="docutils literal notranslate"><span class="pre">SR570.upperlimit</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dodal.devices.current_amplifiers.SR570.lowerlimit"><code class="docutils literal notranslate"><span class="pre">SR570.lowerlimit</span></code></a></li>
 </ul>
