@@ -3,13 +3,13 @@ from ophyd_async.core import get_mock_put, init_devices, set_mock_value
 from ophyd_async.testing import assert_configuration, assert_reading, partial_reading
 
 from dodal.devices.current_amplifiers import StruckScalerChannel
-from dodal.devices.scaler_card import CountMode, Struck32ChannelScaler
+from dodal.devices.scaler_card import CountMode, Struck32ChannelScalerCardController
 
 
 @pytest.fixture
-async def struck_scaler() -> Struck32ChannelScaler:
+async def struck_scaler() -> Struck32ChannelScalerCardController:
     async with init_devices(mock=True):
-        struck_scaler = Struck32ChannelScaler(
+        struck_scaler = Struck32ChannelScalerCardController(
             prefix="BLXX-EA-SCLR-01",
             stage_mode=CountMode.ONE_SHOT,
             unstage_mode=CountMode.AUTO,
@@ -18,20 +18,26 @@ async def struck_scaler() -> Struck32ChannelScaler:
 
 
 @pytest.fixture
-async def channel_1(struck_scaler: Struck32ChannelScaler) -> StruckScalerChannel:
+async def channel_1(
+    struck_scaler: Struck32ChannelScalerCardController,
+) -> StruckScalerChannel:
     async with init_devices(mock=True):
         channel_1 = StruckScalerChannel(struck_scaler, suffix=".S17")
     return channel_1
 
 
 @pytest.fixture
-async def channel_2(struck_scaler: Struck32ChannelScaler) -> StruckScalerChannel:
+async def channel_2(
+    struck_scaler: Struck32ChannelScalerCardController,
+) -> StruckScalerChannel:
     async with init_devices(mock=True):
         channel_2 = StruckScalerChannel(struck_scaler, suffix=".S18")
     return channel_2
 
 
-async def test_struck_scaler_configuration(struck_scaler: Struck32ChannelScaler):
+async def test_struck_scaler_configuration(
+    struck_scaler: Struck32ChannelScalerCardController,
+):
     await assert_configuration(
         struck_scaler,
         {
@@ -43,7 +49,7 @@ async def test_struck_scaler_configuration(struck_scaler: Struck32ChannelScaler)
 
 
 async def test_channel_does_not_register_itself_on_controller(
-    struck_scaler: Struck32ChannelScaler, channel_1: StruckScalerChannel
+    struck_scaler: Struck32ChannelScalerCardController, channel_1: StruckScalerChannel
 ):
     await assert_reading(struck_scaler, {})
 
@@ -54,7 +60,7 @@ async def test_channel_read_and_configuration(channel_1: StruckScalerChannel):
 
 
 async def test_channel_stage_and_unstage_do_not_change_card_mode(
-    struck_scaler: Struck32ChannelScaler, channel_1: StruckScalerChannel
+    struck_scaler: Struck32ChannelScalerCardController, channel_1: StruckScalerChannel
 ):
     await channel_1.stage()
     await channel_1.unstage()
@@ -62,7 +68,7 @@ async def test_channel_stage_and_unstage_do_not_change_card_mode(
 
 
 async def test_struck_scaler_stage_and_unstage_set_configured_modes(
-    struck_scaler: Struck32ChannelScaler,
+    struck_scaler: Struck32ChannelScalerCardController,
 ):
     await struck_scaler.stage()
     assert await struck_scaler.mode.get_value() == CountMode.ONE_SHOT
@@ -71,7 +77,7 @@ async def test_struck_scaler_stage_and_unstage_set_configured_modes(
 
 
 async def test_channel_voltage_uses_card_integration_time(
-    struck_scaler: Struck32ChannelScaler, channel_1: StruckScalerChannel
+    struck_scaler: Struck32ChannelScalerCardController, channel_1: StruckScalerChannel
 ):
     set_mock_value(channel_1.count, 4e5)
     set_mock_value(struck_scaler.integration_time, 2.0)

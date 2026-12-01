@@ -6,7 +6,7 @@ from ophyd_async.core import (
 )
 from ophyd_async.epics.core import epics_signal_r
 
-from dodal.devices.scaler_card import Struck32ChannelScaler
+from dodal.devices.scaler_card import Struck32ChannelScalerCardController
 
 COUNT_PER_VOLTAGE = 100000
 
@@ -20,7 +20,7 @@ def _voltage_per_sec(count_per_sec: float, count_per_volt: float) -> float:
 
 
 class StruckScalerChannel(StandardReadable):
-    """A single channel of a :class:`Struck32ChannelScaler` card.
+    """A single channel of a :class:`Struck32ChannelScalerCardController` card.
 
     Counting is controlled by the card, so every channel on a card shares the same
     integration time and count. Channels are normally grouped in a custom device and
@@ -40,7 +40,7 @@ class StruckScalerChannel(StandardReadable):
 
     def __init__(
         self,
-        controller: Struck32ChannelScaler,
+        controller: Struck32ChannelScalerCardController,
         suffix: str,
         count_per_volt: float = COUNT_PER_VOLTAGE,
         name: str = "",

@@ -17,7 +17,7 @@ from ophyd_async.testing import assert_configuration, assert_reading, partial_re
 
 from dodal.devices.scaler_card import (
     CountMode,
-    Hytec8512Scaler,
+    Hytec8512ScalerCardController,
     ScalerCard,
     ScalerCardController,
     ScanMode,
@@ -288,13 +288,13 @@ async def test_scaler_controller_sets_stage_and_unstage_modes(
 
 
 @pytest.fixture
-async def hytec_scaler() -> Hytec8512Scaler:
+async def hytec_scaler() -> Hytec8512ScalerCardController:
     async with init_devices(mock=True):
-        hytec_scaler = Hytec8512Scaler("TEST:")
+        hytec_scaler = Hytec8512ScalerCardController("TEST:")
     return hytec_scaler
 
 
-async def test_hytec_scaler_configuration(hytec_scaler: Hytec8512Scaler):
+async def test_hytec_scaler_configuration(hytec_scaler: Hytec8512ScalerCardController):
     await assert_configuration(
         hytec_scaler,
         {
@@ -305,7 +305,7 @@ async def test_hytec_scaler_configuration(hytec_scaler: Hytec8512Scaler):
 
 
 async def test_hytec_scaler_does_not_change_mode_on_stage_by_default(
-    hytec_scaler: Hytec8512Scaler,
+    hytec_scaler: Hytec8512ScalerCardController,
 ):
     await hytec_scaler.stage()
     await hytec_scaler.unstage()
@@ -314,7 +314,7 @@ async def test_hytec_scaler_does_not_change_mode_on_stage_by_default(
 
 async def test_hytec_scaler_sets_configured_stage_modes():
     async with init_devices(mock=True):
-        hytec_scaler = Hytec8512Scaler(
+        hytec_scaler = Hytec8512ScalerCardController(
             "TEST:", stage_mode=ScanMode.NORMAL, unstage_mode=ScanMode.FAST
         )
     await hytec_scaler.stage()

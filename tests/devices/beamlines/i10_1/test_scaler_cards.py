@@ -3,13 +3,17 @@ from ophyd_async.core import init_devices, set_mock_value
 from ophyd_async.testing import assert_configuration, assert_reading, partial_reading
 
 from dodal.devices.beamlines.i10_1 import I10JScalerChannels
-from dodal.devices.scaler_card import CountMode, ScalerCard, Struck32ChannelScaler
+from dodal.devices.scaler_card import (
+    CountMode,
+    ScalerCard,
+    Struck32ChannelScalerCardController,
+)
 
 
 @pytest.fixture
-async def scaler_controller() -> Struck32ChannelScaler:
+async def scaler_controller() -> Struck32ChannelScalerCardController:
     async with init_devices(mock=True):
-        scaler_controller = Struck32ChannelScaler(
+        scaler_controller = Struck32ChannelScalerCardController(
             prefix="BLXX-EA-DET-007:",
             stage_mode=CountMode.ONE_SHOT,
             unstage_mode=CountMode.AUTO,
@@ -19,7 +23,7 @@ async def scaler_controller() -> Struck32ChannelScaler:
 
 @pytest.fixture
 async def scaler_card(
-    scaler_controller: Struck32ChannelScaler,
+    scaler_controller: Struck32ChannelScalerCardController,
 ) -> ScalerCard[I10JScalerChannels]:
     async with init_devices(mock=True):
         scaler_card = ScalerCard(
@@ -45,7 +49,7 @@ async def test_i10j_scaler_card_read(scaler_card: ScalerCard[I10JScalerChannels]
 
 
 async def test_i10j_scaler_controller_reads_all_channels(
-    scaler_controller: Struck32ChannelScaler,
+    scaler_controller: Struck32ChannelScalerCardController,
     scaler_card: ScalerCard[I10JScalerChannels],
 ):
     set_mock_value(scaler_card.channel.tey.count, 3.0)
@@ -61,7 +65,7 @@ async def test_i10j_scaler_controller_reads_all_channels(
 
 
 async def test_i10j_scaler_card_stage_sets_controller_mode(
-    scaler_controller: Struck32ChannelScaler,
+    scaler_controller: Struck32ChannelScalerCardController,
     scaler_card: ScalerCard[I10JScalerChannels],
 ):
     await scaler_card.stage()

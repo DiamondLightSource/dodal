@@ -21,7 +21,7 @@ from dodal.devices.current_amplifiers import (
     FemtoDDPCA,
     StruckScalerChannel,
 )
-from dodal.devices.scaler_card import Struck32ChannelScaler
+from dodal.devices.scaler_card import Struck32ChannelScalerCardController
 
 
 class MockFemto3xxRaiseTime(float, Enum):
@@ -53,15 +53,15 @@ async def mock_femto(
 @pytest.fixture
 async def mock_scaler_controller(
     prefix: str = "BLXX-EA-DET-007:",
-) -> Struck32ChannelScaler:
+) -> Struck32ChannelScalerCardController:
     async with init_devices(mock=True):
-        mock_scaler_controller = Struck32ChannelScaler(prefix=prefix)
+        mock_scaler_controller = Struck32ChannelScalerCardController(prefix=prefix)
     return mock_scaler_controller
 
 
 @pytest.fixture
 async def mock_struck_scaler(
-    mock_scaler_controller: Struck32ChannelScaler, suffix: str = ".s17"
+    mock_scaler_controller: Struck32ChannelScalerCardController, suffix: str = ".s17"
 ) -> StruckScalerChannel:
     async with init_devices(mock=True):
         mock_struck_scaler = StruckScalerChannel(mock_scaler_controller, suffix=suffix)
@@ -71,7 +71,7 @@ async def mock_struck_scaler(
 @pytest.fixture
 async def mock_femto_struck_scaler_detector(
     mock_struck_scaler: StruckScalerChannel,
-    mock_scaler_controller: Struck32ChannelScaler,
+    mock_scaler_controller: Struck32ChannelScalerCardController,
     mock_femto: FemtoDDPCA,
 ) -> CurrentAmpDet:
     async with init_devices(mock=True):
@@ -263,7 +263,7 @@ async def test_femto_struck_scaler_read(
     run_engine_documents: Mapping[str, list[dict]],
     mock_femto: FemtoDDPCA,
     mock_struck_scaler: StruckScalerChannel,
-    mock_scaler_controller: Struck32ChannelScaler,
+    mock_scaler_controller: Struck32ChannelScalerCardController,
     mock_femto_struck_scaler_detector: CurrentAmpDet,
     gain: float,
     raw_voltage: float,
@@ -300,7 +300,7 @@ async def test_femto_struck_scaler_read_with_auto_gain(
     run_engine_documents: Mapping[str, list[dict]],
     mock_femto: FemtoDDPCA,
     mock_struck_scaler: StruckScalerChannel,
-    mock_scaler_controller: Struck32ChannelScaler,
+    mock_scaler_controller: Struck32ChannelScalerCardController,
     mock_femto_struck_scaler_detector: CurrentAmpDet,
     gain: float,
     raw_voltage: list[float],

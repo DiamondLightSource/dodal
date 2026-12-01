@@ -1,7 +1,7 @@
 from ophyd_async.core import StandardReadable
 
 from dodal.devices.current_amplifiers import StruckScalerChannel
-from dodal.devices.scaler_card import Struck32ChannelScaler
+from dodal.devices.scaler_card import Struck32ChannelScalerCardController
 
 
 class RasorScalerChannels(StandardReadable):
@@ -11,7 +11,9 @@ class RasorScalerChannels(StandardReadable):
     with the same controller.
     """
 
-    def __init__(self, controller: Struck32ChannelScaler, name: str = "") -> None:
+    def __init__(
+        self, controller: Struck32ChannelScalerCardController, name: str = ""
+    ) -> None:
         with self.add_children_as_readables():
             self.mon = StruckScalerChannel(controller, suffix=".S17")
             self.det = StruckScalerChannel(controller, suffix=".S18")

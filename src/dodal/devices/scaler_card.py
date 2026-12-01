@@ -103,7 +103,7 @@ class CountMode(StrictEnum):
     ONE_SHOT = "OneShot"
 
 
-class Struck32ChannelScaler(ScalerCardController[CountMode]):
+class Struck32ChannelScalerCardController(ScalerCardController[CountMode]):
     """Controller for a Struck 32 channel scaler card (SIS3820), using the EPICS scaler
     record.
 
@@ -158,7 +158,7 @@ class ScanMode(StrictEnum):
     NORMAL = "Normal"
 
 
-class Hytec8512Scaler(ScalerCardController[ScanMode]):
+class Hytec8512ScalerCardController(ScalerCardController[ScanMode]):
     """Controller for a Hytec 8512 scaler card.
 
     Unlike the Struck card, it does not use the EPICS scaler record field names and
