@@ -25,7 +25,10 @@ from dodal.devices.fast_shutter import DualFastShutter, FastShutter
 from dodal.devices.hutch_shutter import EXP_SHUTTER_2_INFIX, HutchShutter
 from dodal.devices.motors import XYZAzimuthPolarStage
 from dodal.devices.pgm import PlaneGratingMonochromator
-from dodal.devices.scaler_card import ScalerCard, Struck32ChannelScalerCardController
+from dodal.devices.scaler_card import (
+    ScalerCardChannels,
+    Struck32ChannelScalerCardController,
+)
 from dodal.devices.selectable_source import DualEnergySource, SelectedSource
 from dodal.devices.synchrotron import Synchrotron
 from dodal.devices.temperature_controller import Lakeshore336
@@ -148,8 +151,10 @@ def scaler1_controller() -> Struck32ChannelScalerCardController:
 
 
 @devices.factory()
-def scaler1(scaler1_controller: Struck32ChannelScalerCardController):
-    return ScalerCard(
+def scaler1(
+    scaler1_controller: Struck32ChannelScalerCardController,
+) -> ScalerCardChannels:
+    return ScalerCardChannels(
         channels=DeviceMap(
             {
                 "hm3amp20": epics_signal_r(float, scaler1_controller.prefix + ".S2"),
@@ -168,8 +173,10 @@ def scaler2_controller() -> Struck32ChannelScalerCardController:
 
 
 @devices.factory()
-def scaler2(scaler2_controller: Struck32ChannelScalerCardController):
-    return ScalerCard(
+def scaler2(
+    scaler2_controller: Struck32ChannelScalerCardController,
+) -> ScalerCardChannels:
+    return ScalerCardChannels(
         channels=DeviceMap(
             {
                 "hm3amp20": epics_signal_r(float, scaler2_controller.prefix + ".S2"),

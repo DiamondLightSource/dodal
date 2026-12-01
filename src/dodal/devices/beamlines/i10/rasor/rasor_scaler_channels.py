@@ -7,7 +7,7 @@ from dodal.devices.scaler_card import Struck32ChannelScalerCardController
 class RasorScalerChannels(StandardReadable):
     """Channels of the RASOR scaler card used with current amplifiers.
 
-    To be used as the channels of a :class:`dodal.devices.scaler_card.ScalerCard`
+    To be used as the channels of a :class:`dodal.devices.scaler_card.ScalerCardChannels`
     with the same controller.
     """
 

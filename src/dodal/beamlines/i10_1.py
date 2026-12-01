@@ -14,7 +14,7 @@ from dodal.devices.current_amplifiers import SR570, CurrentAmpDet, FemtoDDPCA
 from dodal.devices.motors import XYPitchStage
 from dodal.devices.scaler_card import (
     CountMode,
-    ScalerCard,
+    ScalerCardChannels,
     Struck32ChannelScalerCardController,
 )
 from dodal.devices.temperature_controller.lakeshore.lakeshore import Lakeshore336
@@ -39,7 +39,7 @@ def mirror6_sr570() -> SR570:
 @devices.factory()
 def i10j_sr570_scaler_monitor(
     mirror6_sr570: SR570,
-    electromagnet_scaler_card: ScalerCard[I10JScalerChannels],
+    electromagnet_scaler_card: ScalerCardChannels[I10JScalerChannels],
     electromagnet_scaler_card_controller: Struck32ChannelScalerCardController,
 ) -> CurrentAmpDet:
     return CurrentAmpDet(
@@ -98,8 +98,8 @@ def electromagnet_scaler_card_controller() -> Struck32ChannelScalerCardControlle
 @devices.factory()
 def electromagnet_scaler_card(
     electromagnet_scaler_card_controller: Struck32ChannelScalerCardController,
-) -> ScalerCard[I10JScalerChannels]:
-    return ScalerCard(
+) -> ScalerCardChannels[I10JScalerChannels]:
+    return ScalerCardChannels(
         channels=I10JScalerChannels(electromagnet_scaler_card_controller),
         controller=electromagnet_scaler_card_controller,
     )
@@ -122,7 +122,7 @@ def em_sr570_fy() -> SR570:
 @devices.factory()
 def electromagnet_sr570_scaler_tey(
     em_sr570_tey: SR570,
-    electromagnet_scaler_card: ScalerCard[I10JScalerChannels],
+    electromagnet_scaler_card: ScalerCardChannels[I10JScalerChannels],
     electromagnet_scaler_card_controller: Struck32ChannelScalerCardController,
 ) -> CurrentAmpDet:
     return CurrentAmpDet(
@@ -135,7 +135,7 @@ def electromagnet_sr570_scaler_tey(
 @devices.factory()
 def electromagnet_sr570_scaler_fy(
     em_sr570_fy: SR570,
-    electromagnet_scaler_card: ScalerCard[I10JScalerChannels],
+    electromagnet_scaler_card: ScalerCardChannels[I10JScalerChannels],
     electromagnet_scaler_card_controller: Struck32ChannelScalerCardController,
 ) -> CurrentAmpDet:
     return CurrentAmpDet(
@@ -207,8 +207,8 @@ def hfm_scaler_card_controller() -> Struck32ChannelScalerCardController:
 @devices.factory()
 def hfm_scaler_card(
     hfm_scaler_card_controller: Struck32ChannelScalerCardController,
-) -> ScalerCard[I10JScalerChannels]:
-    return ScalerCard(
+) -> ScalerCardChannels[I10JScalerChannels]:
+    return ScalerCardChannels(
         channels=I10JScalerChannels(hfm_scaler_card_controller),
         controller=hfm_scaler_card_controller,
     )
@@ -218,7 +218,7 @@ def hfm_scaler_card(
 @devices.factory()
 def hfm_sr570_scaler_tey(
     hfm_sr570_tey: SR570,
-    hfm_scaler_card: ScalerCard[I10JScalerChannels],
+    hfm_scaler_card: ScalerCardChannels[I10JScalerChannels],
     hfm_scaler_card_controller: Struck32ChannelScalerCardController,
 ) -> CurrentAmpDet:
     return CurrentAmpDet(
@@ -231,7 +231,7 @@ def hfm_sr570_scaler_tey(
 @devices.factory()
 def hfm_sr570_scaler_diode_1(
     hfm_sr570_diode_1: SR570,
-    hfm_scaler_card: ScalerCard[I10JScalerChannels],
+    hfm_scaler_card: ScalerCardChannels[I10JScalerChannels],
     hfm_scaler_card_controller: Struck32ChannelScalerCardController,
 ) -> CurrentAmpDet:
     return CurrentAmpDet(
@@ -244,7 +244,7 @@ def hfm_sr570_scaler_diode_1(
 @devices.factory()
 def hfm_sr570_scaler_diode_2(
     hfm_sr570_diode_2: SR570,
-    hfm_scaler_card: ScalerCard[I10JScalerChannels],
+    hfm_scaler_card: ScalerCardChannels[I10JScalerChannels],
     hfm_scaler_card_controller: Struck32ChannelScalerCardController,
 ) -> CurrentAmpDet:
     return CurrentAmpDet(

@@ -111,7 +111,7 @@ class Struck32ChannelScalerCardController(ScalerCardController[CountMode]):
 
     There should be one instance per physical card. It owns the card level controls
     (integration time, delay time, starting a count and count mode). Channels can be
-    grouped with :class:`ScalerCard`, or exposed individually for current amplifiers
+    grouped with :class:`ScalerCardChannels`, or exposed individually for current amplifiers
     with :class:`dodal.devices.current_amplifiers.StruckScalerChannel`.
 
     Attributes:
@@ -202,7 +202,9 @@ class Hytec8512ScalerCardController(ScalerCardController[ScanMode]):
 DeviceT = TypeVar("DeviceT", bound=Device)
 
 
-class ScalerCard(StandardReadable, Triggerable, Movable[float], Generic[DeviceT]):
+class ScalerCardChannels(
+    StandardReadable, Triggerable, Movable[float], Generic[DeviceT]
+):
     """Expose a logical group of channels from a scaler card.
 
     The channels are exposed as a readable device and are associated with a
@@ -212,7 +214,7 @@ class ScalerCard(StandardReadable, Triggerable, Movable[float], Generic[DeviceT]
     the same physical scaler card. The channels are also added as readables with the
     controller, so the controller exposes all channels associated with the scaler card.
     This allows the controller to represent the complete set of scaler channels, while
-    each  :class:`ScalerCard` instance provides access to only its associated
+    each  :class:`ScalerCardChannels` instance provides access to only its associated
     group. Calling :meth:`set` sets the scaler integration time via the controller,
     while :meth:`trigger` starts the controller count and waits for it to complete.
     Staging and unstaging also stage and unstage the controller, applying any count
