@@ -189,14 +189,14 @@ def hfm_scaler_ctrl() -> Struck32ChannelScalerCardController:
 def hfm_scaler_channels(
     hfm_scaler_ctrl: Struck32ChannelScalerCardController,
     hfm_sr570_tey: SR570,
-    hfm_sr570_diode_1: SR570,
-    hfm_sr570_diode_2: SR570,
+    hfm_sr570_diode1: SR570,
+    hfm_sr570_diode2: SR570,
 ) -> HfmScalerChannels:
     return HfmScalerChannels(
         hfm_scaler_ctrl,
         tey_amp=hfm_sr570_tey,
-        fy_amp=hfm_sr570_diode_1,
-        fy2_amp=hfm_sr570_diode_2,
+        fy_amp=hfm_sr570_diode1,
+        fy2_amp=hfm_sr570_diode2,
         upperlimit=4.8,
         lowerlimit=0.4,
     )
