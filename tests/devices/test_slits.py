@@ -47,9 +47,9 @@ async def test_reading_exit_slits_reads_gaps_and_real_pos_and_z(exit_slits: Slit
         exit_slits,
         {
             "exit_slits-x_real_pos": partial_reading(0.5),
-            "exit_slits-x_gap_size": partial_reading(0.0),
+            "exit_slits-x_gap": partial_reading(0.0),
             "exit_slits-y_real_pos": partial_reading(1.0),
-            "exit_slits-y_gap_size": partial_reading(1.5),
+            "exit_slits-y_gap": partial_reading(1.5),
             "exit_slits-z": partial_reading(22),
         },
     )
