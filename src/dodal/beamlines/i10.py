@@ -23,7 +23,7 @@ from dodal.devices.beamlines.i10.rasor.rasor_motors import (
     Diffractometer,
     PaStage,
 )
-from dodal.devices.beamlines.i10.rasor.rasor_scaler_cards import RasorScalerChannels
+from dodal.devices.beamlines.i10.rasor.rasor_scaler_channels import RasorScalerChannels
 from dodal.devices.common_mirror import XYZPiezoCollimatingMirror
 from dodal.devices.current_amplifiers import CurrentAmpDet
 from dodal.devices.motors import XYStage, XYZStage
