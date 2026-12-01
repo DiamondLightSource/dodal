@@ -60,6 +60,8 @@ class ScalerCardController(
                 changed.
             name: Name of the device.
         """
+        # Keep hold of prefix so that it can reused easily when setting up channels.
+        self.prefix = prefix
         self._stage_mode = stage_mode
         self._unstage_mode = unstage_mode
         with self.add_children_as_readables(StandardReadableFormat.CONFIG_SIGNAL):
@@ -136,7 +138,6 @@ class Struck32ChannelScalerCardController(ScalerCardController[CountMode]):
                 changed.
             name: Name of the device.
         """
-        self.prefix = prefix
         with self.add_children_as_readables(StandardReadableFormat.CONFIG_SIGNAL):
             self.delay_time = epics_signal_rw(float, prefix + ".DLY")
         super().__init__(

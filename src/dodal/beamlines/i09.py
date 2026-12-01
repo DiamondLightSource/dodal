@@ -149,14 +149,13 @@ def scaler1_controller() -> Struck32ChannelScalerCardController:
 
 @devices.factory()
 def scaler1(scaler1_controller: Struck32ChannelScalerCardController):
-    prefix = f"{I_PREFIX.beamline_prefix}-EA-SCLR-01"
     return ScalerCard(
         channels=DeviceMap(
             {
-                "hm3amp20": epics_signal_r(float, prefix + ".S2"),
-                "sm5amp8": epics_signal_r(float, prefix + ".S3"),
-                "smpmamp39": epics_signal_r(float, prefix + ".S4"),
-                "rfdamp10": epics_signal_r(float, prefix + ".S5"),
+                "hm3amp20": epics_signal_r(float, scaler1_controller.prefix + ".S2"),
+                "sm5amp8": epics_signal_r(float, scaler1_controller.prefix + ".S3"),
+                "smpmamp39": epics_signal_r(float, scaler1_controller.prefix + ".S4"),
+                "rfdamp10": epics_signal_r(float, scaler1_controller.prefix + ".S5"),
             }
         ),
         controller=scaler1_controller,
@@ -170,14 +169,13 @@ def scaler2_controller() -> Struck32ChannelScalerCardController:
 
 @devices.factory()
 def scaler2(scaler2_controller: Struck32ChannelScalerCardController):
-    prefix = f"{L_PREFIX.beamline_prefix}-VA-SCLR-01"
     return ScalerCard(
         channels=DeviceMap(
             {
-                "hm3amp20": epics_signal_r(float, prefix + ".S2"),
-                "sm5amp8": epics_signal_r(float, prefix + ".S3"),
-                "smpmamp39": epics_signal_r(float, prefix + ".S4"),
-                "rfdamp10": epics_signal_r(float, prefix + ".S5"),
+                "hm3amp20": epics_signal_r(float, scaler2_controller.prefix + ".S2"),
+                "sm5amp8": epics_signal_r(float, scaler2_controller.prefix + ".S3"),
+                "smpmamp39": epics_signal_r(float, scaler2_controller.prefix + ".S4"),
+                "rfdamp10": epics_signal_r(float, scaler2_controller.prefix + ".S5"),
             }
         ),
         controller=scaler2_controller,

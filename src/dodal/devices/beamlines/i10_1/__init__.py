@@ -4,7 +4,7 @@ from .high_field_magnet.high_field_magnet import HighFieldMagnet
 from .high_field_magnet.temperature_controller import (
     HighFieldMagnetTemperatureController,
 )
-from .scaler_cards import I10JScalerChannels
+from .scaler_channels import I10JScalerChannels
 
 __all__ = [
     "ElectromagnetMagnetField",
