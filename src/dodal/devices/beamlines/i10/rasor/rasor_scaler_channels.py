@@ -1,7 +1,10 @@
 from ophyd_async.core import StandardReadable
 
 from dodal.devices.current_amplifiers import CurrentAmp, CurrentAmpChannel
-from dodal.devices.scaler_card import Struck32ChannelScaler, StruckScalerChannel
+from dodal.devices.scaler_card import (
+    Struck32ChannelScalerCardController,
+    StruckScalerChannel,
+)
 
 
 class RasorScalerChannels(StandardReadable):
@@ -15,7 +18,7 @@ class RasorScalerChannels(StandardReadable):
 
     def __init__(
         self,
-        controller: Struck32ChannelScaler,
+        controller: Struck32ChannelScalerCardController,
         det_amp: CurrentAmp,
         fluo_amp: CurrentAmp,
         drain_amp: CurrentAmp,

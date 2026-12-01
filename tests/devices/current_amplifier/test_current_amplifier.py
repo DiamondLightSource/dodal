@@ -14,7 +14,10 @@ from dodal.devices.current_amplifiers import (
     CurrentAmpChannel,
     CurrentAmpWithAutoGain,
 )
-from dodal.devices.scaler_card import Struck32ChannelScaler, StruckScalerChannel
+from dodal.devices.scaler_card import (
+    Struck32ChannelScalerCardController,
+    StruckScalerChannel,
+)
 
 
 class AmpWithVoltage(CurrentAmpWithAutoGain):
@@ -96,7 +99,7 @@ async def sr570() -> SR570:
 @pytest.fixture
 async def counter() -> StruckScalerChannel:
     async with init_devices(mock=True):
-        controller = Struck32ChannelScaler("BLXX-EA-SCLR-01")
+        controller = Struck32ChannelScalerCardController("BLXX-EA-SCLR-01")
         counter = StruckScalerChannel(controller, suffix=".S17")
     set_mock_value(controller.integration_time, 1)
     return counter

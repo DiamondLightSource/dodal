@@ -13,7 +13,7 @@ from dodal.devices.beamlines.i10_1 import (
 from dodal.devices.common_mirror import XYZPiezoCollimatingMirror
 from dodal.devices.current_amplifiers import SR570, CurrentAmpScalerCard, FemtoDDPCA
 from dodal.devices.motors import XYPitchStage
-from dodal.devices.scaler_card import CountMode, Struck32ChannelScaler
+from dodal.devices.scaler_card import CountMode, Struck32ChannelScalerCardController
 from dodal.devices.temperature_controller.lakeshore.lakeshore import Lakeshore336
 from dodal.log import set_beamline as set_log_beamline
 from dodal.utils import BeamlinePrefix, get_beamline_name
@@ -71,8 +71,8 @@ def em_stage() -> ElectromagnetStage:
 
 
 @devices.factory()
-def em_scaler_ctrl() -> Struck32ChannelScaler:
-    return Struck32ChannelScaler(
+def em_scaler_ctrl() -> Struck32ChannelScalerCardController:
+    return Struck32ChannelScalerCardController(
         prefix=f"{PREFIX.beamline_prefix}-EA-SCLR-02:SCALERJ3",
         stage_mode=CountMode.ONE_SHOT,
         unstage_mode=CountMode.AUTO,
@@ -81,7 +81,7 @@ def em_scaler_ctrl() -> Struck32ChannelScaler:
 
 @devices.factory()
 def em_scaler_channels(
-    em_scaler_ctrl: Struck32ChannelScaler,
+    em_scaler_ctrl: Struck32ChannelScalerCardController,
     mirror6_sr570: SR570,
     em_sr570_tey: SR570,
     em_sr570_fy: SR570,
@@ -98,7 +98,7 @@ def em_scaler_channels(
 
 @devices.factory()
 def em_sr570_scaler(
-    em_scaler_ctrl: Struck32ChannelScaler,
+    em_scaler_ctrl: Struck32ChannelScalerCardController,
     em_scaler_channels: ElectromagnetScalerChannels,
 ) -> CurrentAmpScalerCard[ElectromagnetScalerChannels]:
     return CurrentAmpScalerCard(
@@ -177,8 +177,8 @@ def hfm_sr570_diode2() -> SR570:
 
 # Scaler Cards
 @devices.factory()
-def hfm_scaler_ctrl() -> Struck32ChannelScaler:
-    return Struck32ChannelScaler(
+def hfm_scaler_ctrl() -> Struck32ChannelScalerCardController:
+    return Struck32ChannelScalerCardController(
         prefix=f"{PREFIX.beamline_prefix}-EA-SCLR-01:SCALERJ2",
         stage_mode=CountMode.ONE_SHOT,
         unstage_mode=CountMode.AUTO,
@@ -187,7 +187,7 @@ def hfm_scaler_ctrl() -> Struck32ChannelScaler:
 
 @devices.factory()
 def hfm_scaler_channels(
-    hfm_scaler_ctrl: Struck32ChannelScaler,
+    hfm_scaler_ctrl: Struck32ChannelScalerCardController,
     hfm_sr570_tey: SR570,
     hfm_sr570_diode_1: SR570,
     hfm_sr570_diode_2: SR570,
@@ -204,7 +204,7 @@ def hfm_scaler_channels(
 
 @devices.factory()
 def hfm_sr570_scaler(
-    hfm_scaler_ctrl: Struck32ChannelScaler,
+    hfm_scaler_ctrl: Struck32ChannelScalerCardController,
     hfm_scaler_channels: HfmScalerChannels,
 ) -> CurrentAmpScalerCard[HfmScalerChannels]:
     return CurrentAmpScalerCard(

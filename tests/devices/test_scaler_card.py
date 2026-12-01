@@ -17,8 +17,8 @@ from ophyd_async.testing import assert_configuration, assert_reading, partial_re
 
 from dodal.devices.scaler_card import (
     CountMode,
-    Hytec8512Scaler,
-    ScalerCard,
+    Hytec8512ScalerCardController,
+    ScalerCardChannels,
     ScalerCardController,
     ScanMode,
 )
@@ -37,7 +37,7 @@ def scaler_controller() -> ScalerCardController:
 def scaler1(scaler_controller: ScalerCardController):
     """Single channel example."""
     with init_devices(mock=True):
-        scaler1 = ScalerCard(
+        scaler1 = ScalerCardChannels(
             channels=soft_signal_rw(float), controller=scaler_controller
         )
     return scaler1
@@ -47,7 +47,7 @@ def scaler1(scaler_controller: ScalerCardController):
 def scaler2(scaler_controller: ScalerCardController):
     """Multi channel example with device vector."""
     with init_devices(mock=True):
-        scaler2 = ScalerCard(
+        scaler2 = ScalerCardChannels(
             channels=DeviceVector(
                 {
                     0: epics_signal_r(float, "TEST1:"),
@@ -64,7 +64,7 @@ def scaler2(scaler_controller: ScalerCardController):
 def scaler3(scaler_controller: ScalerCardController):
     """Multi channel example with device map."""
     with init_devices(mock=True):
-        scaler3 = ScalerCard(
+        scaler3 = ScalerCardChannels(
             channels=DeviceMap(
                 {
                     "dev1": epics_signal_r(float, "TEST1:"),
@@ -89,7 +89,7 @@ class MultiChannelExample(StandardReadable):
 def scaler4(scaler_controller: ScalerCardController):
     """Multi channel example with sub device."""
     with init_devices(mock=True):
-        scaler4 = ScalerCard(
+        scaler4 = ScalerCardChannels(
             channels=MultiChannelExample(),
             controller=scaler_controller,
         )
@@ -97,7 +97,7 @@ def scaler4(scaler_controller: ScalerCardController):
 
 
 async def test_scaler1_single_channel_read_and_configuration(
-    scaler1: ScalerCard,
+    scaler1: ScalerCardChannels,
 ) -> None:
     await asyncio.gather(
         assert_reading(scaler1, {"scaler1-channel": partial_reading(0)}),
@@ -108,7 +108,7 @@ async def test_scaler1_single_channel_read_and_configuration(
 
 
 async def test_scaler2_multi_channel_device_vector_read_and_configuration(
-    scaler2: ScalerCard,
+    scaler2: ScalerCardChannels,
 ) -> None:
     await asyncio.gather(
         assert_reading(
@@ -126,7 +126,7 @@ async def test_scaler2_multi_channel_device_vector_read_and_configuration(
 
 
 async def test_scaler3_multi_channel_device_map_read_and_configuration(
-    scaler3: ScalerCard,
+    scaler3: ScalerCardChannels,
 ) -> None:
     await asyncio.gather(
         assert_reading(
@@ -144,7 +144,7 @@ async def test_scaler3_multi_channel_device_map_read_and_configuration(
 
 
 async def test_scaler4_multi_channel_sub_device_read_and_configuration(
-    scaler4: ScalerCard,
+    scaler4: ScalerCardChannels,
 ) -> None:
     await asyncio.gather(
         assert_reading(
@@ -173,17 +173,17 @@ async def test_scaler_controller_read_configuration(
 
 
 async def test_scaler_controller_read_when_used_with_channel(
-    scaler_controller: ScalerCardController, scaler1: ScalerCard
+    scaler_controller: ScalerCardController, scaler1: ScalerCardChannels
 ) -> None:
     await assert_reading(scaler_controller, {"scaler1-channel": partial_reading(0)})
 
 
 async def test_scaler_controller_read_when_used_with_multiple_channels(
     scaler_controller: ScalerCardController,
-    scaler1: ScalerCard,
-    scaler2: ScalerCard,
-    scaler3: ScalerCard,
-    scaler4: ScalerCard,
+    scaler1: ScalerCardChannels,
+    scaler2: ScalerCardChannels,
+    scaler3: ScalerCardChannels,
+    scaler4: ScalerCardChannels,
 ) -> None:
     """Using multiple channels should add their readables to the master controller."""
     await assert_reading(
@@ -206,7 +206,7 @@ async def test_scaler_card_stage_and_unstage_stage_the_controller(
     scaler_ctlr_stage_modes: ScalerCardController,
 ) -> None:
     with init_devices(mock=True):
-        card = ScalerCard(
+        card = ScalerCardChannels(
             channels=soft_signal_rw(float), controller=scaler_ctlr_stage_modes
         )
     await card.stage()
@@ -222,7 +222,7 @@ async def test_scaler_controller_set(scaler_controller: ScalerCardController) ->
 
 
 async def test_scaler_card_channels_set_calls_controller_set(
-    scaler1: ScalerCard,
+    scaler1: ScalerCardChannels,
 ):
     set_mock = set_mock_attr(scaler1.controller_ref(), "set", AsyncMock())
     await scaler1.set(2)
@@ -230,7 +230,7 @@ async def test_scaler_card_channels_set_calls_controller_set(
 
 
 async def test_scaler_card_channels_trigger_calls_controller_trigger(
-    scaler1: ScalerCard,
+    scaler1: ScalerCardChannels,
 ):
     trigger_mock = set_mock_attr(scaler1.controller_ref(), "trigger", AsyncMock())
     await scaler1.trigger()
@@ -288,13 +288,13 @@ async def test_scaler_controller_sets_stage_and_unstage_modes(
 
 
 @pytest.fixture
-async def hytec_scaler() -> Hytec8512Scaler:
+async def hytec_scaler() -> Hytec8512ScalerCardController:
     async with init_devices(mock=True):
-        hytec_scaler = Hytec8512Scaler("TEST:")
+        hytec_scaler = Hytec8512ScalerCardController("TEST:")
     return hytec_scaler
 
 
-async def test_hytec_scaler_configuration(hytec_scaler: Hytec8512Scaler):
+async def test_hytec_scaler_configuration(hytec_scaler: Hytec8512ScalerCardController):
     await assert_configuration(
         hytec_scaler,
         {
@@ -305,7 +305,7 @@ async def test_hytec_scaler_configuration(hytec_scaler: Hytec8512Scaler):
 
 
 async def test_hytec_scaler_does_not_change_mode_on_stage_by_default(
-    hytec_scaler: Hytec8512Scaler,
+    hytec_scaler: Hytec8512ScalerCardController,
 ):
     await hytec_scaler.stage()
     await hytec_scaler.unstage()
@@ -314,7 +314,7 @@ async def test_hytec_scaler_does_not_change_mode_on_stage_by_default(
 
 async def test_hytec_scaler_sets_configured_stage_modes():
     async with init_devices(mock=True):
-        hytec_scaler = Hytec8512Scaler(
+        hytec_scaler = Hytec8512ScalerCardController(
             "TEST:", stage_mode=ScanMode.NORMAL, unstage_mode=ScanMode.FAST
         )
     await hytec_scaler.stage()

@@ -26,7 +26,10 @@ from dodal.devices.current_amplifiers import (
 from dodal.devices.current_amplifiers.current_amp_scaler_card import (
     CurrentAmpScalerCard,
 )
-from dodal.devices.scaler_card import Struck32ChannelScaler, StruckScalerChannel
+from dodal.devices.scaler_card import (
+    Struck32ChannelScalerCardController,
+    StruckScalerChannel,
+)
 
 
 class MockSR570RaiseTimeTable(float, Enum):
@@ -64,15 +67,15 @@ async def mock_sr570(prefix: str = "BLXX-EA-DET-007:", suffix: str = "Gain") -> 
 @pytest.fixture
 async def mock_scaler_controller(
     prefix: str = "BLXX-EA-DET-007:",
-) -> Struck32ChannelScaler:
+) -> Struck32ChannelScalerCardController:
     async with init_devices(mock=True):
-        mock_scaler_controller = Struck32ChannelScaler(prefix=prefix)
+        mock_scaler_controller = Struck32ChannelScalerCardController(prefix=prefix)
     return mock_scaler_controller
 
 
 @pytest.fixture
 async def mock_struck_scaler(
-    mock_scaler_controller: Struck32ChannelScaler, suffix: str = ".s17"
+    mock_scaler_controller: Struck32ChannelScalerCardController, suffix: str = ".s17"
 ) -> StruckScalerChannel:
     async with init_devices(mock=True):
         mock_struck_scaler = StruckScalerChannel(mock_scaler_controller, suffix=suffix)
@@ -81,7 +84,7 @@ async def mock_struck_scaler(
 
 @pytest.fixture
 async def mock_sr570_struck_scaler_detector(
-    mock_scaler_controller: Struck32ChannelScaler,
+    mock_scaler_controller: Struck32ChannelScalerCardController,
     mock_struck_scaler: StruckScalerChannel,
     mock_sr570: SR570,
 ) -> CurrentAmpScalerCard[CurrentAmpChannel]:
@@ -310,7 +313,7 @@ async def test_sr570_struck_scaler_read(
     run_engine_documents: Mapping[str, list[dict]],
     mock_sr570_struck_scaler_detector: CurrentAmpScalerCard[CurrentAmpChannel],
     mock_struck_scaler: StruckScalerChannel,
-    mock_scaler_controller: Struck32ChannelScaler,
+    mock_scaler_controller: Struck32ChannelScalerCardController,
     mock_sr570: SR570,
     gain: float,
     raw_count: float,
@@ -350,7 +353,7 @@ async def test_sr570_struck_scaler_read_with_autogain(
     mock_sr570_struck_scaler_detector: CurrentAmpScalerCard[CurrentAmpChannel],
     mock_sr570: SR570,
     mock_struck_scaler: StruckScalerChannel,
-    mock_scaler_controller: Struck32ChannelScaler,
+    mock_scaler_controller: Struck32ChannelScalerCardController,
     gain: float,
     raw_count: list[float],
     expected_current: float,
@@ -390,7 +393,7 @@ async def test_sr570_struck_scaler_trigger_does_not_double_count(
     mock_sr570_struck_scaler_detector: CurrentAmpScalerCard[CurrentAmpChannel],
     mock_sr570: SR570,
     mock_struck_scaler: StruckScalerChannel,
-    mock_scaler_controller: Struck32ChannelScaler,
+    mock_scaler_controller: Struck32ChannelScalerCardController,
     auto_mode: bool,
     raw_count: list[float],
     expected_triggers: int,
@@ -418,7 +421,7 @@ def test_sr570_struck_scaler_detector_set_sets_counter_integration_time(
     run_engine: RunEngine,
     mock_sr570_struck_scaler_detector: CurrentAmpScalerCard[CurrentAmpChannel],
     mock_struck_scaler: StruckScalerChannel,
-    mock_scaler_controller: Struck32ChannelScaler,
+    mock_scaler_controller: Struck32ChannelScalerCardController,
 ):
     run_engine(mv(mock_sr570_struck_scaler_detector, 0.5))
     get_mock_put(mock_scaler_controller.integration_time).assert_awaited_once_with(0.5)
@@ -430,7 +433,7 @@ async def test_sr570_struck_scaler_auto_gain_takes_final_count_when_attempts_exh
     mock_sr570_struck_scaler_detector: CurrentAmpScalerCard[CurrentAmpChannel],
     mock_sr570: SR570,
     mock_struck_scaler: StruckScalerChannel,
-    mock_scaler_controller: Struck32ChannelScaler,
+    mock_scaler_controller: Struck32ChannelScalerCardController,
     caplog: pytest.LogCaptureFixture,
 ):
     await mock_sr570.set(1e6)
@@ -472,7 +475,7 @@ async def test_sr570_struck_scaler_auto_gain_counts_again_after_gain_clamped_to_
     run_engine_documents: Mapping[str, list[dict]],
     mock_sr570_struck_scaler_detector: CurrentAmpScalerCard[CurrentAmpChannel],
     mock_struck_scaler: StruckScalerChannel,
-    mock_scaler_controller: Struck32ChannelScaler,
+    mock_scaler_controller: Struck32ChannelScalerCardController,
     mock_sr570: SR570,
     caplog: pytest.LogCaptureFixture,
 ):

@@ -12,7 +12,7 @@ from dodal.devices.current_amplifiers import (
 from dodal.devices.positioner import create_positioner
 from dodal.devices.scaler_card import (
     CountMode,
-    Struck32ChannelScaler,
+    Struck32ChannelScalerCardController,
     StruckScalerChannel,
 )
 from dodal.devices.single_trigger_detector import SingleTriggerDetector
@@ -184,7 +184,7 @@ class I10Diagnostic5AChannels(StandardReadable):
 
     def __init__(
         self,
-        controller: Struck32ChannelScaler,
+        controller: Struck32ChannelScalerCardController,
         drain_amp: CurrentAmp,
         diode_amp: CurrentAmp,
         upperlimit: float,
@@ -215,7 +215,7 @@ class I10Diagnostic5ADet(Device):
     """
 
     def __init__(self, prefix: str, name: str = "") -> None:
-        self.scaler = Struck32ChannelScaler(
+        self.scaler = Struck32ChannelScalerCardController(
             prefix=prefix + "SCLR-02:SCALER2",
             stage_mode=CountMode.ONE_SHOT,
             unstage_mode=CountMode.AUTO,

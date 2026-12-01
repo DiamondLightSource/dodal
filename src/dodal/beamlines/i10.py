@@ -23,11 +23,11 @@ from dodal.devices.beamlines.i10.rasor.rasor_motors import (
     Diffractometer,
     PaStage,
 )
-from dodal.devices.beamlines.i10.rasor.rasor_scaler_cards import RasorScalerChannels
+from dodal.devices.beamlines.i10.rasor.rasor_scaler_channels import RasorScalerChannels
 from dodal.devices.common_mirror import XYZPiezoCollimatingMirror
 from dodal.devices.current_amplifiers import CurrentAmpScalerCard
 from dodal.devices.motors import XYStage, XYZStage
-from dodal.devices.scaler_card import CountMode, Struck32ChannelScaler
+from dodal.devices.scaler_card import CountMode, Struck32ChannelScalerCardController
 from dodal.devices.temperature_controller import (
     Lakeshore340,
 )
@@ -133,8 +133,8 @@ def rasor_femto() -> RasorFemto:
 
 
 @devices.factory()
-def rasor_scaler_ctrl() -> Struck32ChannelScaler:
-    return Struck32ChannelScaler(
+def rasor_scaler_ctrl() -> Struck32ChannelScalerCardController:
+    return Struck32ChannelScalerCardController(
         prefix="ME01D-EA-SCLR-01:SCALER1",
         stage_mode=CountMode.ONE_SHOT,
         unstage_mode=CountMode.AUTO,
@@ -150,7 +150,7 @@ def rasor_sr570() -> RasorSR570:
 
 @devices.factory()
 def rasor_sr570_scaler_channels(
-    rasor_scaler_ctrl: Struck32ChannelScaler, rasor_sr570: RasorSR570
+    rasor_scaler_ctrl: Struck32ChannelScalerCardController, rasor_sr570: RasorSR570
 ) -> RasorScalerChannels:
     return RasorScalerChannels(
         rasor_scaler_ctrl,
@@ -164,7 +164,7 @@ def rasor_sr570_scaler_channels(
 
 @devices.factory()
 def rasor_sr570_scaler(
-    rasor_scaler_ctrl: Struck32ChannelScaler,
+    rasor_scaler_ctrl: Struck32ChannelScalerCardController,
     rasor_sr570_scaler_channels: RasorScalerChannels,
 ) -> CurrentAmpScalerCard[RasorScalerChannels]:
     return CurrentAmpScalerCard(
@@ -180,7 +180,7 @@ def rasor_sr570_scaler(
 
 @devices.factory()
 def rasor_femto_scaler_channels(
-    rasor_scaler_ctrl: Struck32ChannelScaler, rasor_femto: RasorFemto
+    rasor_scaler_ctrl: Struck32ChannelScalerCardController, rasor_femto: RasorFemto
 ) -> RasorScalerChannels:
     return RasorScalerChannels(
         rasor_scaler_ctrl,
@@ -194,7 +194,7 @@ def rasor_femto_scaler_channels(
 
 @devices.factory()
 def rasor_femto_scaler(
-    rasor_scaler_ctrl: Struck32ChannelScaler,
+    rasor_scaler_ctrl: Struck32ChannelScalerCardController,
     rasor_femto_scaler_channels: RasorScalerChannels,
 ) -> CurrentAmpScalerCard[RasorScalerChannels]:
     return CurrentAmpScalerCard(

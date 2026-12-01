@@ -1,7 +1,10 @@
 from ophyd_async.core import StandardReadable
 
 from dodal.devices.current_amplifiers import CurrentAmp, CurrentAmpChannel
-from dodal.devices.scaler_card import Struck32ChannelScaler, StruckScalerChannel
+from dodal.devices.scaler_card import (
+    Struck32ChannelScalerCardController,
+    StruckScalerChannel,
+)
 
 
 class ElectromagnetScalerChannels(StandardReadable):
@@ -14,7 +17,7 @@ class ElectromagnetScalerChannels(StandardReadable):
 
     def __init__(
         self,
-        controller: Struck32ChannelScaler,
+        controller: Struck32ChannelScalerCardController,
         mon_amp: CurrentAmp,
         tey_amp: CurrentAmp,
         fy_amp: CurrentAmp,
@@ -58,7 +61,7 @@ class HfmScalerChannels(StandardReadable):
 
     def __init__(
         self,
-        controller: Struck32ChannelScaler,
+        controller: Struck32ChannelScalerCardController,
         tey_amp: CurrentAmp,
         fy_amp: CurrentAmp,
         fy2_amp: CurrentAmp,

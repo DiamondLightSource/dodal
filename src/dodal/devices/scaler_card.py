@@ -62,6 +62,8 @@ class ScalerCardController(
                 changed.
             name: Name of the device.
         """
+        # Keep hold of prefix so that it can reused easily when setting up channels.
+        self.prefix = prefix
         self._stage_mode = stage_mode
         self._unstage_mode = unstage_mode
         with self.add_children_as_readables(StandardReadableFormat.CONFIG_SIGNAL):
@@ -105,13 +107,13 @@ class CountMode(StrictEnum):
     ONE_SHOT = "OneShot"
 
 
-class Struck32ChannelScaler(ScalerCardController[CountMode]):
+class Struck32ChannelScalerCardController(ScalerCardController[CountMode]):
     """Controller for a Struck 32 channel scaler card (SIS3820), using the EPICS scaler
     record.
 
     There should be one instance per physical card. It owns the card level controls
     (integration time, delay time, starting a count and count mode). Channels can be
-    grouped with :class:`ScalerCard`, or exposed individually for current amplifiers
+    grouped with :class:`ScalerCardChannels`, or exposed individually for current amplifiers
     with :class:`StruckScalerChannel`.
 
     Attributes:
@@ -138,7 +140,6 @@ class Struck32ChannelScaler(ScalerCardController[CountMode]):
                 changed.
             name: Name of the device.
         """
-        self.prefix = prefix
         with self.add_children_as_readables(StandardReadableFormat.CONFIG_SIGNAL):
             self.delay_time = epics_signal_rw(float, prefix + ".DLY")
         super().__init__(
@@ -165,12 +166,12 @@ def _voltage_per_sec(count_per_sec: float, count_per_volt: float) -> float:
 
 
 class StruckScalerChannel(StandardReadable):
-    """A single channel of a :class:`Struck32ChannelScaler` card.
+    """A single channel of a :class:`Struck32ChannelScalerCardController` card.
 
     Counting is controlled by the card, so every channel on a card shares the same
     integration time and count. Channels are normally grouped in a custom device and
-    given to a :class:`ScalerCard` with the controller, which registers them with the
-    controller. A channel fed by a current amplifier can be read as a current by
+    given to a :class:`ScalerCardChannels` with the controller, which registers them
+    with the controller. A channel fed by a current amplifier can be read as a current by
     giving its ``voltage`` to a :class:`CurrentAmpChannel`, used as a channel of a
     :class:`CurrentAmpScalerCard` with the same controller.
 
@@ -186,7 +187,7 @@ class StruckScalerChannel(StandardReadable):
 
     def __init__(
         self,
-        controller: Struck32ChannelScaler,
+        controller: Struck32ChannelScalerCardController,
         suffix: str,
         count_per_volt: float = COUNT_PER_VOLTAGE,
         name: str = "",
@@ -217,7 +218,7 @@ class ScanMode(StrictEnum):
     NORMAL = "Normal"
 
 
-class Hytec8512Scaler(ScalerCardController[ScanMode]):
+class Hytec8512ScalerCardController(ScalerCardController[ScanMode]):
     """Controller for a Hytec 8512 scaler card.
 
     Unlike the Struck card, it does not use the EPICS scaler record field names and
@@ -260,7 +261,9 @@ class Hytec8512Scaler(ScalerCardController[ScanMode]):
 DeviceT = TypeVar("DeviceT", bound=Device)
 
 
-class ScalerCard(StandardReadable, Triggerable, Movable[float], Generic[DeviceT]):
+class ScalerCardChannels(
+    StandardReadable, Triggerable, Movable[float], Generic[DeviceT]
+):
     """Expose a logical group of channels from a scaler card.
 
     The channels are exposed as a readable device and are associated with a
@@ -270,7 +273,7 @@ class ScalerCard(StandardReadable, Triggerable, Movable[float], Generic[DeviceT]
     the same physical scaler card. The channels are also added as readables with the
     controller, so the controller exposes all channels associated with the scaler card.
     This allows the controller to represent the complete set of scaler channels, while
-    each  :class:`ScalerCard` instance provides access to only its associated
+    each  :class:`ScalerCardChannels` instance provides access to only its associated
     group. Calling :meth:`set` sets the scaler integration time via the controller,
     while :meth:`trigger` starts the controller count and waits for it to complete.
     Staging and unstaging also stage and unstage the controller, applying any count

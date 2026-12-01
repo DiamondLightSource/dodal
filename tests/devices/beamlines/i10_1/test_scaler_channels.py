@@ -7,13 +7,13 @@ from dodal.devices.beamlines.i10_1 import (
     HfmScalerChannels,
 )
 from dodal.devices.current_amplifiers import SR570, CurrentAmpScalerCard
-from dodal.devices.scaler_card import CountMode, Struck32ChannelScaler
+from dodal.devices.scaler_card import CountMode, Struck32ChannelScalerCardController
 
 
 @pytest.fixture
-async def scaler_controller() -> Struck32ChannelScaler:
+async def scaler_controller() -> Struck32ChannelScalerCardController:
     async with init_devices(mock=True):
-        scaler_controller = Struck32ChannelScaler(
+        scaler_controller = Struck32ChannelScalerCardController(
             prefix="BLXX-EA-DET-007:",
             stage_mode=CountMode.ONE_SHOT,
             unstage_mode=CountMode.AUTO,
@@ -33,7 +33,8 @@ async def amps() -> tuple[SR570, SR570, SR570]:
 
 @pytest.fixture
 async def electromagnet_card(
-    scaler_controller: Struck32ChannelScaler, amps: tuple[SR570, SR570, SR570]
+    scaler_controller: Struck32ChannelScalerCardController,
+    amps: tuple[SR570, SR570, SR570],
 ) -> CurrentAmpScalerCard[ElectromagnetScalerChannels]:
     async with init_devices(mock=True):
         channels = ElectromagnetScalerChannels(
@@ -49,7 +50,8 @@ async def electromagnet_card(
 
 @pytest.fixture
 async def hfm_card(
-    scaler_controller: Struck32ChannelScaler, amps: tuple[SR570, SR570, SR570]
+    scaler_controller: Struck32ChannelScalerCardController,
+    amps: tuple[SR570, SR570, SR570],
 ) -> CurrentAmpScalerCard[HfmScalerChannels]:
     async with init_devices(mock=True):
         channels = HfmScalerChannels(
@@ -114,7 +116,7 @@ async def test_card_configuration_has_integration_time_and_auto_gain_settings(
 
 
 async def test_card_trigger_counts_once_without_auto_gain(
-    scaler_controller: Struck32ChannelScaler,
+    scaler_controller: Struck32ChannelScalerCardController,
     hfm_card: CurrentAmpScalerCard[HfmScalerChannels],
 ):
     for channel in [hfm_card.channel.tey, hfm_card.channel.fy, hfm_card.channel.fy2]:
@@ -124,7 +126,7 @@ async def test_card_trigger_counts_once_without_auto_gain(
 
 
 async def test_card_stage_sets_controller_mode(
-    scaler_controller: Struck32ChannelScaler,
+    scaler_controller: Struck32ChannelScalerCardController,
     hfm_card: CurrentAmpScalerCard[HfmScalerChannels],
 ):
     await hfm_card.stage()

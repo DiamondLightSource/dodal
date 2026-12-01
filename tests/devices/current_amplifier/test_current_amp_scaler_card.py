@@ -21,7 +21,7 @@ from dodal.devices.current_amplifiers import (
 )
 from dodal.devices.scaler_card import (
     CountMode,
-    Struck32ChannelScaler,
+    Struck32ChannelScalerCardController,
     StruckScalerChannel,
 )
 
@@ -44,7 +44,7 @@ class MockFemto3xxRaiseTime(float, Enum):
 class TwoAmpChannels(StandardReadable):
     def __init__(
         self,
-        controller: Struck32ChannelScaler,
+        controller: Struck32ChannelScalerCardController,
         amp_a: FemtoDDPCA,
         amp_b: FemtoDDPCA,
         name: str = "",
@@ -63,9 +63,9 @@ class TwoAmpChannels(StandardReadable):
 
 
 @pytest.fixture
-async def controller() -> Struck32ChannelScaler:
+async def controller() -> Struck32ChannelScalerCardController:
     async with init_devices(mock=True):
-        controller = Struck32ChannelScaler(
+        controller = Struck32ChannelScalerCardController(
             "BLXX-EA-SCLR-01",
             stage_mode=CountMode.ONE_SHOT,
             unstage_mode=CountMode.AUTO,
@@ -94,7 +94,9 @@ async def amp_b() -> FemtoDDPCA:
 
 @pytest.fixture
 async def det(
-    controller: Struck32ChannelScaler, amp_a: FemtoDDPCA, amp_b: FemtoDDPCA
+    controller: Struck32ChannelScalerCardController,
+    amp_a: FemtoDDPCA,
+    amp_b: FemtoDDPCA,
 ) -> CurrentAmpScalerCard[TwoAmpChannels]:
     async with init_devices(mock=True):
         channels = TwoAmpChannels(controller, amp_a, amp_b)
@@ -107,7 +109,7 @@ async def det(
 
 
 def _simulate_counts(
-    controller: Struck32ChannelScaler,
+    controller: Struck32ChannelScalerCardController,
     det: CurrentAmpScalerCard[TwoAmpChannels],
     counts: Mapping[str, list[float]],
 ) -> list[int]:
@@ -146,7 +148,8 @@ async def test_reading_has_currents_and_plain_counts(
 
 
 async def test_trigger_counts_card_once_when_no_auto_gain(
-    controller: Struck32ChannelScaler, det: CurrentAmpScalerCard[TwoAmpChannels]
+    controller: Struck32ChannelScalerCardController,
+    det: CurrentAmpScalerCard[TwoAmpChannels],
 ):
     set_mock_value(det.channel.a.auto_mode, False)
     set_mock_value(det.channel.b.auto_mode, False)
@@ -158,7 +161,7 @@ async def test_trigger_counts_card_once_when_no_auto_gain(
 async def test_auto_gain_adjusts_all_channels_together(
     run_engine: RunEngine,
     run_engine_documents: Mapping[str, list[dict]],
-    controller: Struck32ChannelScaler,
+    controller: Struck32ChannelScalerCardController,
     det: CurrentAmpScalerCard[TwoAmpChannels],
     amp_a: FemtoDDPCA,
     amp_b: FemtoDDPCA,
@@ -188,7 +191,7 @@ async def test_auto_gain_adjusts_all_channels_together(
 
 
 async def test_auto_gain_only_adjusts_channels_in_auto_mode(
-    controller: Struck32ChannelScaler,
+    controller: Struck32ChannelScalerCardController,
     det: CurrentAmpScalerCard[TwoAmpChannels],
     amp_a: FemtoDDPCA,
     amp_b: FemtoDDPCA,
@@ -210,7 +213,7 @@ async def test_auto_gain_only_adjusts_channels_in_auto_mode(
 
 
 async def test_auto_gain_stops_when_gain_limit_reached(
-    controller: Struck32ChannelScaler,
+    controller: Struck32ChannelScalerCardController,
     det: CurrentAmpScalerCard[TwoAmpChannels],
     amp_a: FemtoDDPCA,
     amp_b: FemtoDDPCA,
@@ -229,7 +232,7 @@ async def test_auto_gain_stops_when_gain_limit_reached(
 
 async def test_set_sets_card_integration_time(
     run_engine: RunEngine,
-    controller: Struck32ChannelScaler,
+    controller: Struck32ChannelScalerCardController,
     det: CurrentAmpScalerCard[TwoAmpChannels],
 ):
     run_engine(mv(det, 0.5))
@@ -237,7 +240,8 @@ async def test_set_sets_card_integration_time(
 
 
 async def test_stage_and_unstage_set_card_mode(
-    controller: Struck32ChannelScaler, det: CurrentAmpScalerCard[TwoAmpChannels]
+    controller: Struck32ChannelScalerCardController,
+    det: CurrentAmpScalerCard[TwoAmpChannels],
 ):
     await det.stage()
     assert await controller.mode.get_value() == CountMode.ONE_SHOT

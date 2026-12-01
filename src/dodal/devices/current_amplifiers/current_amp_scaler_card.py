@@ -5,13 +5,13 @@ from typing import TypeVar
 from ophyd_async.core import AsyncStatus, Device
 
 from dodal.devices.current_amplifiers.current_amplifier import CurrentAmpWithAutoGain
-from dodal.devices.scaler_card import ScalerCard, ScalerCardController
+from dodal.devices.scaler_card import ScalerCardChannels, ScalerCardController
 from dodal.log import LOGGER
 
 ChannelsT = TypeVar("ChannelsT", bound=Device)
 
 
-class CurrentAmpScalerCard(ScalerCard[ChannelsT]):
+class CurrentAmpScalerCard(ScalerCardChannels[ChannelsT]):
     """Scaler card whose channels are fed by current amplifiers.
 
     A single detector for a physical card: every trigger counts the card once, so all
