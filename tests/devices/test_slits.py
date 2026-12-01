@@ -40,7 +40,7 @@ async def test_reading_slits_reads_gaps_and_centres(slits: Slits):
 async def test_reading_exit_slits_reads_gaps_and_real_pos_and_z(exit_slits: SlitsWithZ):
     set_mock_value(exit_slits.x_real_pos.user_readback, 0.5)
     set_mock_value(exit_slits.y_real_pos.user_readback, 1.0)
-    set_mock_value(exit_slits.y_gap_size.user_readback, 1.5)
+    set_mock_value(exit_slits.y_gap.user_readback, 1.5)
     set_mock_value(exit_slits.z.user_readback, 22)
 
     await assert_reading(
