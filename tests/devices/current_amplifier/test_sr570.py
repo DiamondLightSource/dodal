@@ -7,7 +7,12 @@ import pytest
 from bluesky.plan_stubs import abs_set, prepare
 from bluesky.plans import count
 from bluesky.run_engine import RunEngine
-from ophyd_async.core import callback_on_mock_put, init_devices, set_mock_value
+from ophyd_async.core import (
+    callback_on_mock_put,
+    get_mock_put,
+    init_devices,
+    set_mock_value,
+)
 from ophyd_async.testing import assert_configuration, assert_reading, partial_reading
 
 from dodal.devices.current_amplifiers import (
@@ -156,17 +161,33 @@ async def test_sr570_increase_gain(
 
 
 @mock.patch("asyncio.sleep")
-async def test_sr570_increase_gain_returns_false_when_not_successful(
+async def test_sr570_increase_gain_returns_false_when_already_at_max_gain(
     sleep: AsyncMock,
     mock_sr570: SR570,
 ):
-    max_gain = 1e12
-    await mock_sr570.set(max_gain)
+    await mock_sr570.set(mock_sr570.sorted_gain_values[-1])
+    get_mock_put(mock_sr570.coarse_gain).reset_mock()
+    get_mock_put(mock_sr570.fine_gain).reset_mock()
+    sleep.reset_mock()
 
     assert not await mock_sr570.increase_gain()
 
-    assert await mock_sr570.gain.get_value() == pytest.approx(max_gain)
-    assert sleep.call_count == 2
+    get_mock_put(mock_sr570.coarse_gain).assert_not_called()
+    get_mock_put(mock_sr570.fine_gain).assert_not_called()
+    sleep.assert_not_called()
+
+
+@mock.patch("asyncio.sleep")
+async def test_sr570_increase_gain_past_max_gain_sets_max_gain_and_returns_true(
+    sleep: AsyncMock,
+    mock_sr570: SR570,
+):
+    # One below max, so the default step of 3 goes past the end of the table.
+    await mock_sr570.set(mock_sr570.sorted_gain_values[-2])
+
+    assert await mock_sr570.increase_gain()
+
+    assert await mock_sr570.gain.get_value() == mock_sr570.sorted_gain_values[-1]
 
 
 @pytest.mark.parametrize(
@@ -196,18 +217,61 @@ async def test_sr570_decrease_gain(
 
 
 @mock.patch("asyncio.sleep")
-async def test_sr570_decrease_gain_returns_false_when_not_successful(
+async def test_sr570_decrease_gain_returns_false_when_already_at_min_gain(
     sleep: AsyncMock,
     mock_sr570: SR570,
 ):
-    min_gain = 1e3
-
-    await mock_sr570.set(min_gain)
+    await mock_sr570.set(mock_sr570.sorted_gain_values[0])
+    get_mock_put(mock_sr570.coarse_gain).reset_mock()
+    get_mock_put(mock_sr570.fine_gain).reset_mock()
+    sleep.reset_mock()
 
     assert not await mock_sr570.decrease_gain()
 
-    assert await mock_sr570.gain.get_value() == pytest.approx(min_gain)
-    assert sleep.call_count == 2
+    get_mock_put(mock_sr570.coarse_gain).assert_not_called()
+    get_mock_put(mock_sr570.fine_gain).assert_not_called()
+    sleep.assert_not_called()
+
+
+@mock.patch("asyncio.sleep")
+async def test_sr570_decrease_gain_past_min_gain_sets_min_gain_and_returns_true(
+    sleep: AsyncMock,
+    mock_sr570: SR570,
+):
+    # One above min, so the default step of 3 goes past the start of the table.
+    await mock_sr570.set(mock_sr570.sorted_gain_values[1])
+
+    assert await mock_sr570.decrease_gain()
+
+    assert await mock_sr570.gain.get_value() == mock_sr570.sorted_gain_values[0]
+
+
+@pytest.mark.parametrize(
+    "starting_gain, gain, expected_order",
+    [
+        # Into mA/V, which only has a fine gain of 1: set the fine gain first.
+        (5e5, 1e3, ["fine_gain", "coarse_gain"]),
+        # Out of mA/V to a fine gain it doesn't have: set the coarse gain first.
+        (1e3, 5e5, ["coarse_gain", "fine_gain"]),
+        (2e6, 5e9, ["coarse_gain", "fine_gain"]),
+    ],
+)
+async def test_sr570_set_orders_coarse_and_fine_gain_so_each_is_valid(
+    mock_sr570: SR570,
+    starting_gain: float,
+    gain: float,
+    expected_order: list[str],
+):
+    await mock_sr570.set(starting_gain)
+    puts = Mock()
+    puts.attach_mock(get_mock_put(mock_sr570.coarse_gain), "coarse_gain")
+    puts.attach_mock(get_mock_put(mock_sr570.fine_gain), "fine_gain")
+    puts.reset_mock()
+
+    await mock_sr570.set(gain)
+
+    assert [name for name, *_ in puts.mock_calls] == expected_order
+    assert await mock_sr570.gain.get_value() == gain
 
 
 async def test_sr570_read(mock_sr570: SR570):
@@ -382,3 +446,41 @@ async def test_sr570_struck_scaler_auto_gain_takes_final_count_when_attempts_exh
     assert run_engine_documents["event"][0]["data"][
         "mock_sr570_struck_scaler_detector-current"
     ] == pytest.approx(final_count / 1e5 / final_gain)
+
+
+async def test_sr570_struck_scaler_auto_gain_counts_again_after_gain_clamped_to_limit(
+    run_engine: RunEngine,
+    run_engine_documents: Mapping[str, list[dict]],
+    mock_sr570_struck_scaler_detector: CurrentAmpDet,
+    mock_struck_scaler: StruckScaler,
+    mock_sr570: SR570,
+    caplog: pytest.LogCaptureFixture,
+):
+    # One above min gain, and the voltage is too high. The default step of 3 goes
+    # past the start of the table, so the gain is clamped to the min gain. That is
+    # still a gain change, so the card must count again at the new gain before it
+    # finds it can't decrease further.
+    await mock_sr570.set(mock_sr570.sorted_gain_values[1])
+    set_mock_value(mock_sr570_struck_scaler_detector.auto_mode, True)
+
+    rbv_mocks = Mock()
+    rbv_mocks.get.side_effect = [1e6, 9e5]
+
+    def set_mock_counter():
+        set_mock_value(mock_struck_scaler.count, rbv_mocks.get())
+
+    callback_on_mock_put(
+        mock_struck_scaler.trigger_start, lambda *_, **__: set_mock_counter()
+    )
+
+    run_engine(prepare(mock_sr570_struck_scaler_detector, 1))
+    run_engine(count([mock_sr570_struck_scaler_detector]))
+
+    min_gain = mock_sr570.sorted_gain_values[0]
+    assert rbv_mocks.get.call_count == 2
+    assert await mock_sr570.gain.get_value() == min_gain
+    assert "Couldn't decrease gain further" in caplog.text
+    # Current from the second count, taken at the min gain.
+    assert run_engine_documents["event"][0]["data"][
+        "mock_sr570_struck_scaler_detector-current"
+    ] == pytest.approx(9e5 / 1e5 / min_gain)

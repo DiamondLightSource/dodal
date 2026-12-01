@@ -141,15 +141,31 @@ async def test_femto_increase_gain(
 
 
 @mock.patch("asyncio.sleep")
-async def test_femto_increase_gain_returns_false_when_not_successful(
+async def test_femto_increase_gain_returns_false_when_already_at_max_gain(
     sleep: AsyncMock,
     mock_femto: FemtoDDPCA,
 ):
-    max_gain = 1e13
-    await mock_femto.set(max_gain)
+    await mock_femto.set(1e13)
+    get_mock_put(mock_femto.gain_enum).reset_mock()
+    sleep.reset_mock()
+
     assert not await mock_femto.increase_gain()
-    assert await mock_femto.gain.get_value() == max_gain
-    sleep.assert_any_await(mock_femto._raise_timetable["SEN_10"].value)
+
+    get_mock_put(mock_femto.gain_enum).assert_not_called()
+    sleep.assert_not_called()
+
+
+@mock.patch("asyncio.sleep")
+async def test_femto_increase_gain_past_max_gain_sets_max_gain_and_returns_true(
+    sleep: AsyncMock,
+    mock_femto: FemtoDDPCA,
+):
+    await mock_femto.set(1e12)
+
+    assert await mock_femto.increase_gain(3)
+
+    assert await mock_femto.gain.get_value() == 1e13
+    sleep.assert_awaited_with(mock_femto._raise_timetable["SEN_10"].value)
 
 
 @pytest.mark.parametrize(
@@ -177,15 +193,31 @@ async def test_femto_decrease_gain(
 
 
 @mock.patch("asyncio.sleep")
-async def test_femto_decrease_gain_returns_false_when_not_successful(
+async def test_femto_decrease_gain_returns_false_when_already_at_min_gain(
     sleep: AsyncMock,
     mock_femto: FemtoDDPCA,
 ):
-    min_gain = 1e4
-    await mock_femto.set(min_gain)
+    await mock_femto.set(1e4)
+    get_mock_put(mock_femto.gain_enum).reset_mock()
+    sleep.reset_mock()
+
     assert not await mock_femto.decrease_gain()
-    assert await mock_femto.gain.get_value() == min_gain
-    sleep.assert_any_await(mock_femto._raise_timetable["SEN_1"].value)
+
+    get_mock_put(mock_femto.gain_enum).assert_not_called()
+    sleep.assert_not_called()
+
+
+@mock.patch("asyncio.sleep")
+async def test_femto_decrease_gain_past_min_gain_sets_min_gain_and_returns_true(
+    sleep: AsyncMock,
+    mock_femto: FemtoDDPCA,
+):
+    await mock_femto.set(1e5)
+
+    assert await mock_femto.decrease_gain(3)
+
+    assert await mock_femto.gain.get_value() == 1e4
+    sleep.assert_awaited_with(mock_femto._raise_timetable["SEN_1"].value)
 
 
 async def test_femto_read(mock_femto: FemtoDDPCA):
