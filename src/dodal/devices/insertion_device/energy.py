@@ -124,17 +124,13 @@ class BeamEnergy(StandardReadable, Movable[float], Preparable, Flyable):
     def __init__(
         self, id_energy: InsertionDeviceEnergy, mono: Motor, name: str = ""
     ) -> None:
-        self.id_energy = Reference(id_energy)
-        self.mono_energy = Reference(mono)
+        self.id_energy_ref = Reference(id_energy)
+        self.mono_energy_ref = Reference(mono)
 
         self.add_readables(
-            [
-                id_energy.user_readback,
-                mono.user_readback,
-            ],
+            [id_energy.user_readback, mono.user_readback],
             StandardReadableFormat.HINTED_SIGNAL,
         )
-
         with self.add_children_as_readables(StandardReadableFormat.CONFIG_SIGNAL):
             self.id_energy_offset = soft_signal_rw(float, initial_value=0)
         self._fly_status: AsyncStatus | None = None
@@ -144,27 +140,27 @@ class BeamEnergy(StandardReadable, Movable[float], Preparable, Flyable):
     async def set(self, energy: float) -> None:
         LOGGER.info(f"Moving {self.name} energy to {energy}.")
         await asyncio.gather(
-            self.id_energy().set(energy + await self.id_energy_offset.get_value()),
-            self.mono_energy().set(energy),
+            self.id_energy_ref().set(energy + await self.id_energy_offset.get_value()),
+            self.mono_energy_ref().set(energy),
         )
 
     @AsyncStatus.wrap
     async def prepare(self, value: FlyMotorInfo) -> None:
         await asyncio.gather(
-            self.id_energy().prepare(value), self.mono_energy().prepare(value)
+            self.id_energy_ref().prepare(value), self.mono_energy_ref().prepare(value)
         )
 
     @AsyncStatus.wrap
     async def kickoff(self):
         pgm_acceleration_time, gap_acceleration_time = await asyncio.gather(
-            self.mono_energy().acceleration_time.get_value(),
-            self.id_energy().get_id_acceleration_time(),
+            self.mono_energy_ref().acceleration_time.get_value(),
+            self.id_energy_ref().get_id_acceleration_time(),
         )
 
         (t_first, first), (t_second, second) = sorted(
             [
-                (gap_acceleration_time, self.id_energy()),
-                (pgm_acceleration_time, self.mono_energy()),
+                (gap_acceleration_time, self.id_energy_ref()),
+                (pgm_acceleration_time, self.mono_energy_ref()),
             ],
             key=lambda x: x[0],
             reverse=True,
@@ -187,6 +183,6 @@ class BeamEnergy(StandardReadable, Movable[float], Preparable, Flyable):
 
     @AsyncStatus.wrap
     async def _combined_fly_status(self):
-        status_pgm = self.mono_energy().complete()
-        status_id = self.id_energy().complete()
+        status_pgm = self.mono_energy_ref().complete()
+        status_id = self.id_energy_ref().complete()
         await asyncio.gather(status_pgm, status_id)
