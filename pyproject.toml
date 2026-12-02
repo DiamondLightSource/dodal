@@ -16,7 +16,7 @@ description = "Ophyd devices and other utils that could be used across DLS beaml
 dependencies = [
     "click",
     "ophyd",
-    "ophyd-async[ca,pva]==0.21.6", # Until https://github.com/DiamondLightSource/dodal/issues/2310
+    "ophyd-async[ca,pva]==0.21.6", # Unpin after https://github.com/DiamondLightSource/dodal/issues/2310
     "bluesky>=1.14.5",
     "pyepics",
     "pillow",
