@@ -14,7 +14,6 @@ from dodal.devices.insertion_device import (
     UndulatorGap,
     UndulatorPhaseAxes,
 )
-from dodal.testing.devices.apple2 import set_mock_apple2_values
 
 # add mock_id_gap, mock_phase and mock_phase_axes
 pytest_plugins = ["dodal.testing.fixtures.devices.apple2"]
@@ -47,7 +46,6 @@ async def mock_i06_controller(
             phase=mock_phase_axes,
             polynomial=mock_polynomial,
         )
-    set_mock_apple2_values(mock_i06_controller)
     return mock_i06_controller
 
 

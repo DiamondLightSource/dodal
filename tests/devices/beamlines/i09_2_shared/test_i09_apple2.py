@@ -26,7 +26,6 @@ from dodal.devices.insertion_device import (
 )
 from dodal.devices.insertion_device.lookup_table_models import LookupTableColumnConfig
 from dodal.devices.pgm import PlaneGratingMonochromator
-from dodal.testing.devices.apple2 import set_mock_apple2_values
 from tests.devices.beamlines.i09_2_shared.test_data import (
     TEST_EXPECTED_SOFT_GAP_UNDULATOR_LUT,
     TEST_SOFT_GAP_UNDULATOR_LUT,
@@ -70,7 +69,6 @@ async def mock_id_controller(
             phase_energy_motor_lut=mock_j09_phase_energy_motor_lookup,
             maximum_phase_motor_position=JO9_MAX_PHASE,
         )
-    set_mock_apple2_values(mock_id_controller)
     set_mock_value(mock_id_controller.energy.user_setpoint, 0.5)
     return mock_id_controller
 

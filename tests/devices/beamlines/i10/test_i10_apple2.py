@@ -44,7 +44,6 @@ from dodal.devices.insertion_device.lookup_table_models import (
     Source,
 )
 from dodal.devices.pgm import PlaneGratingMonochromator
-from dodal.testing.devices.apple2 import set_mock_apple2_values
 from tests.devices.beamlines.i10.test_data import (
     EXPECTED_ID_ENERGY_2_GAP_CALIBRATIONS_IDD_JSON,
     EXPECTED_ID_ENERGY_2_GAP_CALIBRATIONS_IDU_JSON,
@@ -130,7 +129,6 @@ async def mock_id_controller(
             gap_energy_motor_lut=mock_i10_gap_energy_motor_lookup_idu,
             phase_energy_motor_lut=mock_i10_phase_energy_motor_lookup_idu,
         )
-    set_mock_apple2_values(mock_id_controller)
     return mock_id_controller
 
 

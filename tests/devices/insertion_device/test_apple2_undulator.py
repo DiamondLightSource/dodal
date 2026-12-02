@@ -10,6 +10,7 @@ from ophyd_async.core import (
     FlyMotorInfo,
     callback_on_mock_put,
     get_mock_put,
+    init_devices,
     set_mock_value,
 )
 from ophyd_async.testing import (
@@ -21,7 +22,9 @@ from ophyd_async.testing import (
 
 from dodal.common.enums import EnabledDisabledUpper
 from dodal.devices.insertion_device import (
+    Apple2,
     Apple2PhasesVal,
+    Apple2Val,
     UndulatorGap,
     UndulatorGateStatus,
     UndulatorJawPhase,
@@ -373,3 +376,30 @@ async def test_unstoppable_motors_have_no_stop_signal(
 ):
     for motor in (mock_id_gap, mock_jaw_phase, *mock_phase_axes.axes):
         assert "motor_stop" not in dict(motor.children())
+
+
+async def test_default_mocks_leave_undulator_ready_to_move(
+    mock_id_gap: UndulatorGap,
+    mock_phase_axes: UndulatorPhaseAxes,
+    mock_jaw_phase: UndulatorJawPhase,
+):
+    for device in (mock_id_gap, mock_phase_axes, mock_jaw_phase):
+        assert await device.gate.get_value() == UndulatorGateStatus.CLOSE
+        assert await device.status.get_value() == EnabledDisabledUpper.ENABLED
+    for motor in (mock_id_gap, mock_jaw_phase, *mock_phase_axes.axes):
+        # Float setpoint is derived from a string PV, so must have a valid value.
+        assert await motor.user_setpoint.get_value() == 0.0
+
+
+async def test_default_mocks_are_reapplied_when_connected_as_child(
+    mock_id_gap: UndulatorGap,
+    mock_phase_axes: UndulatorPhaseAxes,
+):
+    set_mock_value(mock_id_gap.gate, UndulatorGateStatus.OPEN)
+    async with init_devices(mock=True):
+        apple2 = Apple2(gap=mock_id_gap, phase=mock_phase_axes)
+    assert await apple2.gap.gate.get_value() == UndulatorGateStatus.CLOSE
+    phase = Apple2PhasesVal(top_outer=1, top_inner=2, btm_inner=3, btm_outer=4)
+    await apple2.move_motors(Apple2Val(gap=20, phase=phase))
+    assert await apple2.gap.user_readback.get_value() == 20
+    assert await apple2.phase.top_inner.user_readback.get_value() == 2

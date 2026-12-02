@@ -12,7 +12,6 @@ from dodal.devices.insertion_device import (
     UndulatorGap,
     UndulatorLockedPhaseAxes,
 )
-from dodal.testing.devices.apple2 import set_mock_apple2_values
 
 # mock_id_gap, mock_phase and mock_jaw_phase_axes to pytest.
 pytest_plugins = [
@@ -35,7 +34,6 @@ async def mock_apple_knot_i05_controller(
             phase_energy_motor_converter=energy_to_phase_converter,
             path_finder=apple_knot_i05_path_finder,
         )
-    set_mock_apple2_values(mock_apple_knot_controller)
     return mock_apple_knot_controller
 
 

@@ -12,7 +12,6 @@ from dodal.devices.insertion_device import (
     UndulatorPhaseAxes,
 )
 from dodal.devices.insertion_device.energy_motor_lookup import EnergyMotorLookup
-from dodal.testing.devices.apple2 import set_mock_apple2_values
 
 # mock_id_gap, mock_phase and mock_jaw_phase_axes to pytest.
 pytest_plugins = ["dodal.testing.fixtures.devices.apple2"]
@@ -33,7 +32,6 @@ async def mock_id_controller(
             gap_energy_motor_lut=mock_gap_energy_motor_lut,
             phase_energy_motor_lut=mock_phase_energy_motor_lut,
         )
-    set_mock_apple2_values(mock_id_controller)
     return mock_id_controller
 
 

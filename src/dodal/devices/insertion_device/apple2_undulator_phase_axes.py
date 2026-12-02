@@ -4,12 +4,20 @@ from functools import cached_property
 from typing import Generic, TypeVar
 
 from bluesky.protocols import Checkable, Movable
-from ophyd_async.core import AsyncStatus, StandardReadable
+from ophyd_async.core import (
+    AsyncStatus,
+    DeviceMock,
+    StandardReadable,
+    default_mock_class,
+    set_mock_value,
+)
 from ophyd_async.epics.core import epics_signal_r, epics_signal_rw, epics_signal_w
+from ophyd_async.epics.motor import Motor
 
 from dodal.common.enums import EnabledDisabledUpper
 from dodal.devices.insertion_device.apple2_motors import (
     MotorStringSetpoint,
+    MotorStringSetpointMock,
     UnstoppableMotorFlyableMoveLogic,
 )
 from dodal.devices.insertion_device.apple2_undulator_base import (
@@ -74,6 +82,17 @@ class UndulatorPhaseMotor(MotorStringSetpoint):
 Apple2PhaseValType = TypeVar("Apple2PhaseValType", bound=Apple2LockedPhasesVal)
 
 
+class SafeUndulatorMoverMock(DeviceMock["SafeUndulatorMoverBase"]):
+    """Mock that leaves the undulator enabled and ready to move. The motors use
+    their own default mock.
+    """
+
+    async def connect(self, device: "SafeUndulatorMoverBase") -> None:
+        set_mock_value(device.gate, UndulatorGateStatus.CLOSE)
+        set_mock_value(device.status, EnabledDisabledUpper.ENABLED)
+
+
+@default_mock_class(SafeUndulatorMoverMock)
 class SafeUndulatorMoverBase(
     UndulatorBase, StandardReadable, Movable[T], Checkable[T], Generic[T]
 ):
@@ -212,6 +231,17 @@ class UndulatorPhaseAxes(UndulatorLockedPhaseAxes[Apple2PhasesVal]):
         )
 
 
+class UndulatorJawPhaseMock(MotorStringSetpointMock):
+    """Instant motor mock for the jaw phase, which is also enabled and ready to move."""
+
+    async def connect(self, device: Motor) -> None:
+        await super().connect(device)
+        assert isinstance(device, UndulatorJawPhase)
+        set_mock_value(device.gate, UndulatorGateStatus.CLOSE)
+        set_mock_value(device.status, EnabledDisabledUpper.ENABLED)
+
+
+@default_mock_class(UndulatorJawPhaseMock)
 class UndulatorJawPhase(UndulatorPhaseMotor):
     """The jaw phase motor, used on some beamlines to control the linear arbitrary
     polarisation angle.

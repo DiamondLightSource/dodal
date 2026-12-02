@@ -8,19 +8,16 @@ from dodal.devices.insertion_device import (
     UndulatorLockedPhaseAxes,
     UndulatorPhaseAxes,
 )
-from dodal.testing.devices.apple2 import (
-    set_mock_apple2_values,
-    set_mock_id_gap_values,
-    set_mock_jaw_phase_values,
-    set_mock_phase_axes_values,
-)
+
+# These devices have default mocks that leave them enabled and ready to move, so no
+# extra mock values are needed here. This also means the defaults are reapplied when
+# they are connected again as children of another device.
 
 
 @pytest.fixture
 async def mock_id_gap(prefix: str = "BLXX-EA-DET-007:") -> UndulatorGap:
     async with init_devices(mock=True):
         mock_id_gap = UndulatorGap(prefix)
-    set_mock_id_gap_values(mock_id_gap)
     return mock_id_gap
 
 
@@ -35,7 +32,6 @@ async def mock_phase_axes(prefix: str = "BLXX-EA-DET-007:") -> UndulatorPhaseAxe
             btm_inner="RPQ4",
         )
     assert mock_phase_axes.name == "mock_phase_axes"
-    set_mock_phase_axes_values(mock_phase_axes)
     return mock_phase_axes
 
 
@@ -45,7 +41,6 @@ async def mock_jaw_phase(prefix: str = "BLXX-EA-DET-007:") -> UndulatorJawPhase:
         mock_jaw_phase = UndulatorJawPhase(
             prefix=prefix, move_pv="RPQ1", jaw_phase="JAW"
         )
-    set_mock_jaw_phase_values(mock_jaw_phase)
     return mock_jaw_phase
 
 
@@ -60,7 +55,6 @@ async def mock_locked_phase_axes(
             btm_inner="RPQ4",
         )
     assert mock_phase_axes.name == "mock_phase_axes"
-    set_mock_phase_axes_values(mock_phase_axes)
     return mock_phase_axes
 
 
@@ -74,5 +68,4 @@ async def mock_locked_apple2(
             gap=mock_id_gap,
             phase=mock_locked_phase_axes,
         )
-    set_mock_apple2_values(mock_locked_apple2)
     return mock_locked_apple2

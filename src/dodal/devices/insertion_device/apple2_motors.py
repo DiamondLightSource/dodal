@@ -1,11 +1,28 @@
 from dataclasses import dataclass
 
-from ophyd_async.core import SignalRW, derived_signal_rw
-from ophyd_async.epics.motor import Motor, MotorFlyableMovableLogic
+from ophyd_async.core import (
+    SignalRW,
+    default_mock_class,
+    derived_signal_rw,
+    set_mock_value,
+)
+from ophyd_async.epics.motor import InstantMotorMock, Motor, MotorFlyableMovableLogic
 
 from dodal.log import LOGGER
 
 
+class MotorStringSetpointMock(InstantMotorMock):
+    """Instant motor mock that also gives the string setpoint a valid value, so that
+    the float setpoint can be read.
+    """
+
+    async def connect(self, device: Motor) -> None:
+        await super().connect(device)
+        assert isinstance(device, MotorStringSetpoint)
+        set_mock_value(device.user_setpoint_str, "0.0")
+
+
+@default_mock_class(MotorStringSetpointMock)
 class MotorStringSetpoint(Motor):
     """Create a float interface for an string-valued setpoint PV Motor.
 

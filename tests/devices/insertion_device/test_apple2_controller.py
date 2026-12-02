@@ -16,7 +16,6 @@ from dodal.devices.insertion_device import (
     UndulatorGap,
     UndulatorLockedPhaseAxes,
 )
-from dodal.testing.devices.apple2 import set_mock_apple2_values
 
 pytest_plugins = ["dodal.testing.fixtures.devices.apple2"]
 
@@ -108,7 +107,6 @@ async def mock_locked_controller(
             gap_energy_motor_converter=lambda value, pol: configured_gap,
             phase_energy_motor_converter=lambda value, pol: configured_phase,
         )
-    set_mock_apple2_values(mock_locked_controller)
     return mock_locked_controller
 
 
@@ -128,7 +126,6 @@ async def mock_energy_readback_controller(
             phase_energy_motor_converter=lambda value, pol: configured_phase,
             inverse_gap_energy_motor_converter=lambda value, pol: configured_energy,
         )
-    set_mock_apple2_values(mock_locked_controller)
     return mock_locked_controller
 
 
