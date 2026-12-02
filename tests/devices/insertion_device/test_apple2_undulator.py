@@ -454,6 +454,18 @@ async def test_mock_gated_move_opens_then_closes_gate(
     )
 
 
+async def test_mock_gated_move_does_nothing_when_set_move_is_zero(
+    mock_id_gap: UndulatorGap,
+):
+    readback = await mock_id_gap.user_readback.get_value()
+    await mock_id_gap.user_setpoint.set(readback + 10)
+    gate_values = await _gate_values_during(
+        mock_id_gap.gate, mock_id_gap.set_move.set(0)
+    )
+    assert gate_values == [UndulatorGateStatus.CLOSE]
+    assert await mock_id_gap.user_readback.get_value() == readback
+
+
 async def test_mock_phase_axes_moves_all_axes(mock_phase_axes: UndulatorPhaseAxes):
     value = Apple2PhasesVal(top_outer=1, top_inner=2, btm_inner=3, btm_outer=4)
     await mock_phase_axes.set(value)
