@@ -17,11 +17,14 @@ from ophyd_async.core import (
 from ophyd_async.testing import assert_configuration, assert_reading, partial_reading
 
 from dodal.devices.current_amplifiers import (
-    CurrentAmpDet,
+    CurrentAmpChannel,
+    CurrentAmpScalerCard,
     FemtoDDPCA,
+)
+from dodal.devices.scaler_card import (
+    Struck32ChannelScalerCardController,
     StruckScalerChannel,
 )
-from dodal.devices.scaler_card import Struck32ChannelScalerCardController
 
 
 class MockFemto3xxRaiseTime(float, Enum):
@@ -70,15 +73,18 @@ async def mock_struck_scaler(
 
 @pytest.fixture
 async def mock_femto_struck_scaler_detector(
-    mock_struck_scaler: StruckScalerChannel,
     mock_scaler_controller: Struck32ChannelScalerCardController,
+    mock_struck_scaler: StruckScalerChannel,
     mock_femto: FemtoDDPCA,
-) -> CurrentAmpDet:
+) -> CurrentAmpScalerCard[CurrentAmpChannel]:
     async with init_devices(mock=True):
-        mock_femto_struck_scaler_detector = CurrentAmpDet(
-            current_amp=mock_femto,
-            voltage=mock_struck_scaler.voltage,
+        channel = CurrentAmpChannel(
+            mock_femto, mock_struck_scaler.voltage, upperlimit=8.8, lowerlimit=0.68
+        )
+        mock_femto_struck_scaler_detector = CurrentAmpScalerCard(
+            channels=channel,
             controller=mock_scaler_controller,
+            auto_gain_channels=[channel],
         )
     return mock_femto_struck_scaler_detector
 
@@ -238,13 +244,7 @@ async def test_femto_read(mock_femto: FemtoDDPCA):
 
 
 async def test_femto_configutation(mock_femto: FemtoDDPCA):
-    await assert_configuration(
-        mock_femto,
-        {
-            "mock_femto-lowerlimit": partial_reading(0.68),
-            "mock_femto-upperlimit": partial_reading(8.8),
-        },
-    )
+    await assert_configuration(mock_femto, {})
 
 
 @pytest.mark.parametrize(
@@ -264,7 +264,7 @@ async def test_femto_struck_scaler_read(
     mock_femto: FemtoDDPCA,
     mock_struck_scaler: StruckScalerChannel,
     mock_scaler_controller: Struck32ChannelScalerCardController,
-    mock_femto_struck_scaler_detector: CurrentAmpDet,
+    mock_femto_struck_scaler_detector: CurrentAmpScalerCard[CurrentAmpChannel],
     gain: float,
     raw_voltage: float,
     expected_current: float,
@@ -273,12 +273,12 @@ async def test_femto_struck_scaler_read(
 
     set_mock_value(mock_scaler_controller.integration_time, 1)
     set_mock_value(mock_struck_scaler.count, raw_voltage)
-    set_mock_value(mock_femto_struck_scaler_detector.auto_mode, False)
+    set_mock_value(mock_femto_struck_scaler_detector.channel.auto_mode, False)
 
     run_engine(count([mock_femto_struck_scaler_detector]))
 
     assert run_engine_documents["event"][0]["data"][
-        "mock_femto_struck_scaler_detector-current"
+        "mock_femto_struck_scaler_detector-channel-current"
     ] == pytest.approx(expected_current)
 
 
@@ -301,7 +301,7 @@ async def test_femto_struck_scaler_read_with_auto_gain(
     mock_femto: FemtoDDPCA,
     mock_struck_scaler: StruckScalerChannel,
     mock_scaler_controller: Struck32ChannelScalerCardController,
-    mock_femto_struck_scaler_detector: CurrentAmpDet,
+    mock_femto_struck_scaler_detector: CurrentAmpScalerCard[CurrentAmpChannel],
     gain: float,
     raw_voltage: list[float],
     expected_current: float,
@@ -309,7 +309,7 @@ async def test_femto_struck_scaler_read_with_auto_gain(
     await mock_femto.set(gain)
 
     set_mock_value(mock_scaler_controller.integration_time, 1)
-    set_mock_value(mock_femto_struck_scaler_detector.auto_mode, True)
+    set_mock_value(mock_femto_struck_scaler_detector.channel.auto_mode, True)
 
     raw_counts = iter(raw_voltage)
 
@@ -325,5 +325,5 @@ async def test_femto_struck_scaler_read_with_auto_gain(
     run_engine(count([mock_femto_struck_scaler_detector]))
 
     assert run_engine_documents["event"][0]["data"][
-        "mock_femto_struck_scaler_detector-current"
+        "mock_femto_struck_scaler_detector-channel-current"
     ] == pytest.approx(expected_current, rel=1e-14)

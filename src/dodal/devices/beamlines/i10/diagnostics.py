@@ -1,15 +1,20 @@
-from ophyd_async.core import Device, StandardReadable, StrictEnum
+from ophyd_async.core import AsyncStatus, Device, StandardReadable, StrictEnum
 from ophyd_async.core import StandardReadableFormat as Format
 from ophyd_async.epics.adaravis import AravisDriverIO
 from ophyd_async.epics.core import epics_signal_r, epics_signal_rw
 
 from dodal.devices.current_amplifiers import (
-    CurrentAmpDet,
+    CurrentAmp,
+    CurrentAmpChannel,
+    CurrentAmpScalerCard,
     FemtoDDPCA,
-    StruckScalerChannel,
 )
 from dodal.devices.positioner import create_positioner
-from dodal.devices.scaler_card import CountMode, Struck32ChannelScalerCardController
+from dodal.devices.scaler_card import (
+    CountMode,
+    Struck32ChannelScalerCardController,
+    StruckScalerChannel,
+)
 from dodal.devices.single_trigger_detector import SingleTriggerDetector
 
 
@@ -174,8 +179,40 @@ class I10JDiagnostic(Device):
         super().__init__(name)
 
 
+class I10Diagnostic5AChannels(StandardReadable):
+    """Drain current and photo diode channels of the diagnostic 5a scaler card."""
+
+    def __init__(
+        self,
+        controller: Struck32ChannelScalerCardController,
+        drain_amp: CurrentAmp,
+        diode_amp: CurrentAmp,
+        upperlimit: float,
+        lowerlimit: float,
+        name: str = "",
+    ) -> None:
+        self.drain_counter = StruckScalerChannel(controller, suffix=".S17")
+        self.diode_counter = StruckScalerChannel(controller, suffix=".S18")
+        with self.add_children_as_readables():
+            self.drain = CurrentAmpChannel(
+                drain_amp,
+                self.drain_counter.voltage,
+                upperlimit=upperlimit,
+                lowerlimit=lowerlimit,
+            )
+            self.diode = CurrentAmpChannel(
+                diode_amp,
+                self.diode_counter.voltage,
+                upperlimit=upperlimit,
+                lowerlimit=lowerlimit,
+            )
+        super().__init__(name)
+
+
 class I10Diagnostic5ADet(Device):
-    """Diagnostic 5a detection with drain current and photo diode."""
+    """Diagnostic 5a detection with drain current and photo diode, acquired together
+    by a single scaler card detector.
+    """
 
     def __init__(self, prefix: str, name: str = "") -> None:
         self.scaler = Struck32ChannelScalerCardController(
@@ -184,17 +221,29 @@ class I10Diagnostic5ADet(Device):
             unstage_mode=CountMode.AUTO,
         )
         self.drain_current_amp = FemtoDDPCA(prefix=prefix + "IAMP-06:", suffix="GAIN")
-        self.drain_counter = StruckScalerChannel(self.scaler, suffix=".S17")
-        self.drain_current = CurrentAmpDet(
-            current_amp=self.drain_current_amp,
-            voltage=self.drain_counter.voltage,
-            controller=self.scaler,
-        )
         self.diode_current_amp = FemtoDDPCA(prefix=prefix + "IAMP-05:", suffix="GAIN")
-        self.diode_current = StruckScalerChannel(self.scaler, suffix=".S18")
-        self.diode = CurrentAmpDet(
-            current_amp=self.diode_current_amp,
-            voltage=self.diode_current.voltage,
+        channels = I10Diagnostic5AChannels(
+            self.scaler,
+            self.drain_current_amp,
+            self.diode_current_amp,
+            upperlimit=8.8,
+            lowerlimit=0.68,
+        )
+        self.det = CurrentAmpScalerCard(
+            channels=channels,
             controller=self.scaler,
+            auto_gain_channels=[channels.drain, channels.diode],
         )
         super().__init__(name=name)
+
+    @AsyncStatus.wrap
+    async def stage(self) -> None:
+        """Stage the detector. Plans stage the root device of a detector, so this is
+        needed for the scaler card mode to be set when counting ``det``.
+        """
+        await self.det.stage()
+
+    @AsyncStatus.wrap
+    async def unstage(self) -> None:
+        """Unstage the detector."""
+        await self.det.unstage()

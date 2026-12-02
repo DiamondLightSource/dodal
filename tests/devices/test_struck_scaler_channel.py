@@ -2,8 +2,11 @@ import pytest
 from ophyd_async.core import get_mock_put, init_devices, set_mock_value
 from ophyd_async.testing import assert_configuration, assert_reading, partial_reading
 
-from dodal.devices.current_amplifiers import StruckScalerChannel
-from dodal.devices.scaler_card import CountMode, Struck32ChannelScalerCardController
+from dodal.devices.scaler_card import (
+    CountMode,
+    Struck32ChannelScalerCardController,
+    StruckScalerChannel,
+)
 
 
 @pytest.fixture
@@ -74,6 +77,16 @@ async def test_struck_scaler_stage_and_unstage_set_configured_modes(
     assert await struck_scaler.mode.get_value() == CountMode.ONE_SHOT
     await struck_scaler.unstage()
     assert await struck_scaler.mode.get_value() == CountMode.AUTO
+
+
+async def test_struck_scaler_set_and_trigger(
+    struck_scaler: Struck32ChannelScalerCardController,
+):
+    await struck_scaler.set(2.5)
+    get_mock_put(struck_scaler.integration_time).assert_awaited_once_with(2.5)
+    await struck_scaler.trigger()
+    get_mock_put(struck_scaler.start_count).assert_awaited_once_with(True)
+    assert await struck_scaler.start_count.get_value() is False
 
 
 async def test_channel_voltage_uses_card_integration_time(

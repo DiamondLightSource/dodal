@@ -92,10 +92,6 @@ class SR570(CurrentAmp):
             setting via enum.
         coarse_gain (SignalRW[SR570GainTable]): EPICS signal controlling the coarse gain
             setting via enum.
-        upperlimit (SignalRW[float]): Upper threshold for the amplifier output
-            voltage used by automatic gain adjustment.
-        lowerlimit (SignalRW[float]): Lower threshold for the amplifier output
-            voltage used by automatic gain adjustment.
     """
 
     def __init__(
@@ -103,8 +99,6 @@ class SR570(CurrentAmp):
         prefix: str,
         suffix: str = "SENS:SEL",
         raise_timetable: type[Enum] = SR570RaiseTimeTable,
-        upperlimit: float = 4.8,
-        lowerlimit: float = 0.4,
         default_increase_gain: int = 3,
         default_decrease_gain: int = 3,
         name: str = "",
@@ -116,10 +110,6 @@ class SR570(CurrentAmp):
             suffix: PV suffix preceding the coarse and fine gain settings.
             raise_timetable: Table defining the settling time associated with
                 each gain setting.
-            upperlimit: Upper threshold for the amplifier output voltage used
-                by automatic gain adjustment, in V.
-            lowerlimit: Lower threshold for the amplifier output voltage used
-                by automatic gain adjustment, in V.
             default_increase_gain: When calling increase_gain method with no args, what
                 default value to use.
             default_decrease_gain: When calling decrease_gain method with no args, what
@@ -145,8 +135,6 @@ class SR570(CurrentAmp):
             )
 
         super().__init__(
-            upperlimit=upperlimit,
-            lowerlimit=lowerlimit,
             default_increase_gain=default_increase_gain,
             default_decrease_gain=default_decrease_gain,
             name=name,
