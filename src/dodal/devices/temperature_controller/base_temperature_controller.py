@@ -32,7 +32,7 @@ class TemperatureMovableLogic(MovableWithToleranceLogic):
     setting the target setpoint to the current readback value.
     """
 
-    async def stop(self) -> None:
+    async def ensure_stopped(self) -> None:
         """Stop any active temperature move by setting the setpoint to the current readback value."""
         current_val = await self.readback.get_value()
         LOGGER.info(
@@ -192,7 +192,7 @@ class TemperatureController(
         super().__init__(name=name)
 
     @cached_property
-    def movable_logic(self) -> TemperatureMovableLogic:
+    def logic(self) -> TemperatureMovableLogic:
         return TemperatureMovableLogic(
             setpoint=self.user_setpoint,
             readback=self.sensor.active_sensor,

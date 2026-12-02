@@ -110,7 +110,7 @@ async def test_settle_time_is_not_awaited_when_turning_off(
 
 
 async def test_stop_sets_temperature_to_zero(blower: Blower):
-    await blower.temperature.movable_logic.stop()
+    await blower.temperature.logic.ensure_stopped()
     get_mock_put(blower.temperature._temperature_sp).assert_called_once_with(0)
 
 

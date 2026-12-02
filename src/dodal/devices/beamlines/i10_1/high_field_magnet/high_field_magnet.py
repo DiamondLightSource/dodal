@@ -53,7 +53,7 @@ class HighFieldMagnetMovableLogic(MovableWithToleranceLogic):
     speed: SignalRW[float]
     acc_time: SignalRW[float]
 
-    async def stop(self):
+    async def ensure_stopped(self):
         current_val = await self.readback.get_value()
         await self.setpoint.set(current_val)
 
@@ -113,7 +113,7 @@ class HighFieldMagnet(StandardMovable[float], StandardReadable, Flyable, Prepara
         super().__init__(name=name)
 
     @cached_property
-    def movable_logic(self) -> HighFieldMagnetMovableLogic:
+    def logic(self) -> HighFieldMagnetMovableLogic:
         return HighFieldMagnetMovableLogic(
             setpoint=self.user_setpoint,
             readback=self.user_readback,

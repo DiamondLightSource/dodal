@@ -23,6 +23,7 @@ class _LogOnPercentageProgressWatcher(Watcher[Number]):
 
     def __call__(
         self,
+        *,
         current: Number | None = None,
         initial: Number | None = None,
         target: Number | None = None,
