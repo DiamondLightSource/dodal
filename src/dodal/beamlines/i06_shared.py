@@ -8,7 +8,7 @@ from dodal.devices.insertion_device import (
     UndulatorGap,
     UndulatorLockedPhaseAxes,
 )
-from dodal.devices.insertion_device.energy import InsertionDeviceEnergy
+from dodal.devices.insertion_device.energy import BeamEnergy, InsertionDeviceEnergy
 from dodal.devices.pgm import PlaneGratingMonochromator
 from dodal.devices.synchrotron import Synchrotron
 from dodal.log import set_beamline as set_log_beamline
@@ -75,6 +75,19 @@ def idd_controller(
 
 
 @devices.factory()
+def idd_energy(idd_controller: I06Apple2Controller) -> InsertionDeviceEnergy:
+    return InsertionDeviceEnergy(id_controller=idd_controller)
+
+
+@devices.factory()
+def idd_beam_energy(
+    idd_energy: InsertionDeviceEnergy, pgm: PlaneGratingMonochromator
+) -> BeamEnergy:
+    """Beam energy from downstream insertion device."""
+    return BeamEnergy(id_energy=idd_energy, mono=pgm.energy)
+
+
+@devices.factory()
 def idu_polynomial() -> I06EpicsPolynomialDevice:
     return I06EpicsPolynomialDevice(prefix=f"{PREFIX.beamline_prefix}-OP-IDU-01:")
 
@@ -122,3 +135,11 @@ def idu_polarisation(
     idu_controller: I06Apple2Controller,
 ) -> InsertionDevicePolarisation:
     return InsertionDevicePolarisation(id_controller=idu_controller)
+
+
+@devices.factory()
+def idu_beam_energy(
+    idu_energy: InsertionDeviceEnergy, pgm: PlaneGratingMonochromator
+) -> BeamEnergy:
+    """Beam energy from upstream insertion device."""
+    return BeamEnergy(id_energy=idu_energy, mono=pgm.energy)
