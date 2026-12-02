@@ -255,8 +255,8 @@ class Apple2Controller(Apple2[PhaseAxesType], abc.ABC):
         btm_outer: float,
         gap: float,
     ) -> Pol:
-        LOGGER.debug(
-            f"Reading polarisation from hardware: "
+        LOGGER.info(
+            f"Reading polarisation setpoint from hardware: "
             f"top_outer={top_outer}, top_inner={top_inner}, "
             f"btm_inner={btm_inner}, btm_outer={btm_outer}, gap={gap}."
         )
@@ -267,7 +267,7 @@ class Apple2Controller(Apple2[PhaseAxesType], abc.ABC):
         # LH3 is indistinguishable from LH see determine_phase_from_hardware's docString
         # so we return LH3 if the setpoint is LH3 and the readback is LH.
         if pol == Pol.LH3 and read_pol == Pol.LH:
-            LOGGER.debug(
+            LOGGER.info(
                 "The hardware cannot distinguish between LH and LH3."
                 " Returning the last commanded polarisation value"
             )
@@ -293,7 +293,7 @@ class Apple2Controller(Apple2[PhaseAxesType], abc.ABC):
         the polarisation is NONE.
         """
         if gap > self.maximum_gap_motor_position:
-            LOGGER.debug(
+            LOGGER.info(
                 f"{self.name} is not in use, close gap or set polarisation to use this ID"
             )
             return Pol.NONE, 0.0
@@ -308,7 +308,7 @@ class Apple2Controller(Apple2[PhaseAxesType], abc.ABC):
             btm_outer=isclose(btm_outer, 0.0, abs_tol=tol),
         )
         if zero.all_zero():
-            LOGGER.debug("Determined polarisation: LH (Linear Horizontal).")
+            LOGGER.info("Determined polarisation: LH (Linear Horizontal).")
             return Pol.LH, 0.0
         if (
             isclose(top_outer, btm_inner, abs_tol=tol)
@@ -316,7 +316,7 @@ class Apple2Controller(Apple2[PhaseAxesType], abc.ABC):
             and zero.top_inner
             and zero.btm_outer
         ):
-            LOGGER.debug("Determined polarisation: LV (Linear Vertical).")
+            LOGGER.info("Determined polarisation: LV (Linear Vertical).")
             return Pol.LV, max_p
         if (
             isclose(top_outer, btm_inner, abs_tol=tol)
@@ -324,7 +324,7 @@ class Apple2Controller(Apple2[PhaseAxesType], abc.ABC):
             and zero.btm_outer
         ):
             pol = Pol.PC if top_outer > 0 else Pol.NC
-            LOGGER.debug(f"Determined polarisation: {pol}.")
+            LOGGER.info(f"Determined polarisation: {pol}.")
             return pol, top_outer
 
         if (
@@ -332,7 +332,7 @@ class Apple2Controller(Apple2[PhaseAxesType], abc.ABC):
             and zero.top_inner
             and zero.btm_outer
         ):
-            LOGGER.debug("Determined polarisation: LA.")
+            LOGGER.info("Determined polarisation: LA.")
             return Pol.LA, top_outer
 
         if (
@@ -340,10 +340,10 @@ class Apple2Controller(Apple2[PhaseAxesType], abc.ABC):
             and zero.top_outer
             and zero.btm_inner
         ):
-            LOGGER.debug("Determined polarisation: LA.")
+            LOGGER.info("Determined polarisation: LA.")
             return Pol.LA, top_inner
 
-        LOGGER.debug("Unable to determine polarisation. Defaulting to NONE.")
+        LOGGER.warning("Unable to determine polarisation. Defaulting to NONE.")
         return Pol.NONE, 0.0
 
 
