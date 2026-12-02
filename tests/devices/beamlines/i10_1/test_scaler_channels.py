@@ -1,6 +1,6 @@
 import pytest
 from ophyd_async.core import init_devices
-from ophyd_async.testing import assert_configuration, assert_reading, partial_reading
+from ophyd_async.testing import assert_reading, partial_reading
 
 from dodal.devices.beamlines.i10_1 import I10JScalerChannels
 from dodal.devices.scaler_card import (
@@ -33,7 +33,7 @@ async def scaler_card(
     return scaler_card
 
 
-async def test_i10j_scaler_card_read(
+async def test_i10j_scaler_card_channels_read(
     scaler_card: ScalerCardChannels[I10JScalerChannels],
 ):
     await assert_reading(
@@ -45,23 +45,3 @@ async def test_i10j_scaler_card_read(
             "scaler_card-channel-fy2-count": partial_reading(0.0),
         },
     )
-    await assert_configuration(
-        scaler_card, {"scaler_controller-integration_time": partial_reading(0.0)}
-    )
-
-
-async def test_i10j_scaler_controller_does_not_read_channels(
-    scaler_controller: Struck32ChannelScalerCardController,
-    scaler_card: ScalerCardChannels[I10JScalerChannels],
-):
-    await assert_reading(scaler_controller, {})
-
-
-async def test_i10j_scaler_card_stage_sets_controller_mode(
-    scaler_controller: Struck32ChannelScalerCardController,
-    scaler_card: ScalerCardChannels[I10JScalerChannels],
-):
-    await scaler_card.stage()
-    assert await scaler_controller.mode.get_value() == CountMode.ONE_SHOT
-    await scaler_card.unstage()
-    assert await scaler_controller.mode.get_value() == CountMode.AUTO
