@@ -1,24 +1,34 @@
 from dataclasses import dataclass
+from typing import TypeVar
 
 from ophyd_async.core import (
+    DeviceMock,
     SignalRW,
     default_mock_class,
     derived_signal_rw,
     set_mock_value,
 )
-from ophyd_async.epics.motor import InstantMotorMock, Motor, MotorFlyableMovableLogic
+from ophyd_async.epics.motor import Motor, MotorFlyableMovableLogic
 
 from dodal.log import LOGGER
 
+MotorStringSetpointT = TypeVar("MotorStringSetpointT", bound="MotorStringSetpoint")
 
-class MotorStringSetpointMock(InstantMotorMock):
-    """Instant motor mock that also gives the string setpoint a valid value, so that
-    the float setpoint can be read.
+
+class MotorStringSetpointMock(DeviceMock[MotorStringSetpointT]):
+    """Mock with sensible motor defaults and a valid string setpoint, so that the
+    float setpoint can be read.
+
+    Unlike `InstantMotorMock`, writing the setpoint does not move the readback, as
+    undulator motors only move when the undulator is told to move. See
+    `UndulatorGatedMock`.
     """
 
-    async def connect(self, device: Motor) -> None:
+    async def connect(self, device: MotorStringSetpointT) -> None:
         await super().connect(device)
-        assert isinstance(device, MotorStringSetpoint)
+        set_mock_value(device.velocity, 1000)  # Prevent ZeroDivisionError
+        set_mock_value(device.max_velocity, 1000)
+        set_mock_value(device.motor_done_move, 1)
         set_mock_value(device.user_setpoint_str, "0.0")
 
 
