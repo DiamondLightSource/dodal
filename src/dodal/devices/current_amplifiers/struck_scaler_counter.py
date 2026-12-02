@@ -24,9 +24,9 @@ class StruckScalerChannel(StandardReadable):
 
     Counting is controlled by the card, so every channel on a card shares the same
     integration time and count. Channels are normally grouped in a custom device and
-    given to a :class:`ScalerCardChannels` with the controller, which registers them with the
-    controller. A channel fed by a current amplifier can be read as a current by
-    giving its ``voltage`` and the controller to a :class:`CurrentAmpDet`.
+    given to a :class:`ScalerCardChannels` with the controller. A channel fed by a
+    current amplifier can be read as a current by giving its ``voltage`` and the
+    controller to a :class:`CurrentAmpDet`.
 
     Attributes:
         count (SignalR[float]): Scaler channel output.

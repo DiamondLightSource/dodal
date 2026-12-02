@@ -1,5 +1,5 @@
 import pytest
-from ophyd_async.core import init_devices, set_mock_value
+from ophyd_async.core import init_devices
 from ophyd_async.testing import assert_configuration, assert_reading, partial_reading
 
 from dodal.devices.beamlines.i10_1 import I10JScalerChannels
@@ -50,20 +50,11 @@ async def test_i10j_scaler_card_read(
     )
 
 
-async def test_i10j_scaler_controller_reads_all_channels(
+async def test_i10j_scaler_controller_does_not_read_channels(
     scaler_controller: Struck32ChannelScalerCardController,
     scaler_card: ScalerCardChannels[I10JScalerChannels],
 ):
-    set_mock_value(scaler_card.channel.tey.count, 3.0)
-    await assert_reading(
-        scaler_controller,
-        {
-            "scaler_card-channel-mon-count": partial_reading(0.0),
-            "scaler_card-channel-tey-count": partial_reading(3.0),
-            "scaler_card-channel-fy-count": partial_reading(0.0),
-            "scaler_card-channel-fy2-count": partial_reading(0.0),
-        },
-    )
+    await assert_reading(scaler_controller, {})
 
 
 async def test_i10j_scaler_card_stage_sets_controller_mode(

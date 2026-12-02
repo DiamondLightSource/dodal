@@ -1,8 +1,11 @@
 import asyncio
+from collections.abc import Mapping
 from unittest.mock import AsyncMock
 
 import pytest
+from bluesky.plans import count
 from bluesky.protocols import Reading
+from bluesky.run_engine import RunEngine
 from ophyd_async.core import (
     DeviceMap,
     DeviceVector,
@@ -172,34 +175,137 @@ async def test_scaler_controller_read_configuration(
     )
 
 
-async def test_scaler_controller_read_when_used_with_channel(
-    scaler_controller: ScalerCardController, scaler1: ScalerCardChannels
-) -> None:
-    await assert_reading(scaler_controller, {"scaler1-channel": partial_reading(0)})
-
-
-async def test_scaler_controller_read_when_used_with_multiple_channels(
+async def test_scaler_controller_does_not_read_channels_of_its_groups(
     scaler_controller: ScalerCardController,
     scaler1: ScalerCardChannels,
     scaler2: ScalerCardChannels,
     scaler3: ScalerCardChannels,
     scaler4: ScalerCardChannels,
 ) -> None:
-    """Using multiple channels should add their readables to the master controller."""
-    await assert_reading(
-        scaler_controller,
-        {
-            "scaler1-channel": partial_reading(0),
-            "scaler2-channel-0": partial_reading(0),
-            "scaler2-channel-1": partial_reading(0),
-            "scaler2-channel-2": partial_reading(0),
-            "scaler3-channel-dev1": partial_reading(0),
-            "scaler3-channel-dev2": partial_reading(0),
-            "scaler3-channel-dev3": partial_reading(0),
-            "scaler4-channel-hm3amp20": partial_reading(0),
-            "scaler4-channel-sm5amp8": partial_reading(0),
-        },
+    """Each group reads only its own channels, so creating groups doesn't change what
+    the controller reads, and the controller can't collide with them in a plan.
+    """
+    await assert_reading(scaler_controller, {})
+
+
+def _card_counts(controller: ScalerCardController) -> int:
+    return sum(
+        call.args[0] is True
+        for call in get_mock_put(controller.start_count).call_args_list
     )
+
+
+async def test_scaler_controller_concurrent_triggers_share_one_count(
+    scaler_controller: ScalerCardController,
+) -> None:
+    first = scaler_controller.trigger()
+    second = scaler_controller.trigger()
+    await asyncio.gather(first, second)
+    assert first.success and second.success
+    assert _card_counts(scaler_controller) == 1
+
+
+def _gated_count(controller: ScalerCardController) -> tuple[AsyncMock, asyncio.Event]:
+    """Replace the controller's count with one that runs until the event is set."""
+    finish_count = asyncio.Event()
+    count_mock = set_mock_attr(
+        controller, "_count", AsyncMock(side_effect=finish_count.wait)
+    )
+    return count_mock, finish_count
+
+
+async def test_scaler_controller_later_trigger_waits_for_count_in_progress(
+    scaler_controller: ScalerCardController,
+) -> None:
+    count_mock, finish_count = _gated_count(scaler_controller)
+    first = scaler_controller.trigger()
+    second = scaler_controller.trigger()
+    await asyncio.sleep(0.01)
+
+    # The later trigger must not report done before the data is ready.
+    assert not first.done and not second.done
+
+    finish_count.set()
+    await asyncio.gather(first, second)
+    count_mock.assert_awaited_once()
+
+
+async def test_scaler_controller_cancelling_one_trigger_does_not_cancel_shared_count(
+    scaler_controller: ScalerCardController,
+) -> None:
+    count_mock, finish_count = _gated_count(scaler_controller)
+    first = scaler_controller.trigger()
+    second = scaler_controller.trigger()
+    await asyncio.sleep(0.01)
+
+    first.task.cancel()
+    await asyncio.sleep(0.01)
+    assert first.done and not first.success
+    assert not second.done
+
+    finish_count.set()
+    await second
+    assert second.success
+    count_mock.assert_awaited_once()
+
+
+async def test_scaler_controller_trigger_after_count_done_starts_new_count(
+    scaler_controller: ScalerCardController,
+) -> None:
+    await scaler_controller.trigger()
+    await scaler_controller.trigger()
+    assert _card_counts(scaler_controller) == 2
+
+
+async def test_scaler_controller_trigger_after_failed_count_starts_new_count(
+    scaler_controller: ScalerCardController,
+) -> None:
+    set_mock_attr(
+        scaler_controller, "_count", AsyncMock(side_effect=TimeoutError("no count"))
+    )
+    with pytest.raises(TimeoutError):
+        await scaler_controller.trigger()
+    set_mock_attr(scaler_controller, "_count", AsyncMock())
+    await scaler_controller.trigger()
+    scaler_controller._count.assert_awaited_once()  # type: ignore
+
+
+@pytest.mark.parametrize(
+    "groups",
+    [["scaler1"], ["scaler1", "scaler3"], ["scaler1", "scaler2", "scaler3", "scaler4"]],
+)
+def test_plan_with_several_groups_counts_card_once_per_point(
+    run_engine: RunEngine,
+    run_engine_documents: Mapping[str, list[dict]],
+    scaler_controller: ScalerCardController,
+    request: pytest.FixtureRequest,
+    groups: list[str],
+) -> None:
+    devices = [request.getfixturevalue(group) for group in groups]
+    run_engine(count(devices, num=3))
+
+    assert _card_counts(scaler_controller) == 3
+    event_keys = set(run_engine_documents["event"][0]["data"])
+    for device in devices:
+        assert {f"{device.name}-channel"} & event_keys or any(
+            key.startswith(f"{device.name}-channel-") for key in event_keys
+        )
+
+
+def test_plan_with_controller_and_group_does_not_collide(
+    run_engine: RunEngine,
+    run_engine_documents: Mapping[str, list[dict]],
+    scaler_controller: ScalerCardController,
+    scaler3: ScalerCardChannels,
+) -> None:
+    run_engine(count([scaler_controller, scaler3], num=2))
+
+    assert _card_counts(scaler_controller) == 2
+    assert set(run_engine_documents["event"][0]["data"]) == {
+        "scaler3-channel-dev1",
+        "scaler3-channel-dev2",
+        "scaler3-channel-dev3",
+    }
 
 
 async def test_scaler_card_stage_and_unstage_stage_the_controller(
@@ -252,6 +358,36 @@ async def test_scaler_controller_trigger_sets_counting_true_then_false(
     scaler_controller.start_count.clear_sub(sub)
 
     assert states == expected_states
+
+
+async def test_scaler_controller_stage_modes_set_once_for_several_groups(
+    scaler_ctlr_stage_modes: ScalerCardController,
+) -> None:
+    with init_devices(mock=True):
+        mag = ScalerCardChannels(soft_signal_rw(float), scaler_ctlr_stage_modes)
+        ppj = ScalerCardChannels(soft_signal_rw(float), scaler_ctlr_stage_modes)
+    mode_put = get_mock_put(scaler_ctlr_stage_modes.mode)
+
+    await mag.stage()
+    await ppj.stage()
+    mode_put.assert_called_once_with(CountMode.ONE_SHOT)
+
+    # The card stays in its stage mode until the last group is unstaged.
+    await mag.unstage()
+    assert await scaler_ctlr_stage_modes.mode.get_value() == CountMode.ONE_SHOT
+    await ppj.unstage()
+    assert await scaler_ctlr_stage_modes.mode.get_value() == CountMode.AUTO
+    assert mode_put.call_count == 2
+
+
+async def test_scaler_controller_extra_unstage_still_sets_unstage_mode(
+    scaler_ctlr_stage_modes: ScalerCardController,
+) -> None:
+    await scaler_ctlr_stage_modes.unstage()
+    await scaler_ctlr_stage_modes.unstage()
+    assert await scaler_ctlr_stage_modes.mode.get_value() == CountMode.AUTO
+    await scaler_ctlr_stage_modes.stage()
+    assert await scaler_ctlr_stage_modes.mode.get_value() == CountMode.ONE_SHOT
 
 
 @pytest.fixture
