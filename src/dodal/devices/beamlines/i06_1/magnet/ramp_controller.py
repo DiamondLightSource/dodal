@@ -19,6 +19,9 @@ from ophyd_async.epics.core import epics_signal_r, epics_signal_rw
 class RampRateMovableLogic(MovableLogic[float]):
     limit: SignalR[float]
 
+    async def ensure_stopped(self) -> None:
+        """Nothing to stop: a ramp rate change is a single PV write."""
+
     async def check_move(self, new_position: float) -> None:
         limit = await self.limit.get_value()
         if new_position > limit:
@@ -54,7 +57,7 @@ class MagnetAxisRampRateController(StandardMovable[float], StandardReadable):
         super().__init__(name)
 
     @cached_property
-    def movable_logic(self) -> RampRateMovableLogic:
+    def logic(self) -> RampRateMovableLogic:
         return RampRateMovableLogic(
             readback=self.readback, setpoint=self.demand, limit=self.ramp_limit
         )
