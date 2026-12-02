@@ -1,5 +1,6 @@
 import abc
 import asyncio
+from abc import abstractmethod
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Generic, TypeVar
@@ -128,9 +129,9 @@ class UndulatorGatedMock(DeviceMock[GatedUndulatorT]):
     never closes), as a signal only has one put callback.
     """
 
+    @abstractmethod
     def gated_motors(self, device: GatedUndulatorT) -> Sequence[MotorStringSetpoint]:
         """The motors that move when the undulator is told to move."""
-        raise NotImplementedError
 
     async def connect(self, device: GatedUndulatorT) -> None:
         await super().connect(device)
