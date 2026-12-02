@@ -83,7 +83,7 @@ def idd_energy(idd_controller: I06Apple2Controller) -> InsertionDeviceEnergy:
 def idd_beam_energy(
     idd_energy: InsertionDeviceEnergy, pgm: PlaneGratingMonochromator
 ) -> BeamEnergy:
-    """Beam energy from downstream insertion device."""
+    """Beam energy from downstream insertion device and PGM energy (combined)."""
     return BeamEnergy(id_energy=idd_energy, mono=pgm.energy)
 
 
@@ -141,5 +141,5 @@ def idu_polarisation(
 def idu_beam_energy(
     idu_energy: InsertionDeviceEnergy, pgm: PlaneGratingMonochromator
 ) -> BeamEnergy:
-    """Beam energy from upstream insertion device."""
+    """Beam energy from upstream insertion device and PGM energy (combined)."""
     return BeamEnergy(id_energy=idu_energy, mono=pgm.energy)
