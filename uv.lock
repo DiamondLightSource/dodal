@@ -1211,7 +1211,7 @@ requires-dist = [
     { name = "numpy" },
     { name = "opencv-python-headless" },
     { name = "ophyd" },
-    { name = "ophyd-async", extras = ["ca", "pva"], specifier = ">=0.21.5" },
+    { name = "ophyd-async", extras = ["ca", "pva"], specifier = "==0.21.6" },
     { name = "pillow" },
     { name = "pydantic", specifier = ">=2.0" },
     { name = "pyepics" },
@@ -2944,7 +2944,7 @@ wheels = [
 
 [[package]]
 name = "ophyd-async"
-version = "0.21.5"
+version = "0.21.6"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "bluesky" },
@@ -2959,9 +2959,9 @@ dependencies = [
     { name = "stamina" },
     { name = "velocity-profile" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ab/64/6ff50f5422d9d73c7c7ac4386f9c514ea54f35fadb11b062aaff619f119c/ophyd_async-0.21.5.tar.gz", hash = "sha256:e369c13550d82e134f2abd4b9784f89204de4f201da23ebb628892c27829fd04", size = 758690, upload-time = "2026-11-18T12:43:47.431Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/6f/bd/1cb9528435af89dea9f5cd961d95d4a4bf2e0d5ce2b2bd06047c492f4f88/ophyd_async-0.21.6.tar.gz", hash = "sha256:5458948d60791694c2ca7496fb892250d9b406400f44728353d40158c83bfdc5", size = 768376, upload-time = "2026-11-30T15:42:37.081Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ab/87/def907e88c84c42cae2580a5411ac7e916a62f54797e2683c5f93fc29890/ophyd_async-0.21.5-py3-none-any.whl", hash = "sha256:7a0f0084a5df9c66ef57177ae6e7ee327e5b75ebbef87d431adc3a855f15662d", size = 272046, upload-time = "2026-11-18T12:43:46.001Z" },
+    { url = "https://files.pythonhosted.org/packages/3a/fc/2823e7df86daad411e8a01521dd221a71894a6a935ff84c2a8b4f759bff9/ophyd_async-0.21.6-py3-none-any.whl", hash = "sha256:153be19ed73e429e0fa121660ff55e524a331f640dc3029699b4dc35eab890f2", size = 272765, upload-time = "2026-11-30T15:42:35.791Z" },
 ]
 
 [package.optional-dependencies]
