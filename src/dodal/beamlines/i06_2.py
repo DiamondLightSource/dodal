@@ -9,7 +9,8 @@ PREFIX = BeamlinePrefix(BL, suffix="K")
 set_log_beamline(BL)
 set_utils_beamline(BL)
 
-
+# We not add i06_shared here as this is a lab beamline, does not use insertion device
+# or synchrotron.
 devices = DeviceManager()
 
 
