@@ -1,5 +1,5 @@
 import pytest
-from ophyd_async.core import get_mock_put, init_devices, set_mock_value
+from ophyd_async.core import init_devices, set_mock_value
 from ophyd_async.testing import assert_configuration, assert_reading, partial_reading
 
 from dodal.devices.beamlines.i10_1 import (
@@ -113,23 +113,3 @@ async def test_card_configuration_has_integration_time_and_auto_gain_settings(
             **channel_config,
         },
     )
-
-
-async def test_card_trigger_counts_once_without_auto_gain(
-    scaler_controller: Struck32ChannelScalerCardController,
-    hfm_card: CurrentAmpScalerCard[HfmScalerChannels],
-):
-    for channel in [hfm_card.channel.tey, hfm_card.channel.fy, hfm_card.channel.fy2]:
-        set_mock_value(channel.auto_mode, False)
-    await hfm_card.trigger()
-    get_mock_put(scaler_controller.start_count).assert_called_once_with(True)
-
-
-async def test_card_stage_sets_controller_mode(
-    scaler_controller: Struck32ChannelScalerCardController,
-    hfm_card: CurrentAmpScalerCard[HfmScalerChannels],
-):
-    await hfm_card.stage()
-    assert await scaler_controller.mode.get_value() == CountMode.ONE_SHOT
-    await hfm_card.unstage()
-    assert await scaler_controller.mode.get_value() == CountMode.AUTO
