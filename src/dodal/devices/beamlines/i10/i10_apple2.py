@@ -1,6 +1,8 @@
 from collections.abc import Awaitable, Callable
+from pathlib import Path
 
 import numpy as np
+from daq_config_server.client import ConfigClient
 from ophyd_async.core import SignalR, derived_signal_r, soft_signal_rw
 
 from dodal.devices.insertion_device import (
@@ -12,8 +14,16 @@ from dodal.devices.insertion_device import (
     UndulatorJawPhase,
     UndulatorPhaseAxes,
 )
-from dodal.devices.insertion_device.energy_motor_lookup import EnergyMotorLookup
+from dodal.devices.insertion_device.energy_motor_lookup import (
+    ConfigServerEnergyMotorLookup,
+)
 from dodal.devices.insertion_device.enum import Pol
+from dodal.devices.insertion_device.lookup_table_models import (
+    DEFAULT_GAP_FILE,
+    DEFAULT_PHASE_FILE,
+    LookupTableColumnConfig,
+    Source,
+)
 from dodal.devices.movable import CallbackMovable
 
 ROW_PHASE_MOTOR_TOLERANCE = 0.004
@@ -28,13 +38,10 @@ class I10Apple2Controller(Apple2Controller[UndulatorPhaseAxes]):
     arbitrary angle control.
 
     Args:
-        gap (UndulatorGap): The gap motor of the undulator.
-        phase (UndulatorPhaseAxes): The phase motors of the undulator.
-        jaw_phase (UndulatorJawPhase): The jaw phase motor of the undulator.
-        gap_energy_motor_lut (EnergyMotorLookup): The class that handles the gap
-            look up table logic for the insertion device.
-        phase_energy_motor_lut (EnergyMotorLookup): The class that handles the phase
-            look up table logic for the insertion device.
+        prefix (str): The insertion device PV prefix.
+        source (str): The value in the lookup tables' Source column for this ID.
+        config_client (ConfigClient): The config server client.
+        look_up_table_dir (str): The directory containing the lookup tables.
         jaw_phase_limit (float, optional): The maximum allowed jaw_phase movement.
             The default is 12.0
         jaw_phase_poly_param (list[float], optional): polynomial parameters highest
@@ -47,24 +54,40 @@ class I10Apple2Controller(Apple2Controller[UndulatorPhaseAxes]):
 
     def __init__(
         self,
-        gap: UndulatorGap,
-        phase: UndulatorPhaseAxes,
-        jaw_phase: UndulatorJawPhase,
-        gap_energy_motor_lut: EnergyMotorLookup,
-        phase_energy_motor_lut: EnergyMotorLookup,
+        prefix: str,
+        source: str,
+        config_client: ConfigClient,
+        look_up_table_dir: str,
         jaw_phase_limit: float = 12.0,
         jaw_phase_poly_param: list[float] = DEFAULT_JAW_PHASE_POLY_PARAMS,
         angle_threshold_deg=30.0,
         units: str = "eV",
         name: str = "",
     ) -> None:
-        self.gap_energy_motor_lut = gap_energy_motor_lut
-        self.phase_energy_motor_lut = phase_energy_motor_lut
+        lut_config = LookupTableColumnConfig(
+            source=Source(column="Source", value=source)
+        )
+        self.gap_energy_motor_lut = ConfigServerEnergyMotorLookup(
+            config_client=config_client,
+            lut_config=lut_config,
+            path=Path(look_up_table_dir, DEFAULT_GAP_FILE),
+        )
+        self.phase_energy_motor_lut = ConfigServerEnergyMotorLookup(
+            config_client=config_client,
+            lut_config=lut_config,
+            path=Path(look_up_table_dir, DEFAULT_PHASE_FILE),
+        )
         super().__init__(
-            gap=gap,
-            phase=phase,
-            gap_energy_motor_converter=gap_energy_motor_lut.find_value_in_lookup_table,
-            phase_energy_motor_converter=phase_energy_motor_lut.find_value_in_lookup_table,
+            gap=UndulatorGap(prefix=prefix),
+            phase=UndulatorPhaseAxes(
+                prefix=prefix,
+                top_outer="RPQ1",
+                top_inner="RPQ2",
+                btm_inner="RPQ3",
+                btm_outer="RPQ4",
+            ),
+            gap_energy_motor_converter=self.gap_energy_motor_lut.find_value_in_lookup_table,
+            phase_energy_motor_converter=self.phase_energy_motor_lut.find_value_in_lookup_table,
             units=units,
             name=name,
         )
@@ -72,7 +95,7 @@ class I10Apple2Controller(Apple2Controller[UndulatorPhaseAxes]):
         self.angle_threshold_deg = angle_threshold_deg
         self.jaw_phase_limit = jaw_phase_limit
         with self.add_children_as_readables():
-            self.jaw_phase = jaw_phase
+            self.jaw_phase = UndulatorJawPhase(prefix=prefix, move_pv="JAW")
 
         # Not added as a readable, since its readback raises when not in LA mode.
         self.linear_arbitrary_angle = LinearArbitraryAngle(

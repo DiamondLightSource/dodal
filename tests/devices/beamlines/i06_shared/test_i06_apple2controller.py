@@ -3,16 +3,11 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from ophyd_async.core import init_devices, set_mock_attr
 
-from dodal.devices.beamlines.i06_shared import (
-    I06Apple2Controller,
-    I06EpicsPolynomialDevice,
-)
+from dodal.devices.beamlines.i06_shared import I06Apple2Controller
 from dodal.devices.insertion_device import (
     Apple2PhasesVal,
     Apple2Val,
     Pol,
-    UndulatorGap,
-    UndulatorPhaseAxes,
 )
 
 # add mock_id_gap, mock_phase and mock_phase_axes
@@ -20,32 +15,14 @@ pytest_plugins = ["dodal.testing.fixtures.devices.apple2"]
 
 
 @pytest.fixture
-def mock_polynomial() -> I06EpicsPolynomialDevice:
-    polynomial = I06EpicsPolynomialDevice(prefix="BLXX-OP-IDD-01:")
-    polynomial.energy_gap_motor_lookup.find_value_in_lookup_table = MagicMock(
-        return_value=42.0
-    )
-    polynomial.energy_phase_motor_lookup.find_value_in_lookup_table = MagicMock(
-        return_value=7.5
-    )
-    polynomial.gap_motor_energy_lookup.find_value_in_lookup_table = MagicMock(
-        return_value=100
-    )
-    return polynomial
-
-
-@pytest.fixture
-async def mock_i06_controller(
-    mock_id_gap: UndulatorGap,
-    mock_phase_axes: UndulatorPhaseAxes,
-    mock_polynomial: I06EpicsPolynomialDevice,
-) -> I06Apple2Controller:
+async def mock_i06_controller() -> I06Apple2Controller:
     with init_devices(mock=True):
         mock_i06_controller = I06Apple2Controller(
-            gap=mock_id_gap,
-            phase=mock_phase_axes,
-            polynomial=mock_polynomial,
+            prefix="BLXX-EA-DET-007:", polynomial_prefix="BLXX-OP-IDD-01:"
         )
+    mock_i06_controller.gap_energy_motor_converter = MagicMock(return_value=42.0)
+    mock_i06_controller.phase_energy_motor_converter = MagicMock(return_value=7.5)
+    mock_i06_controller.inverse_gap_energy_motor_converter = MagicMock(return_value=100)
     return mock_i06_controller
 
 

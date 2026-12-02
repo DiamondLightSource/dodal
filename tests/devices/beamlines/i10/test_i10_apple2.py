@@ -29,10 +29,7 @@ from dodal.devices.insertion_device import (
     InsertionDeviceEnergy,
     InsertionDevicePolarisation,
     Pol,
-    UndulatorGap,
     UndulatorGateStatus,
-    UndulatorJawPhase,
-    UndulatorPhaseAxes,
 )
 from dodal.devices.insertion_device.energy_motor_lookup import (
     ConfigServerEnergyMotorLookup,
@@ -51,6 +48,7 @@ from tests.devices.beamlines.i10.test_data import (
     EXPECTED_ID_ENERGY_2_PHASE_CALIBRATIONS_IDU_JSON,
     ID_ENERGY_2_GAP_CALIBRATIONS_CSV,
     ID_ENERGY_2_PHASE_CALIBRATIONS_CSV,
+    LOOKUP_TABLE_PATH,
 )
 from tests.devices.insertion_device.util import (
     assert_expected_lut_file_equals_config_server_energy_motor_update_lookup_table,
@@ -114,20 +112,13 @@ def mock_i10_phase_energy_motor_lookup_idd(
 
 
 @pytest.fixture
-async def mock_id_controller(
-    mock_id_gap: UndulatorGap,
-    mock_phase_axes: UndulatorPhaseAxes,
-    mock_jaw_phase: UndulatorJawPhase,
-    mock_i10_gap_energy_motor_lookup_idu: ConfigServerEnergyMotorLookup,
-    mock_i10_phase_energy_motor_lookup_idu: ConfigServerEnergyMotorLookup,
-) -> I10Apple2Controller:
+async def mock_id_controller(mock_config_client: ConfigClient) -> I10Apple2Controller:
     async with init_devices(mock=True):
         mock_id_controller = I10Apple2Controller(
-            gap=mock_id_gap,
-            phase=mock_phase_axes,
-            jaw_phase=mock_jaw_phase,
-            gap_energy_motor_lut=mock_i10_gap_energy_motor_lookup_idu,
-            phase_energy_motor_lut=mock_i10_phase_energy_motor_lookup_idu,
+            prefix="BLXX-EA-DET-007:",
+            source="idu",
+            config_client=mock_config_client,
+            look_up_table_dir=LOOKUP_TABLE_PATH,
         )
     return mock_id_controller
 

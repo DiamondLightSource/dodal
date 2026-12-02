@@ -1,5 +1,3 @@
-from typing import Generic
-
 from dodal.devices.beamlines.i06_shared.i06_epics_lookup import (
     I06EpicsPolynomialDevice,
 )
@@ -7,13 +5,13 @@ from dodal.devices.insertion_device import (
     Apple2Controller,
     Apple2PhasesVal,
     Apple2Val,
-    PhaseAxesType,
     Pol,
     UndulatorGap,
+    UndulatorLockedPhaseAxes,
 )
 
 
-class I06Apple2Controller(Apple2Controller[PhaseAxesType], Generic[PhaseAxesType]):
+class I06Apple2Controller(Apple2Controller[UndulatorLockedPhaseAxes]):
     """I06Apple2Controller extends Apple2Controller to provide specialized lookup-table
     control for the I06 Insertion Device.
 
@@ -21,29 +19,29 @@ class I06Apple2Controller(Apple2Controller[PhaseAxesType], Generic[PhaseAxesType
     using dynamically updated polynomial lookup tables.
 
     Args:
-        gap (UndulatorGap): The gap motor of the undulator.
-        phase (PhaseAxesType): The phase motors of the undulator.
-        polynomial (I06EpicsPolynomialDevice): Device providing the Energy -> Gap,
-            Energy -> Phase and Gap -> Energy lookups.
+        prefix (str): The insertion device PV prefix.
+        polynomial_prefix (str): The PV prefix of the polynomial coefficients for the
+            Energy -> Gap, Energy -> Phase and Gap -> Energy lookups.
         units (str, optional): The units for energy values. Defaults to "eV".
         name (str, optional): Name of the controller device.
     """
 
     def __init__(
         self,
-        gap: UndulatorGap,
-        phase: PhaseAxesType,
-        polynomial: I06EpicsPolynomialDevice,
+        prefix: str,
+        polynomial_prefix: str,
         units: str = "eV",
         name: str = "",
     ) -> None:
-        self.polynomial = polynomial
+        self.polynomial = I06EpicsPolynomialDevice(prefix=polynomial_prefix)
         super().__init__(
-            gap=gap,
-            phase=phase,
-            gap_energy_motor_converter=polynomial.energy_gap_motor_lookup.find_value_in_lookup_table,
-            phase_energy_motor_converter=polynomial.energy_phase_motor_lookup.find_value_in_lookup_table,
-            inverse_gap_energy_motor_converter=polynomial.gap_motor_energy_lookup.find_value_in_lookup_table,
+            gap=UndulatorGap(prefix=prefix),
+            phase=UndulatorLockedPhaseAxes(
+                prefix=prefix, top_outer="PL", btm_inner="PU"
+            ),
+            gap_energy_motor_converter=self.polynomial.energy_gap_motor_lookup.find_value_in_lookup_table,
+            phase_energy_motor_converter=self.polynomial.energy_phase_motor_lookup.find_value_in_lookup_table,
+            inverse_gap_energy_motor_converter=self.polynomial.gap_motor_energy_lookup.find_value_in_lookup_table,
             units=units,
             name=name,
         )
