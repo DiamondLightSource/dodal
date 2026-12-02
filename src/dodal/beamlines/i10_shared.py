@@ -118,25 +118,25 @@ def _i10_id(
 
 @devices.factory()
 def idd(config_client: ConfigClient) -> I10Apple2Controller:
-    """I10 downstream insertion device."""
+    """i10 downstream insertion device."""
     return _i10_id(servc="01", source="idd", config_client=config_client)
 
 
 @devices.factory()
 def energy_dd(idd: I10Apple2Controller, pgm: PlaneGratingMonochromator) -> BeamEnergy:
-    """Beam energy from downstream insertion device."""
+    """Beam energy from down energy devices."""
     return BeamEnergy(id_energy=idd.energy, mono=pgm.energy)
 
 
 @devices.factory()
 def idu(config_client: ConfigClient) -> I10Apple2Controller:
-    """I10 upstream insertion device."""
+    """i10 upstream insertion device."""
     return _i10_id(servc="21", source="idu", config_client=config_client)
 
 
 @devices.factory()
 def energy_ud(idu: I10Apple2Controller, pgm: PlaneGratingMonochromator) -> BeamEnergy:
-    """Beam energy from upstream insertion device."""
+    """Beam energy from down energy devices."""
     return BeamEnergy(id_energy=idu.energy, mono=pgm.energy)
 
 

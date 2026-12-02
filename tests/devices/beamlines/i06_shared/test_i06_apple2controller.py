@@ -39,9 +39,9 @@ async def mock_i06_controller(
     mock_id_gap: UndulatorGap,
     mock_phase_axes: UndulatorPhaseAxes,
     mock_polynomial: I06EpicsPolynomialDevice,
-) -> I06Apple2Controller[UndulatorPhaseAxes]:
-    async with init_devices(mock=True):
-        mock_i06_controller = I06Apple2Controller[UndulatorPhaseAxes](
+) -> I06Apple2Controller:
+    with init_devices(mock=True):
+        mock_i06_controller = I06Apple2Controller(
             gap=mock_id_gap,
             phase=mock_phase_axes,
             polynomial=mock_polynomial,
@@ -49,16 +49,8 @@ async def mock_i06_controller(
     return mock_i06_controller
 
 
-async def test_polynomial_is_a_child_device(
-    mock_i06_controller: I06Apple2Controller[UndulatorPhaseAxes],
-    mock_polynomial: I06EpicsPolynomialDevice,
-):
-    assert mock_i06_controller.polynomial is mock_polynomial
-    assert mock_polynomial.parent is mock_i06_controller
-
-
 async def test_set_motors_from_energy_and_polarisation_sets_correct_values(
-    mock_i06_controller: I06Apple2Controller[UndulatorPhaseAxes],
+    mock_i06_controller: I06Apple2Controller,
 ):
     mock_set = set_mock_attr(mock_i06_controller, "move_motors", AsyncMock())
     # Mock polarisation setpoint check
@@ -79,10 +71,10 @@ async def test_set_motors_from_energy_and_polarisation_sets_correct_values(
             btm_outer=0.0,
         ),
     )
-    mock_set.assert_awaited_once_with(expected_val)
+    mock_set.assert_awaited_once_with(id_motor_values=expected_val)
 
 
 async def test_energy_readback_with_inverse_lut(
-    mock_i06_controller: I06Apple2Controller[UndulatorPhaseAxes],
+    mock_i06_controller: I06Apple2Controller,
 ):
     assert await mock_i06_controller.energy.user_readback.get_value() == 100

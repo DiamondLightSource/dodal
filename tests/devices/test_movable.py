@@ -149,7 +149,7 @@ async def callback_movable() -> CallbackMovable[float]:
     async def move(value: float) -> None:
         await setpoint.set(value)
 
-    async with init_devices(mock=True):
+    with init_devices(mock=True):
         callback_movable = CallbackMovable(
             user_setpoint=setpoint,
             user_readback=readback,
@@ -187,7 +187,7 @@ async def test_callback_movable_times_out_if_callback_hangs():
     async def never_finishes(value: float) -> None:
         await asyncio.Event().wait()
 
-    async with init_devices(mock=True):
+    with init_devices(mock=True):
         hanging_movable = CallbackMovable(
             user_setpoint=setpoint,
             user_readback=derived_signal_r(_identity, value=setpoint),

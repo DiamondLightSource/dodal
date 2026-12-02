@@ -41,11 +41,11 @@ def _i06_id(servc: str, polynomial_prefix: str) -> I06Apple2Controller:
 
 @devices.factory()
 def idd() -> I06Apple2Controller:
-    """I06 downstream insertion device."""
+    """i06 downstream insertion device."""
     return _i06_id(servc="01", polynomial_prefix=f"{PREFIX.beamline_prefix}-OP-IDD-01:")
 
 
 @devices.factory()
 def idu() -> I06Apple2Controller:
-    """I06 upstream insertion device."""
+    """i06 upstream insertion device."""
     return _i06_id(servc="21", polynomial_prefix=f"{PREFIX.beamline_prefix}-OP-IDU-01:")

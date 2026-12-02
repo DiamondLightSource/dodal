@@ -18,8 +18,7 @@ class I06Apple2Controller(Apple2Controller[PhaseAxesType], Generic[PhaseAxesType
     control for the I06 Insertion Device.
 
     It manages bidirectional conversions between energy and motor positions (gap/phase)
-    using polynomial lookup tables whose coefficients are read from EPICS. Trigger
-    the `polynomial` child device to refresh the lookup tables.
+    using dynamically updated polynomial lookup tables.
 
     Args:
         gap (UndulatorGap): The gap motor of the undulator.

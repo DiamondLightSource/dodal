@@ -8,14 +8,21 @@ from dodal.devices.insertion_device import (
 )
 from dodal.devices.insertion_device.energy_motor_lookup import EnergyMotorLookup
 
+ROW_PHASE_MOTOR_TOLERANCE = 0.004
+MAXIMUM_ROW_PHASE_MOTOR_POSITION = 24.0
+MAXIMUM_GAP_MOTOR_POSITION = 100
+DEFAULT_JAW_PHASE_POLY_PARAMS = [1.0 / 7.5, -120.0 / 7.5]
+ALPHA_OFFSET = 180
+MAXIMUM_MOVE_TIME = 550  # There is no useful movements take longer than this.
+
 
 class I17Apple2Controller(Apple2Controller[UndulatorPhaseAxes]):
-    """I17Apple2Controller is an extension of Apple2Controller for the I17 insertion
-    device.
+    """I17Apple2Controller is a extension of Apple2Controller which provide linear
+    arbitrary angle control.
 
     Args:
-        gap (UndulatorGap): The gap motor of the undulator.
-        phase (UndulatorPhaseAxes): The phase motors of the undulator.
+        gap (UndulatorGap): An UndulatorGap device.
+        phase (UndulatorPhaseAxes): An UndulatorPhaseAxes device.
         gap_energy_motor_lut (EnergyMotorLookup): The class that handles the gap
             look up table logic for the insertion device.
         phase_energy_motor_lut (EnergyMotorLookup): The class that handles the phase

@@ -199,7 +199,7 @@ class Apple2Controller(Apple2[PhaseAxesType], abc.ABC):
         phase = self.phase_energy_motor_converter(value=energy, pol=pol)
         apple2_val = self._get_apple2_value(gap, phase, pol)
         LOGGER.info(f"Setting polarisation to {pol}, with values: {apple2_val}")
-        await self.move_motors(apple2_val)
+        await self.move_motors(id_motor_values=apple2_val)
 
     async def _set_energy(self, energy: float) -> None:
         pol = await self._check_and_get_pol_setpoint()

@@ -64,7 +64,6 @@ async def test_insertion_device_energy_set(
     mock_id_controller._set_motors_from_energy_and_polarisation.assert_awaited_once_with(
         1500.0, Pol.LH
     )
-    assert await mock_id_energy.locate() == {"setpoint": 1500.0, "readback": 1500.0}
 
 
 async def test_insertion_device_energy_default_timeout(
@@ -73,16 +72,6 @@ async def test_insertion_device_energy_default_timeout(
     assert (
         await mock_id_energy.movable_logic.calculate_timeout(0, 1) == MAXIMUM_MOVE_TIME
     )
-
-
-async def test_insertion_device_energy_reads_with_device_name(
-    mock_id_energy: InsertionDeviceEnergy,
-    mock_id_controller: DummyApple2Controller,
-):
-    await mock_id_energy.user_setpoint.set(750.0)
-    reading = await mock_id_energy.read()
-    assert mock_id_energy.name == f"{mock_id_controller.name}-energy"
-    assert reading[mock_id_energy.name]["value"] == 750.0
 
 
 @pytest.mark.parametrize(

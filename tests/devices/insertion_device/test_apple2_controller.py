@@ -177,7 +177,7 @@ async def test_id_controller_energy_sets_correct_values(
         ),
         gap=configured_gap,
     )
-    mock_set.assert_awaited_once_with(expected_val)
+    mock_set.assert_awaited_once_with(id_motor_values=expected_val)
 
 
 async def test_id_controller_energy_read_correct_values_using_readback(

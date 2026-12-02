@@ -111,7 +111,7 @@ async def mock_pgm(prefix: str = "BLXX-EA-DET-007:") -> PlaneGratingMonochromato
 @pytest.fixture
 async def mock_apple2(
     mock_id_gap: UndulatorGap, mock_phase_axes: UndulatorPhaseAxes
-) -> Apple2[UndulatorPhaseAxes]:
+) -> Apple2:
     async with init_devices(mock=True):
         mock_apple2 = Apple2(gap=mock_id_gap, phase=mock_phase_axes)
     return mock_apple2
@@ -125,7 +125,7 @@ async def mock_id_controller(
     mock_gap_energy_motor_lut.find_value_in_lookup_table = MagicMock(return_value=42.0)
     mock_phase_energy_motor_lut = EnergyMotorLookup()
     mock_phase_energy_motor_lut.find_value_in_lookup_table = MagicMock(return_value=7.5)
-    async with init_devices(mock=True):
+    with init_devices(mock=True):
         mock_id_controller = DummyApple2Controller(
             gap=mock_id_gap,
             phase=mock_phase_axes,

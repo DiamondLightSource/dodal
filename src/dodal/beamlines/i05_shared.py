@@ -8,12 +8,14 @@ from dodal.devices.beamlines.i05_shared import (
 )
 from dodal.devices.common_mirror import XYZPiezoSwitchingMirror
 from dodal.devices.insertion_device import (
-    AppleKnotController,
-    AppleKnotPathFinder,
-    BeamEnergy,
     UndulatorGap,
     UndulatorLockedPhaseAxes,
 )
+from dodal.devices.insertion_device.apple_knot_controller import (
+    AppleKnotController,
+    AppleKnotPathFinder,
+)
+from dodal.devices.insertion_device.energy import BeamEnergy
 from dodal.devices.motors import XYZPitchYawRollStage
 from dodal.devices.pgm import PlaneGratingMonochromator
 from dodal.devices.slits import SlitsWithIndividualBlades

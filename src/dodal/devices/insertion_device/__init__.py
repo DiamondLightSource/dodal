@@ -7,15 +7,7 @@ from .apple2_controller import (
     Apple2Val,
     EnergyMotorConvertor,
 )
-from .apple2_undulator_base import (
-    MAXIMUM_MOVE_TIME,
-    GatedUndulator,
-    GatedUndulatorMotor,
-    UndulatorBase,
-    UndulatorGatedMock,
-    UndulatorGatedMotorMock,
-    UndulatorGatedMoveLogic,
-)
+from .apple2_undulator_base import MAXIMUM_MOVE_TIME, UndulatorBase
 from .apple2_undulator_gap import UndulatorGap
 from .apple2_undulator_phase_axes import (
     Apple2LockedPhasesVal,
@@ -53,11 +45,6 @@ __all__ = [
     "UndulatorGap",
     "UndulatorPhaseAxes",
     "UndulatorBase",
-    "UndulatorGatedMoveLogic",
-    "GatedUndulator",
-    "GatedUndulatorMotor",
-    "UndulatorGatedMock",
-    "UndulatorGatedMotorMock",
     "UndulatorJawPhase",
     "Apple2Val",
     "Apple2PhasesVal",

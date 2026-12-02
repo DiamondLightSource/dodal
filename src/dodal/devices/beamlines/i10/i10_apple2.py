@@ -16,50 +16,16 @@ from dodal.devices.insertion_device.energy_motor_lookup import EnergyMotorLookup
 from dodal.devices.insertion_device.enum import Pol
 from dodal.devices.movable import CallbackMovable
 
+ROW_PHASE_MOTOR_TOLERANCE = 0.004
+MAXIMUM_ROW_PHASE_MOTOR_POSITION = 24.0
+MAXIMUM_GAP_MOTOR_POSITION = 100
 DEFAULT_JAW_PHASE_POLY_PARAMS = [1.0 / 7.5, -120.0 / 7.5]
 ALPHA_OFFSET = 180
 
 
-class LinearArbitraryAngle(CallbackMovable[float]):
-    """Polarisation angle of the Apple2 undulator in Linear Arbitrary (LA) mode.
-
-    The setpoint holds the requested angle. Reading or moving it raises an error if
-    the ID is not in LA polarisation.
-
-    Args:
-        read_angle: Function to calculate the angle readback. It is called with
-            keyword arguments ``pol_angle`` (the setpoint) and ``pol`` (the
-            polarisation readback).
-        move_callback: Async callable that moves to a new angle.
-        polarisation (SignalR[Pol]): The polarisation readback.
-        move_timeout (float | None, optional): Timeout for a move. Defaults to
-            MAXIMUM_MOVE_TIME.
-        name (str, optional): New device name.
-    """
-
-    def __init__(
-        self,
-        read_angle: Callable[..., float],
-        move_callback: Callable[[float], Awaitable[None]],
-        polarisation: SignalR[Pol],
-        move_timeout: float | None = MAXIMUM_MOVE_TIME,
-        name: str = "",
-    ) -> None:
-        user_setpoint = soft_signal_rw(float, initial_value=None)
-        super().__init__(
-            user_setpoint=user_setpoint,
-            user_readback=derived_signal_r(
-                read_angle, pol_angle=user_setpoint, pol=polarisation
-            ),
-            move_callback=move_callback,
-            move_timeout=move_timeout,
-            name=name,
-        )
-
-
 class I10Apple2Controller(Apple2Controller[UndulatorPhaseAxes]):
-    """I10Apple2Controller is an extension of Apple2Controller which has an extra jaw
-    phase motor to provide linear arbitrary angle control.
+    """I10Apple2Controller is a extension of Apple2Controller which provide linear
+    arbitrary angle control.
 
     Args:
         gap (UndulatorGap): The gap motor of the undulator.
@@ -88,15 +54,12 @@ class I10Apple2Controller(Apple2Controller[UndulatorPhaseAxes]):
         phase_energy_motor_lut: EnergyMotorLookup,
         jaw_phase_limit: float = 12.0,
         jaw_phase_poly_param: list[float] = DEFAULT_JAW_PHASE_POLY_PARAMS,
-        angle_threshold_deg: float = 30.0,
+        angle_threshold_deg=30.0,
         units: str = "eV",
         name: str = "",
     ) -> None:
         self.gap_energy_motor_lut = gap_energy_motor_lut
         self.phase_energy_motor_lut = phase_energy_motor_lut
-        self.jaw_phase_from_angle = np.poly1d(jaw_phase_poly_param)
-        self.angle_threshold_deg = angle_threshold_deg
-        self.jaw_phase_limit = jaw_phase_limit
         super().__init__(
             gap=gap,
             phase=phase,
@@ -105,6 +68,9 @@ class I10Apple2Controller(Apple2Controller[UndulatorPhaseAxes]):
             units=units,
             name=name,
         )
+        self.jaw_phase_from_angle = np.poly1d(jaw_phase_poly_param)
+        self.angle_threshold_deg = angle_threshold_deg
+        self.jaw_phase_limit = jaw_phase_limit
         with self.add_children_as_readables():
             self.jaw_phase = jaw_phase
 
@@ -154,7 +120,6 @@ class I10Apple2Controller(Apple2Controller[UndulatorPhaseAxes]):
     ) -> None:
         await super()._set_motors_from_energy_and_polarisation(energy, pol)
         if pol != Pol.LA:
-            # Jaw phase is only used in LA mode, so make sure it is reset.
             await self.jaw_phase.set(0)
 
     def _raise_if_not_la(self, pol: Pol) -> None:
@@ -163,3 +128,40 @@ class I10Apple2Controller(Apple2Controller[UndulatorPhaseAxes]):
                 "Angle control is not available in polarisation"
                 + f" {pol} with {self.name}"
             )
+
+
+class LinearArbitraryAngle(CallbackMovable[float]):
+    """Polarisation angle of the Apple2 undulator in Linear Arbitrary (LA) mode.
+
+    The setpoint holds the requested angle. Reading or moving it raises an error if
+    the ID is not in LA polarisation.
+
+    Args:
+        read_angle: Function to calculate the angle readback. It is called with
+            keyword arguments ``pol_angle`` (the setpoint) and ``pol`` (the
+            polarisation readback).
+        move_callback: Async callable that moves to a new angle.
+        polarisation (SignalR[Pol]): The polarisation readback.
+        move_timeout (float | None, optional): Timeout for a move. Defaults to
+            MAXIMUM_MOVE_TIME.
+        name (str, optional): New device name.
+    """
+
+    def __init__(
+        self,
+        read_angle: Callable[..., float],
+        move_callback: Callable[[float], Awaitable[None]],
+        polarisation: SignalR[Pol],
+        move_timeout: float | None = MAXIMUM_MOVE_TIME,
+        name: str = "",
+    ) -> None:
+        user_setpoint = soft_signal_rw(float, initial_value=None)
+        super().__init__(
+            user_setpoint=user_setpoint,
+            user_readback=derived_signal_r(
+                read_angle, pol_angle=user_setpoint, pol=polarisation
+            ),
+            move_callback=move_callback,
+            move_timeout=move_timeout,
+            name=name,
+        )

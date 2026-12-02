@@ -173,9 +173,10 @@ class AppleKnotController(Apple2Controller[PhaseAxesType], Generic[PhaseAxesType
         """Check that the top and bottom phase motors are in sync.
         Raise an error if they are not within tolerance.
         """
+        phase = self.phase
         current_phase_top, current_phase_bottom = await asyncio.gather(
-            self.phase.top_outer.user_readback.get_value(),
-            self.phase.btm_inner.user_readback.get_value(),
+            phase.top_outer.user_readback.get_value(),
+            phase.btm_inner.user_readback.get_value(),
         )
         if not isclose(current_phase_top, current_phase_bottom, abs_tol=5e-2):
             raise RuntimeError(
@@ -205,7 +206,7 @@ class AppleKnotController(Apple2Controller[PhaseAxesType], Generic[PhaseAxesType
         # execute the moves along the path
         for apple2_val in manhattan_path:
             LOGGER.info(f"Moving to apple2 values: {apple2_val}")
-            await self.move_motors(apple2_val)
+            await self.move_motors(id_motor_values=apple2_val)
 
     def _get_apple2_value(self, gap: float, phase: float, pol: Pol) -> Apple2Val:
         apple2_val = Apple2Val(

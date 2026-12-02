@@ -25,7 +25,7 @@ async def mock_id_controller(
     mock_gap_energy_motor_lut.find_value_in_lookup_table = MagicMock(return_value=42.0)
     mock_phase_energy_motor_lut = EnergyMotorLookup()
     mock_phase_energy_motor_lut.find_value_in_lookup_table = MagicMock(return_value=7.5)
-    async with init_devices(mock=True):
+    with init_devices(mock=True):
         mock_id_controller = I17Apple2Controller(
             gap=mock_id_gap,
             phase=mock_phase_axes,
@@ -57,4 +57,4 @@ async def test_set_motors_from_energy_and_polarisation_sets_correct_values(
             btm_outer=0.0,
         ),
     )
-    mock_set.assert_awaited_once_with(expected_val)
+    mock_set.assert_awaited_once_with(id_motor_values=expected_val)

@@ -48,7 +48,7 @@ def pgm() -> PlaneGratingMonochromator:
 
 @devices.factory(skip=True)
 def id() -> I17Apple2Controller:
-    """I17 insertion device with dummy energy to motor converters."""
+    """I17 insertion device controller with dummy energy to motor_converter."""
     return I17Apple2Controller(
         gap=UndulatorGap(prefix=f"{PREFIX.insertion_prefix}-MO-SERVC-01:"),
         phase=UndulatorPhaseAxes(
