@@ -1,3 +1,4 @@
+import asyncio
 from functools import cached_property
 
 import pytest
@@ -5,6 +6,8 @@ from ophyd_async.core import (
     AsyncStatus,
     DeviceMock,
     StandardMovable,
+    derived_signal_r,
+    init_devices,
     set_mock_value,
     soft_signal_r_and_setter,
     soft_signal_rw,
@@ -12,7 +15,11 @@ from ophyd_async.core import (
 )
 from ophyd_async.core._movable import MoveTimeout
 
-from dodal.devices.movable import MovableWithToleranceLogic, is_within_tolerance
+from dodal.devices.movable import (
+    CallbackMovable,
+    MovableWithToleranceLogic,
+    is_within_tolerance,
+)
 
 
 class MovableWithToleranceImpl(StandardMovable[float]):
@@ -124,3 +131,68 @@ async def test_movable_with_tolerance_logic_moves_to_setpoint_and_is_done_when_w
         # and transitioned to a finished state before asserting `done`.
         await move_status
         assert move_status.done is True
+
+
+def _double(value: float) -> float:
+    return value * 2
+
+
+def _identity(value: float) -> float:
+    return value
+
+
+@pytest.fixture
+async def callback_movable() -> CallbackMovable[float]:
+    setpoint = soft_signal_rw(float)
+    readback = derived_signal_r(_double, value=setpoint)
+
+    async def move(value: float) -> None:
+        await setpoint.set(value)
+
+    async with init_devices(mock=True):
+        callback_movable = CallbackMovable(
+            user_setpoint=setpoint,
+            user_readback=readback,
+            move_callback=move,
+            move_timeout=5.0,
+        )
+    return callback_movable
+
+
+async def test_callback_movable_set_calls_callback(
+    callback_movable: CallbackMovable[float],
+):
+    await callback_movable.set(3.0)
+    assert await callback_movable.locate() == {"setpoint": 3.0, "readback": 6.0}
+
+
+async def test_callback_movable_reads_readback_with_device_name(
+    callback_movable: CallbackMovable[float],
+):
+    await callback_movable.user_setpoint.set(2.0)
+    reading = await callback_movable.read()
+    assert reading["callback_movable"]["value"] == 4.0
+    assert callback_movable.hints == {"fields": ["callback_movable"]}
+
+
+async def test_callback_movable_uses_move_timeout(
+    callback_movable: CallbackMovable[float],
+):
+    assert await callback_movable.movable_logic.calculate_timeout(0, 1) == 5.0
+
+
+async def test_callback_movable_times_out_if_callback_hangs():
+    setpoint = soft_signal_rw(float)
+
+    async def never_finishes(value: float) -> None:
+        await asyncio.Event().wait()
+
+    async with init_devices(mock=True):
+        hanging_movable = CallbackMovable(
+            user_setpoint=setpoint,
+            user_readback=derived_signal_r(_identity, value=setpoint),
+            move_callback=never_finishes,
+            move_timeout=0.01,
+        )
+    with pytest.raises(asyncio.TimeoutError):
+        await hanging_movable.set(1.0)

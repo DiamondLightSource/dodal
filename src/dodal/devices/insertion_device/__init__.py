@@ -1,19 +1,22 @@
 from .apple2_controller import (
     MAXIMUM_GAP_MOTOR_POSITION,
-    MAXIMUM_MOVE_TIME,
     MAXIMUM_ROW_PHASE_MOTOR_POSITION,
     Apple2,
     Apple2Controller,
     Apple2EnforceLHMoveController,
-    Apple2Type,
     Apple2Val,
     EnergyMotorConvertor,
 )
-from .apple2_undulator_base import UndulatorBase
+from .apple2_undulator_base import (
+    MAXIMUM_MOVE_TIME,
+    UndulatorBase,
+    UndulatorGatedMoveLogic,
+)
 from .apple2_undulator_gap import UndulatorGap
 from .apple2_undulator_phase_axes import (
     Apple2LockedPhasesVal,
     Apple2PhasesVal,
+    PhaseAxesType,
     UndulatorJawPhase,
     UndulatorLockedPhaseAxes,
     UndulatorPhaseAxes,
@@ -38,7 +41,7 @@ from .polarisation import InsertionDevicePolarisation
 
 __all__ = [
     "Apple2",
-    "Apple2Type",
+    "PhaseAxesType",
     "Apple2Controller",
     "Apple2EnforceLHMoveController",
     "AppleKnotController",
@@ -46,6 +49,7 @@ __all__ = [
     "UndulatorGap",
     "UndulatorPhaseAxes",
     "UndulatorBase",
+    "UndulatorGatedMoveLogic",
     "UndulatorJawPhase",
     "Apple2Val",
     "Apple2PhasesVal",

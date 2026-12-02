@@ -10,8 +10,6 @@ from ophyd_async.core import (
     FlyMotorInfo,
     callback_on_mock_put,
     get_mock_put,
-    init_devices,
-    set_mock_attr,
     set_mock_value,
 )
 from ophyd_async.testing import (
@@ -23,17 +21,10 @@ from ophyd_async.testing import (
 
 from dodal.common.enums import EnabledDisabledUpper
 from dodal.devices.insertion_device import (
-    Apple2,
-    Apple2Controller,
-    Apple2LockedPhasesVal,
     Apple2PhasesVal,
-    Apple2Val,
-    EnergyMotorConvertor,
-    Pol,
     UndulatorGap,
     UndulatorGateStatus,
     UndulatorJawPhase,
-    UndulatorLockedPhaseAxes,
     UndulatorPhaseAxes,
 )
 
@@ -302,10 +293,10 @@ async def test_given_gate_never_closes_then_setting_jaw_phases_times_out(
     mock_jaw_phase: UndulatorJawPhase,
 ):
     callback_on_mock_put(
-        mock_jaw_phase.jaw_phase.user_setpoint,
+        mock_jaw_phase.user_setpoint,
         lambda *_, **__: set_mock_value(mock_jaw_phase.gate, UndulatorGateStatus.OPEN),
     )
-    mock_jaw_phase.get_timeout = AsyncMock(return_value=0.002)
+    mock_jaw_phase.movable_logic.calculate_timeout = AsyncMock(return_value=0.002)
     with pytest.raises(TimeoutError):
         await mock_jaw_phase.set(2)
 
@@ -332,13 +323,11 @@ async def test_jaw_phase_cal_timout(
     target: float,
     expected_timeout: float,
 ):
-    set_mock_value(mock_jaw_phase.jaw_phase.velocity, velocity)
-    set_mock_value(mock_jaw_phase.jaw_phase.user_readback, readback)
-    set_mock_value(mock_jaw_phase.jaw_phase.user_setpoint_readback, target)
+    set_mock_value(mock_jaw_phase.velocity, velocity)
 
-    assert await mock_jaw_phase.get_timeout() == pytest.approx(
-        expected_timeout, rel=0.01
-    )
+    assert await mock_jaw_phase.movable_logic.calculate_timeout(
+        readback, target
+    ) == pytest.approx(expected_timeout, rel=0.01)
 
 
 async def test_jaw_phase_success_scan(
@@ -347,7 +336,7 @@ async def test_jaw_phase_success_scan(
     mock_jaw_phase: UndulatorJawPhase,
 ):
     callback_on_mock_put(
-        mock_jaw_phase.jaw_phase.user_setpoint,
+        mock_jaw_phase.user_setpoint,
         lambda *_, **__: set_mock_value(mock_jaw_phase.gate, UndulatorGateStatus.OPEN),
     )
     output = range(0, 11, 1)
@@ -358,7 +347,7 @@ async def test_jaw_phase_success_scan(
     pos = new_pos()
 
     def set_complete_move():
-        set_mock_value(mock_jaw_phase.jaw_phase.user_readback, next(pos))
+        set_mock_value(mock_jaw_phase.user_readback, next(pos))
         set_mock_value(mock_jaw_phase.gate, UndulatorGateStatus.CLOSE)
 
     callback_on_mock_put(mock_jaw_phase.set_move, lambda *_, **__: set_complete_move())
@@ -366,100 +355,21 @@ async def test_jaw_phase_success_scan(
     run_engine(scan([mock_jaw_phase], mock_jaw_phase, 0, 10, 11))
     assert_emitted(run_engine_documents, start=1, descriptor=1, event=11, stop=1)
     for i in output:
-        assert run_engine_documents["event"][i]["data"]["mock_jaw_phase-jaw_phase"] == i
+        assert run_engine_documents["event"][i]["data"][mock_jaw_phase.name] == i
 
 
-class DummyLockedApple2Controller(Apple2Controller[Apple2[UndulatorLockedPhaseAxes]]):
-    """Dummy class to test core logic of Apple2Controller."""
-
-    def __init__(
-        self,
-        apple2: Apple2[UndulatorLockedPhaseAxes],
-        gap_energy_motor_converter: EnergyMotorConvertor,
-        phase_energy_motor_converter: EnergyMotorConvertor,
-        name: str = "",
-    ) -> None:
-        super().__init__(
-            apple2=apple2,
-            gap_energy_motor_converter=gap_energy_motor_converter,
-            phase_energy_motor_converter=phase_energy_motor_converter,
-            name=name,
-        )
-
-    def _get_apple2_value(self, gap: float, phase: float, pol: Pol) -> Apple2Val:
-        return Apple2Val(
-            phase=Apple2LockedPhasesVal(
-                top_outer=phase,
-                btm_inner=phase,
-            ),
-            gap=gap,
-        )
-
-
-@pytest.fixture
-def configured_gap() -> float:
-    return 42.0
-
-
-@pytest.fixture
-def configured_phase() -> float:
-    return 7.5
-
-
-@pytest.fixture
-async def mock_locked_controller(
-    mock_locked_apple2: Apple2[UndulatorLockedPhaseAxes],
-    configured_gap: float,
-    configured_phase: float,
-) -> DummyLockedApple2Controller:
-    with init_devices(mock=True):
-        mock_locked_controller = DummyLockedApple2Controller(
-            apple2=mock_locked_apple2,
-            gap_energy_motor_converter=lambda value, pol: configured_gap,
-            phase_energy_motor_converter=lambda value, pol: configured_phase,
-        )
-    return mock_locked_controller
-
-
-@pytest.mark.parametrize(
-    "pol, expect_top_outer, expect_btm_inner",
-    [
-        (Pol.LH, 0.0, 0.0),
-        (Pol.LV, 24.0, 24.0),
-        (Pol.PC, 16.5, 16.5),
-        (Pol.NC, -15.5, -15.5),
-        (Pol.LA, -16.4, 16.4),
-        (Pol.LA, 16.4, -16.4),
-    ],
-)
-async def test_id_polarisation_set_for_id_controller(
-    mock_locked_controller: DummyLockedApple2Controller,
-    mock_locked_apple2: Apple2[UndulatorLockedPhaseAxes],
-    pol: Pol,
-    expect_top_outer: float,
-    expect_btm_inner: float,
+async def test_jaw_phase_set_writes_setpoint_then_triggers_move(
+    mock_jaw_phase: UndulatorJawPhase,
 ):
-    await mock_locked_controller.polarisation.set(pol)
-    phase = mock_locked_apple2.phase_ref()
-    set_mock_value(phase.top_outer.user_readback, expect_top_outer)
-    set_mock_value(phase.btm_inner.user_readback, expect_btm_inner)
-    assert await mock_locked_controller.polarisation.get_value() == pol
+    await mock_jaw_phase.set(3.5)
+    get_mock_put(mock_jaw_phase.user_setpoint_str).assert_awaited_once_with("3.5")
+    get_mock_put(mock_jaw_phase.set_move).assert_awaited_once_with(1)
 
 
-async def test_id_controller_energy_sets_correct_values(
-    mock_locked_controller: DummyLockedApple2Controller,
-    mock_locked_apple2: Apple2[UndulatorLockedPhaseAxes],
-    configured_gap: float,
-    configured_phase: float,
+async def test_unstoppable_motors_have_no_stop_signal(
+    mock_id_gap: UndulatorGap,
+    mock_jaw_phase: UndulatorJawPhase,
+    mock_phase_axes: UndulatorPhaseAxes,
 ):
-    mock_set = set_mock_attr(mock_locked_apple2, "set", AsyncMock())
-    mock_locked_controller._check_and_get_pol_setpoint = AsyncMock(return_value=Pol.LH)
-    await mock_locked_controller.energy.set(100.0)
-    expected_val = Apple2Val(
-        phase=Apple2LockedPhasesVal(
-            top_outer=configured_phase,
-            btm_inner=configured_phase,
-        ),
-        gap=configured_gap,
-    )
-    mock_set.assert_awaited_once_with(id_motor_values=expected_val)
+    for motor in (mock_id_gap, mock_jaw_phase, *mock_phase_axes.axes):
+        assert "motor_stop" not in dict(motor.children())

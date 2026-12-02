@@ -6,12 +6,13 @@ from dodal.devices.beamlines.i05_shared import (
     energy_to_phase_converter,
 )
 from dodal.devices.insertion_device import (
-    Apple2,
     AppleKnotController,
     AppleKnotPathFinder,
     Pol,
+    UndulatorGap,
     UndulatorLockedPhaseAxes,
 )
+from dodal.testing.devices.apple2 import set_mock_apple2_values
 
 # mock_id_gap, mock_phase and mock_jaw_phase_axes to pytest.
 pytest_plugins = [
@@ -22,16 +23,19 @@ pytest_plugins = [
 
 @pytest.fixture
 async def mock_apple_knot_i05_controller(
-    mock_locked_apple2: Apple2[UndulatorLockedPhaseAxes],
+    mock_id_gap: UndulatorGap,
+    mock_locked_phase_axes: UndulatorLockedPhaseAxes,
     apple_knot_i05_path_finder: AppleKnotPathFinder,
 ) -> AppleKnotController[UndulatorLockedPhaseAxes]:
     async with init_devices(mock=True):
         mock_apple_knot_controller = AppleKnotController[UndulatorLockedPhaseAxes](
-            apple=mock_locked_apple2,
+            gap=mock_id_gap,
+            phase=mock_locked_phase_axes,
             gap_energy_motor_converter=energy_to_gap_converter,
             phase_energy_motor_converter=energy_to_phase_converter,
             path_finder=apple_knot_i05_path_finder,
         )
+    set_mock_apple2_values(mock_apple_knot_controller)
     return mock_apple_knot_controller
 
 
@@ -48,20 +52,28 @@ async def mock_apple_knot_i05_controller(
 )
 async def test_id_set_energy_const_pol(
     mock_apple_knot_i05_controller: AppleKnotController[UndulatorLockedPhaseAxes],
-    mock_locked_apple2: Apple2[UndulatorLockedPhaseAxes],
     target_energy: float,
     initial_gap: float,
     initial_phase_top_outer: float,
     expected_pol: Pol,
 ):
-    phase = mock_locked_apple2.phase_ref()
+    phase = mock_apple_knot_i05_controller.phase
     set_mock_value(phase.top_outer.user_readback, initial_phase_top_outer)
     set_mock_value(phase.btm_inner.user_readback, initial_phase_top_outer)
-    set_mock_value(mock_locked_apple2.gap_ref().user_readback, initial_gap)
-    assert await mock_apple_knot_i05_controller.polarisation.get_value() == expected_pol
+    set_mock_value(mock_apple_knot_i05_controller.gap.user_readback, initial_gap)
+    assert (
+        await mock_apple_knot_i05_controller.polarisation.user_readback.get_value()
+        == expected_pol
+    )
     await mock_apple_knot_i05_controller.energy.set(target_energy)
-    assert await mock_apple_knot_i05_controller.polarisation.get_value() == expected_pol
-    assert await mock_apple_knot_i05_controller.energy.get_value() == target_energy
+    assert (
+        await mock_apple_knot_i05_controller.polarisation.user_readback.get_value()
+        == expected_pol
+    )
+    assert (
+        await mock_apple_knot_i05_controller.energy.user_readback.get_value()
+        == target_energy
+    )
 
 
 @pytest.mark.parametrize(
@@ -75,27 +87,32 @@ async def test_id_set_energy_const_pol(
 )
 async def test_id_set_pol(
     mock_apple_knot_i05_controller: AppleKnotController[UndulatorLockedPhaseAxes],
-    mock_locked_apple2: Apple2[UndulatorLockedPhaseAxes],
     initial_pol: Pol,
     initial_energy: float,
     target_pol: Pol,
 ):
-    set_mock_value(mock_apple_knot_i05_controller._energy, initial_energy)
+    set_mock_value(mock_apple_knot_i05_controller.energy.user_setpoint, initial_energy)
     set_mock_value(
-        mock_locked_apple2.gap_ref().user_readback,
+        mock_apple_knot_i05_controller.gap.user_readback,
         energy_to_gap_converter(initial_energy, initial_pol),
     )
     set_mock_value(
-        mock_locked_apple2.phase_ref().top_outer.user_readback,
+        mock_apple_knot_i05_controller.phase.top_outer.user_readback,
         energy_to_phase_converter(initial_energy, initial_pol),
     )
     set_mock_value(
-        mock_locked_apple2.phase_ref().btm_inner.user_readback,
+        mock_apple_knot_i05_controller.phase.btm_inner.user_readback,
         energy_to_phase_converter(initial_energy, initial_pol),
     )
-    assert await mock_apple_knot_i05_controller.polarisation.get_value() == initial_pol
+    assert (
+        await mock_apple_knot_i05_controller.polarisation.user_readback.get_value()
+        == initial_pol
+    )
     await mock_apple_knot_i05_controller.polarisation.set(target_pol)
-    assert await mock_apple_knot_i05_controller.polarisation.get_value() == target_pol
+    assert (
+        await mock_apple_knot_i05_controller.polarisation.user_readback.get_value()
+        == target_pol
+    )
 
 
 @pytest.mark.parametrize(
@@ -109,25 +126,27 @@ async def test_id_set_pol(
 )
 async def test_id_set_pol_fails(
     mock_apple_knot_i05_controller: AppleKnotController[UndulatorLockedPhaseAxes],
-    mock_locked_apple2: Apple2[UndulatorLockedPhaseAxes],
     initial_pol: Pol,
     initial_energy: float,
     target_pol: Pol,
 ):
-    set_mock_value(mock_apple_knot_i05_controller._energy, initial_energy)
+    set_mock_value(mock_apple_knot_i05_controller.energy.user_setpoint, initial_energy)
     set_mock_value(
-        mock_locked_apple2.gap_ref().user_readback,
+        mock_apple_knot_i05_controller.gap.user_readback,
         energy_to_gap_converter(initial_energy, initial_pol),
     )
     set_mock_value(
-        mock_locked_apple2.phase_ref().top_outer.user_readback,
+        mock_apple_knot_i05_controller.phase.top_outer.user_readback,
         energy_to_phase_converter(initial_energy, initial_pol),
     )
     set_mock_value(
-        mock_locked_apple2.phase_ref().btm_inner.user_readback,
+        mock_apple_knot_i05_controller.phase.btm_inner.user_readback,
         energy_to_phase_converter(initial_energy, initial_pol),
     )
-    assert await mock_apple_knot_i05_controller.polarisation.get_value() == initial_pol
+    assert (
+        await mock_apple_knot_i05_controller.polarisation.user_readback.get_value()
+        == initial_pol
+    )
     with pytest.raises(
         RuntimeError,
         match="No valid path found for move avoiding exclusion zones.",
@@ -145,15 +164,14 @@ async def test_id_set_pol_fails(
 )
 async def test_id_set_fails_exclusion_zone(
     mock_apple_knot_i05_controller: AppleKnotController[UndulatorLockedPhaseAxes],
-    mock_locked_apple2: Apple2[UndulatorLockedPhaseAxes],
     target_energy: float,
     initial_gap: float,
     initial_phase_top_outer: float,
 ):
-    phase = mock_locked_apple2.phase_ref()
+    phase = mock_apple_knot_i05_controller.phase
     set_mock_value(phase.top_outer.user_readback, initial_phase_top_outer)
     set_mock_value(phase.btm_inner.user_readback, initial_phase_top_outer)
-    set_mock_value(mock_locked_apple2.gap_ref().user_readback, initial_gap)
+    set_mock_value(mock_apple_knot_i05_controller.gap.user_readback, initial_gap)
     with pytest.raises(
         RuntimeError,
         match="No valid path found for move avoiding exclusion zones.",
@@ -169,14 +187,13 @@ async def test_id_set_fails_exclusion_zone(
 )
 async def test_id_set_fails_top_bottom_phase_mismatch(
     mock_apple_knot_i05_controller: AppleKnotController[UndulatorLockedPhaseAxes],
-    mock_locked_apple2: Apple2[UndulatorLockedPhaseAxes],
     initial_phase_top_outer: float,
     initial_phase_bottom_inner: float,
 ):
-    phase = mock_locked_apple2.phase_ref()
+    phase = mock_apple_knot_i05_controller.phase
     set_mock_value(phase.top_outer.user_readback, initial_phase_top_outer)
     set_mock_value(phase.btm_inner.user_readback, initial_phase_bottom_inner)
-    set_mock_value(mock_locked_apple2.gap_ref().user_readback, 50.0)
+    set_mock_value(mock_apple_knot_i05_controller.gap.user_readback, 50.0)
     with pytest.raises(
         RuntimeError,
         match=f"Upper phase {initial_phase_top_outer} and lower phase {initial_phase_bottom_inner} values are not close enough.",

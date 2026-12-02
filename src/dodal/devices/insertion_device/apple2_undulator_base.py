@@ -1,13 +1,25 @@
 import abc
 import asyncio
+from dataclasses import dataclass
 from typing import Generic, TypeVar
 
-from ophyd_async.core import DEFAULT_TIMEOUT, SignalR, SignalW, wait_for_value
+from ophyd_async.core import (
+    DEFAULT_TIMEOUT,
+    SignalR,
+    SignalW,
+    TimeoutCalculator,
+    wait_for_value,
+)
 
 from dodal.common.enums import EnabledDisabledUpper
+from dodal.devices.insertion_device.apple2_motors import (
+    UnstoppableMotorFlyableMoveLogic,
+)
 from dodal.devices.insertion_device.enum import UndulatorGateStatus
 
 T = TypeVar("T")
+
+MAXIMUM_MOVE_TIME = 550  # There is no useful movements take longer than this.
 
 
 def estimate_motor_timeout(setpoint: float, readback: float, velocity: float):
@@ -43,6 +55,35 @@ async def set_move_and_wait_for_gate(
 ):
     await set_move.set(value=1, timeout=timeout)
     await wait_for_value(gate, UndulatorGateStatus.CLOSE, timeout=timeout)
+
+
+@dataclass
+class UndulatorGatedMoveLogic(UnstoppableMotorFlyableMoveLogic):
+    """Move logic for a single undulator motor that uses gated motion.
+
+    Writing the setpoint does not move the motor. The move is started by writing to
+    ``set_move`` and is complete when the ``gate`` closes. Moves are refused if the
+    undulator is disabled or already moving.
+    """
+
+    gate: SignalR[UndulatorGateStatus]
+    status: SignalR[EnabledDisabledUpper]
+    set_move: SignalW[int]
+
+    async def calculate_timeout(
+        self, old_position: float, new_position: float
+    ) -> float:
+        velocity = await self.velocity.get_value()
+        return estimate_motor_timeout(new_position, old_position, velocity)
+
+    async def check_move(self, new_position: float) -> None:
+        await undulator_check_move(self.status, self.gate)
+        # Check motor is within limits
+        await super().check_move(new_position)
+
+    async def move(self, new_position: float, timeout: TimeoutCalculator) -> None:
+        await self.setpoint.set(new_position, timeout=timeout())
+        await set_move_and_wait_for_gate(self.gate, self.set_move, timeout())
 
 
 class UndulatorBase(Generic[T]):

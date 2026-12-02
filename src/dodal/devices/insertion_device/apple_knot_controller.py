@@ -6,13 +6,13 @@ from numpy import sign
 
 from dodal.common import Rectangle2D
 from dodal.devices.insertion_device.apple2_controller import (
-    Apple2,
     Apple2Controller,
     Apple2LockedPhasesVal,
     Apple2Val,
     EnergyMotorConvertor,
     PhaseAxesType,
 )
+from dodal.devices.insertion_device.apple2_undulator_gap import UndulatorGap
 from dodal.devices.insertion_device.enum import Pol
 from dodal.log import LOGGER
 
@@ -133,9 +133,7 @@ class AppleKnotPathFinder:
         )
 
 
-class AppleKnotController(
-    Apple2Controller[Apple2[PhaseAxesType]], Generic[PhaseAxesType]
-):
+class AppleKnotController(Apple2Controller[PhaseAxesType], Generic[PhaseAxesType]):
     """Controller for Apple Knot undulator with unique feature of calculating a move
     path through gap and phase space avoiding the exclusion zone around 0-0 gap-phase.
     See https://confluence.diamond.ac.uk/x/vQENAg for more details.
@@ -143,7 +141,8 @@ class AppleKnotController(
 
     def __init__(
         self,
-        apple: Apple2[PhaseAxesType],
+        gap: UndulatorGap,
+        phase: PhaseAxesType,
         gap_energy_motor_converter: EnergyMotorConvertor,
         phase_energy_motor_converter: EnergyMotorConvertor,
         path_finder: AppleKnotPathFinder,
@@ -154,7 +153,8 @@ class AppleKnotController(
     ) -> None:
         self.path_finder = path_finder
         super().__init__(
-            apple2=apple,
+            gap=gap,
+            phase=phase,
             gap_energy_motor_converter=gap_energy_motor_converter,
             phase_energy_motor_converter=phase_energy_motor_converter,
             maximum_gap_motor_position=maximum_gap_motor_position,
@@ -167,16 +167,15 @@ class AppleKnotController(
         await self.check_top_bottom_phase_match()
         pol = await self._check_and_get_pol_setpoint()
         await self._combined_move(energy, pol)
-        await self._energy.set(energy)
+        await self.energy.user_setpoint.set(energy)
 
     async def check_top_bottom_phase_match(self) -> None:
         """Check that the top and bottom phase motors are in sync.
         Raise an error if they are not within tolerance.
         """
-        phase = self.apple2_ref().phase_ref()
         current_phase_top, current_phase_bottom = await asyncio.gather(
-            phase.top_outer.user_readback.get_value(),
-            phase.btm_inner.user_readback.get_value(),
+            self.phase.top_outer.user_readback.get_value(),
+            self.phase.btm_inner.user_readback.get_value(),
         )
         if not isclose(current_phase_top, current_phase_bottom, abs_tol=5e-2):
             raise RuntimeError(
@@ -187,8 +186,8 @@ class AppleKnotController(
     async def _combined_move(self, energy: float, pol: Pol) -> None:
         # get current apple2 value
         current_phase_top, current_gap = await asyncio.gather(
-            self.apple2_ref().phase_ref().top_outer.user_readback.get_value(),
-            self.apple2_ref().gap_ref().user_readback.get_value(),
+            self.phase.top_outer.user_readback.get_value(),
+            self.gap.user_readback.get_value(),
         )
         current_apple2_val = self._get_apple2_value(
             current_gap, current_phase_top, Pol.NONE
@@ -206,7 +205,7 @@ class AppleKnotController(
         # execute the moves along the path
         for apple2_val in manhattan_path:
             LOGGER.info(f"Moving to apple2 values: {apple2_val}")
-            await self.apple2_ref().set(id_motor_values=apple2_val)
+            await self.move_motors(apple2_val)
 
     def _get_apple2_value(self, gap: float, phase: float, pol: Pol) -> Apple2Val:
         apple2_val = Apple2Val(

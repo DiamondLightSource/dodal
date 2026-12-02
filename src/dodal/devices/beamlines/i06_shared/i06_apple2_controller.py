@@ -1,44 +1,50 @@
+from typing import Generic
+
+from dodal.devices.beamlines.i06_shared.i06_epics_lookup import (
+    I06EpicsPolynomialDevice,
+)
 from dodal.devices.insertion_device import (
-    Apple2,
     Apple2Controller,
     Apple2PhasesVal,
     Apple2Val,
-    EnergyMotorLookup,
+    PhaseAxesType,
     Pol,
-    UndulatorPhaseAxes,
+    UndulatorGap,
 )
 
 
-class I06Apple2Controller(Apple2Controller[Apple2[UndulatorPhaseAxes]]):
+class I06Apple2Controller(Apple2Controller[PhaseAxesType], Generic[PhaseAxesType]):
     """I06Apple2Controller extends Apple2Controller to provide specialized lookup-table
     control for the I06 Insertion Device.
 
     It manages bidirectional conversions between energy and motor positions (gap/phase)
-    using dynamically updated polynomial lookup tables.
+    using polynomial lookup tables whose coefficients are read from EPICS. Trigger
+    the `polynomial` child device to refresh the lookup tables.
 
     Args:
-        apple2 (Apple2): An Apple2 device with UndulatorPhaseAxes.
-        gap_energy_motor_lut (EnergyMotorLookup): Handles Energy -> Gap lookup logic.
-        phase_energy_motor_lut (EnergyMotorLookup): Handles Energy -> Phase lookup logic.
-        gap_motor_energy_lut (EnergyMotorLookup): Handles Gap -> Energy inverse lookup logic.
+        gap (UndulatorGap): The gap motor of the undulator.
+        phase (PhaseAxesType): The phase motors of the undulator.
+        polynomial (I06EpicsPolynomialDevice): Device providing the Energy -> Gap,
+            Energy -> Phase and Gap -> Energy lookups.
         units (str, optional): The units for energy values. Defaults to "eV".
         name (str, optional): Name of the controller device.
     """
 
     def __init__(
         self,
-        apple2: Apple2[UndulatorPhaseAxes],
-        gap_energy_motor_lut: EnergyMotorLookup,
-        phase_energy_motor_lut: EnergyMotorLookup,
-        inverse_gap_energy_motor_lut: EnergyMotorLookup,
+        gap: UndulatorGap,
+        phase: PhaseAxesType,
+        polynomial: I06EpicsPolynomialDevice,
         units: str = "eV",
         name: str = "",
     ) -> None:
+        self.polynomial = polynomial
         super().__init__(
-            apple2=apple2,
-            gap_energy_motor_converter=gap_energy_motor_lut.find_value_in_lookup_table,
-            phase_energy_motor_converter=phase_energy_motor_lut.find_value_in_lookup_table,
-            inverse_gap_energy_motor_converter=inverse_gap_energy_motor_lut.find_value_in_lookup_table,
+            gap=gap,
+            phase=phase,
+            gap_energy_motor_converter=polynomial.energy_gap_motor_lookup.find_value_in_lookup_table,
+            phase_energy_motor_converter=polynomial.energy_phase_motor_lookup.find_value_in_lookup_table,
+            inverse_gap_energy_motor_converter=polynomial.gap_motor_energy_lookup.find_value_in_lookup_table,
             units=units,
             name=name,
         )

@@ -1,14 +1,18 @@
 import pytest
-from ophyd_async.core import init_devices, set_mock_value
+from ophyd_async.core import init_devices
 
-from dodal.common.enums import EnabledDisabledUpper
 from dodal.devices.insertion_device import (
     Apple2,
     UndulatorGap,
-    UndulatorGateStatus,
     UndulatorJawPhase,
     UndulatorLockedPhaseAxes,
     UndulatorPhaseAxes,
+)
+from dodal.testing.devices.apple2 import (
+    set_mock_apple2_values,
+    set_mock_id_gap_values,
+    set_mock_jaw_phase_values,
+    set_mock_phase_axes_values,
 )
 
 
@@ -16,11 +20,7 @@ from dodal.devices.insertion_device import (
 async def mock_id_gap(prefix: str = "BLXX-EA-DET-007:") -> UndulatorGap:
     async with init_devices(mock=True):
         mock_id_gap = UndulatorGap(prefix)
-    set_mock_value(mock_id_gap.gate, UndulatorGateStatus.CLOSE)
-    set_mock_value(mock_id_gap.velocity, 1)
-    set_mock_value(mock_id_gap.user_readback, 1)
-    set_mock_value(mock_id_gap.user_setpoint_str, "1")
-    set_mock_value(mock_id_gap.status, EnabledDisabledUpper.ENABLED)
+    set_mock_id_gap_values(mock_id_gap)
     return mock_id_gap
 
 
@@ -35,12 +35,7 @@ async def mock_phase_axes(prefix: str = "BLXX-EA-DET-007:") -> UndulatorPhaseAxe
             btm_inner="RPQ4",
         )
     assert mock_phase_axes.name == "mock_phase_axes"
-    set_mock_value(mock_phase_axes.gate, UndulatorGateStatus.CLOSE)
-    set_mock_value(mock_phase_axes.top_outer.velocity, 2)
-    set_mock_value(mock_phase_axes.top_inner.velocity, 2)
-    set_mock_value(mock_phase_axes.btm_outer.velocity, 2)
-    set_mock_value(mock_phase_axes.btm_inner.velocity, 2)
-    set_mock_value(mock_phase_axes.status, EnabledDisabledUpper.ENABLED)
+    set_mock_phase_axes_values(mock_phase_axes)
     return mock_phase_axes
 
 
@@ -50,11 +45,7 @@ async def mock_jaw_phase(prefix: str = "BLXX-EA-DET-007:") -> UndulatorJawPhase:
         mock_jaw_phase = UndulatorJawPhase(
             prefix=prefix, move_pv="RPQ1", jaw_phase="JAW"
         )
-    set_mock_value(mock_jaw_phase.gate, UndulatorGateStatus.CLOSE)
-    set_mock_value(mock_jaw_phase.jaw_phase.velocity, 2)
-    set_mock_value(mock_jaw_phase.jaw_phase.user_readback, 0)
-    set_mock_value(mock_jaw_phase.jaw_phase.user_setpoint_readback, 0)
-    set_mock_value(mock_jaw_phase.status, EnabledDisabledUpper.ENABLED)
+    set_mock_jaw_phase_values(mock_jaw_phase)
     return mock_jaw_phase
 
 
@@ -69,14 +60,7 @@ async def mock_locked_phase_axes(
             btm_inner="RPQ4",
         )
     assert mock_phase_axes.name == "mock_phase_axes"
-    set_mock_value(mock_phase_axes.gate, UndulatorGateStatus.CLOSE)
-    set_mock_value(mock_phase_axes.top_outer.velocity, 2)
-    set_mock_value(mock_phase_axes.btm_inner.velocity, 2)
-    set_mock_value(mock_phase_axes.top_outer.user_readback, 2)
-    set_mock_value(mock_phase_axes.btm_inner.user_readback, 2)
-    set_mock_value(mock_phase_axes.top_outer.user_setpoint_readback, 2)
-    set_mock_value(mock_phase_axes.btm_inner.user_setpoint_readback, 2)
-    set_mock_value(mock_phase_axes.status, EnabledDisabledUpper.ENABLED)
+    set_mock_phase_axes_values(mock_phase_axes)
     return mock_phase_axes
 
 
@@ -85,9 +69,10 @@ async def mock_locked_apple2(
     mock_id_gap: UndulatorGap,
     mock_locked_phase_axes: UndulatorLockedPhaseAxes,
 ) -> Apple2[UndulatorLockedPhaseAxes]:
-    with init_devices(mock=True):
+    async with init_devices(mock=True):
         mock_locked_apple2 = Apple2[UndulatorLockedPhaseAxes](
-            id_gap=mock_id_gap,
-            id_phase=mock_locked_phase_axes,
+            gap=mock_id_gap,
+            phase=mock_locked_phase_axes,
         )
+    set_mock_apple2_values(mock_locked_apple2)
     return mock_locked_apple2

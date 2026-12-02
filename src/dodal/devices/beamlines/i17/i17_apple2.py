@@ -1,27 +1,21 @@
 from dodal.devices.insertion_device import (
-    Apple2,
     Apple2Controller,
     Apple2PhasesVal,
     Apple2Val,
     Pol,
+    UndulatorGap,
     UndulatorPhaseAxes,
 )
 from dodal.devices.insertion_device.energy_motor_lookup import EnergyMotorLookup
 
-ROW_PHASE_MOTOR_TOLERANCE = 0.004
-MAXIMUM_ROW_PHASE_MOTOR_POSITION = 24.0
-MAXIMUM_GAP_MOTOR_POSITION = 100
-DEFAULT_JAW_PHASE_POLY_PARAMS = [1.0 / 7.5, -120.0 / 7.5]
-ALPHA_OFFSET = 180
-MAXIMUM_MOVE_TIME = 550  # There is no useful movements take longer than this.
 
-
-class I17Apple2Controller(Apple2Controller[Apple2[UndulatorPhaseAxes]]):
-    """I17Apple2Controller is a extension of Apple2Controller which provide linear
-    arbitrary angle control.
+class I17Apple2Controller(Apple2Controller[UndulatorPhaseAxes]):
+    """I17Apple2Controller is an extension of Apple2Controller for the I17 insertion
+    device.
 
     Args:
-        apple2 (Apple2): An Apple2 device.
+        gap (UndulatorGap): The gap motor of the undulator.
+        phase (UndulatorPhaseAxes): The phase motors of the undulator.
         gap_energy_motor_lut (EnergyMotorLookup): The class that handles the gap
             look up table logic for the insertion device.
         phase_energy_motor_lut (EnergyMotorLookup): The class that handles the phase
@@ -32,7 +26,8 @@ class I17Apple2Controller(Apple2Controller[Apple2[UndulatorPhaseAxes]]):
 
     def __init__(
         self,
-        apple2: Apple2[UndulatorPhaseAxes],
+        gap: UndulatorGap,
+        phase: UndulatorPhaseAxes,
         gap_energy_motor_lut: EnergyMotorLookup,
         phase_energy_motor_lut: EnergyMotorLookup,
         units: str = "eV",
@@ -41,7 +36,8 @@ class I17Apple2Controller(Apple2Controller[Apple2[UndulatorPhaseAxes]]):
         self.gap_energy_motor_lut = gap_energy_motor_lut
         self.phase_energy_motor_lut = phase_energy_motor_lut
         super().__init__(
-            apple2=apple2,
+            gap=gap,
+            phase=phase,
             gap_energy_motor_converter=gap_energy_motor_lut.find_value_in_lookup_table,
             phase_energy_motor_converter=phase_energy_motor_lut.find_value_in_lookup_table,
             units=units,

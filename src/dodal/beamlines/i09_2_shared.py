@@ -11,11 +11,8 @@ from dodal.devices.beamlines.i09_2_shared.i09_apple2 import (
 )
 from dodal.devices.hutch_shutter import HutchShutter
 from dodal.devices.insertion_device import (
-    Apple2,
     Apple2EnforceLHMoveController,
     BeamEnergy,
-    InsertionDeviceEnergy,
-    InsertionDevicePolarisation,
     UndulatorGap,
     UndulatorPhaseAxes,
 )
@@ -55,35 +52,19 @@ def pgm() -> PlaneGratingMonochromator:
 
 
 @devices.factory()
-def jgap() -> UndulatorGap:
-    return UndulatorGap(prefix=f"{J_PREFIX.insertion_prefix}-MO-SERVC-01:")
-
-
-@devices.factory()
-def jphase() -> UndulatorPhaseAxes:
-    return UndulatorPhaseAxes(
-        prefix=f"{J_PREFIX.insertion_prefix}-MO-SERVC-01:",
-        top_outer="PUO",
-        top_inner="PUI",
-        btm_inner="PLI",
-        btm_outer="PLO",
-    )
-
-
-@devices.factory()
-def jid(jgap: UndulatorGap, jphase: UndulatorPhaseAxes) -> Apple2[UndulatorPhaseAxes]:
-    """I09 soft x-ray insertion device."""
-    return Apple2[UndulatorPhaseAxes](id_gap=jgap, id_phase=jphase)
-
-
-@devices.factory()
-def jidcontroller(
-    jid: Apple2[UndulatorPhaseAxes],
+def jid(
     config_client: ConfigClient,
 ) -> Apple2EnforceLHMoveController[UndulatorPhaseAxes]:
-    """J09 insertion device controller."""
+    """I09 soft x-ray insertion device."""
     return Apple2EnforceLHMoveController[UndulatorPhaseAxes](
-        apple2=jid,
+        gap=UndulatorGap(prefix=f"{J_PREFIX.insertion_prefix}-MO-SERVC-01:"),
+        phase=UndulatorPhaseAxes(
+            prefix=f"{J_PREFIX.insertion_prefix}-MO-SERVC-01:",
+            top_outer="PUO",
+            top_inner="PUI",
+            btm_inner="PLI",
+            btm_outer="PLO",
+        ),
         gap_energy_motor_lut=ConfigServerEnergyMotorLookup(
             lut_config=LookupTableColumnConfig(poly_deg=J09_GAP_POLY_DEG_COLUMNS),
             config_client=config_client,
@@ -96,22 +77,9 @@ def jidcontroller(
 
 
 @devices.factory()
-def jidenergy(
-    jidcontroller: Apple2EnforceLHMoveController[UndulatorPhaseAxes],
-) -> InsertionDeviceEnergy:
-    return InsertionDeviceEnergy(id_controller=jidcontroller)
-
-
-@devices.factory()
-def jpolarisation(
-    jidcontroller: Apple2EnforceLHMoveController[UndulatorPhaseAxes],
-) -> InsertionDevicePolarisation:
-    return InsertionDevicePolarisation(id_controller=jidcontroller)
-
-
-@devices.factory()
 def jenergy(
-    jidenergy: InsertionDeviceEnergy, pgm: PlaneGratingMonochromator
+    jid: Apple2EnforceLHMoveController[UndulatorPhaseAxes],
+    pgm: PlaneGratingMonochromator,
 ) -> BeamEnergy:
     """Beam energy."""
-    return BeamEnergy(id_energy=jidenergy, mono=pgm.energy)
+    return BeamEnergy(id_energy=jid.energy, mono=pgm.energy)

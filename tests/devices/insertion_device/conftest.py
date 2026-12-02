@@ -18,6 +18,7 @@ from dodal.devices.insertion_device import (
 )
 from dodal.devices.insertion_device.energy_motor_lookup import EnergyMotorLookup
 from dodal.devices.pgm import PlaneGratingMonochromator
+from dodal.testing.devices.apple2 import set_mock_apple2_values
 from tests.devices.insertion_device.util import GenerateConfigLookupTable
 
 
@@ -60,10 +61,11 @@ def lut(generate_config_lut: GenerateConfigLookupTable) -> LookupTable:
     )
 
 
-class DummyApple2Controller(Apple2Controller[Apple2[UndulatorPhaseAxes]]):
+class DummyApple2Controller(Apple2Controller[UndulatorPhaseAxes]):
     def __init__(
         self,
-        apple2: Apple2[UndulatorPhaseAxes],
+        gap: UndulatorGap,
+        phase: UndulatorPhaseAxes,
         gap_energy_motor_lut: EnergyMotorLookup,
         phase_energy_motor_lut: EnergyMotorLookup,
         units: str = "eV",
@@ -72,7 +74,8 @@ class DummyApple2Controller(Apple2Controller[Apple2[UndulatorPhaseAxes]]):
         self.gap_energy_motor_lut = gap_energy_motor_lut
         self.phase_energy_motor_lut = phase_energy_motor_lut
         super().__init__(
-            apple2=apple2,
+            gap=gap,
+            phase=phase,
             gap_energy_motor_converter=gap_energy_motor_lut.find_value_in_lookup_table,
             phase_energy_motor_converter=phase_energy_motor_lut.find_value_in_lookup_table,
             units=units,
@@ -109,26 +112,29 @@ async def mock_pgm(prefix: str = "BLXX-EA-DET-007:") -> PlaneGratingMonochromato
 @pytest.fixture
 async def mock_apple2(
     mock_id_gap: UndulatorGap, mock_phase_axes: UndulatorPhaseAxes
-) -> Apple2:
+) -> Apple2[UndulatorPhaseAxes]:
     async with init_devices(mock=True):
-        mock_apple2 = Apple2(id_gap=mock_id_gap, id_phase=mock_phase_axes)
+        mock_apple2 = Apple2(gap=mock_id_gap, phase=mock_phase_axes)
+    set_mock_apple2_values(mock_apple2)
     return mock_apple2
 
 
 @pytest.fixture
 async def mock_id_controller(
-    mock_apple2: Apple2[UndulatorPhaseAxes],
+    mock_id_gap: UndulatorGap, mock_phase_axes: UndulatorPhaseAxes
 ) -> DummyApple2Controller:
     mock_gap_energy_motor_lut = EnergyMotorLookup()
     mock_gap_energy_motor_lut.find_value_in_lookup_table = MagicMock(return_value=42.0)
     mock_phase_energy_motor_lut = EnergyMotorLookup()
     mock_phase_energy_motor_lut.find_value_in_lookup_table = MagicMock(return_value=7.5)
-    with init_devices(mock=True):
+    async with init_devices(mock=True):
         mock_id_controller = DummyApple2Controller(
-            apple2=mock_apple2,
+            gap=mock_id_gap,
+            phase=mock_phase_axes,
             gap_energy_motor_lut=mock_gap_energy_motor_lut,
             phase_energy_motor_lut=mock_phase_energy_motor_lut,
         )
+    set_mock_apple2_values(mock_id_controller)
     return mock_id_controller
 
 
@@ -136,8 +142,4 @@ async def mock_id_controller(
 async def mock_id_energy(
     mock_id_controller: DummyApple2Controller,
 ) -> InsertionDeviceEnergy:
-    async with init_devices(mock=True):
-        mock_id_energy = InsertionDeviceEnergy(
-            id_controller=mock_id_controller,
-        )
-    return mock_id_energy
+    return mock_id_controller.energy
