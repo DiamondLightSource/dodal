@@ -26,7 +26,11 @@ from dodal.devices.beamlines.i19.access_controlled.shutter import (
 )
 from dodal.devices.beamlines.i19.beamstop import BeamStop
 from dodal.devices.beamlines.i19.pin_tip import PinTipCentreHolder
+from dodal.devices.cryostream import OxfordCryoStream
 from dodal.devices.oav.beam_centre.beam_centre import CentreEllipseMethod
+from dodal.devices.oav.beam_centre.centroid_from_epics import (
+    CentroidFromEpics,
+)
 from dodal.devices.oav.oav_detector import OAVBeamCentreFile
 from dodal.devices.oav.oav_parameters import OAVConfigBeamCentre
 from dodal.devices.oav.pin_image_recognition import PinTipDetection
@@ -34,8 +38,8 @@ from dodal.devices.synchrotron import Synchrotron
 from dodal.devices.zebra.zebra import Zebra
 from dodal.devices.zebra.zebra_constants_mapping import (
     ZebraMapping,
+    ZebraOutputs,
     ZebraSources,
-    ZebraTTLOutputs,
 )
 from dodal.log import set_beamline as set_log_beamline
 from dodal.utils import BeamlinePrefix, get_beamline_name
@@ -50,16 +54,18 @@ set_utils_beamline(BL)
 I19_1_COMMISSIONING_INSTR_SESSION: str = "cm44168-3"
 
 I19_1_ZEBRA_MAPPING = ZebraMapping(
-    outputs=ZebraTTLOutputs(TTL_PILATUS=1),
+    outputs=ZebraOutputs(TTL_PILATUS=1),
     sources=ZebraSources(),
 )
 
 DAQ_CONFIGURATION_PATH = "/dls_sw/i19-1/software/daq_configuration"
-
+BEAMLINE_PARAMETERS_PATH = f"{DAQ_CONFIGURATION_PATH}/domain/beamline.parameters"
 ZOOM_PARAMS_FILE = (
     "/dls_sw/i19-1/software/gda_versions/gda/config/xml/jCameraManZoomLevels.xml"
 )
 DISPLAY_CONFIG = f"{DAQ_CONFIGURATION_PATH}/domain/display.configuration"
+HFM_LUT = f"{DAQ_CONFIGURATION_PATH}/lookup/hfm_nudge_to_position.txt"
+VFM_LUT = f"{DAQ_CONFIGURATION_PATH}/lookup/vfm_nudge_to_position.txt"
 
 SHARED_CONFIG_PATH = "/dls_sw/i19-1/software/i19-acquisition/i19-shared"
 MIRROR_ENERGY_FILE_PATH = f"{SHARED_CONFIG_PATH}/json/MirrorEnergyRanges.json"
@@ -88,8 +94,13 @@ def attenuator_motor_squad() -> AttenuatorMotorSquad:
 
 
 @devices.factory()
-def beamstop() -> BeamStop:
-    return BeamStop(prefix=f"{PREFIX.beamline_prefix}-RS-ABSB-01:")
+def beamstop(config_client: ConfigClient) -> BeamStop:
+    return BeamStop(
+        prefix=f"{PREFIX.beamline_prefix}-RS-ABSB-01:",
+        hutch=HutchState.EH1,
+        beamline_parameters=BEAMLINE_PARAMETERS_PATH,
+        config_client=config_client,
+    )
 
 
 @devices.factory()
@@ -98,6 +109,11 @@ def beam_centre() -> CentreEllipseMethod:
         prefix=f"{PREFIX.beamline_prefix}-EA-OAV-01:",
         overlay_channel=7,
     )
+
+
+@devices.factory()
+def cryostream() -> OxfordCryoStream:
+    return OxfordCryoStream(f"{PREFIX.beamline_prefix}-CG-CSTRM-02:")
 
 
 @devices.factory()
@@ -191,20 +207,29 @@ def zebra() -> Zebra:
 
 
 @devices.factory()
-def hfm_piezo() -> AccessControlledPiezoActuator:
+def beam_centre_from_epics() -> CentroidFromEpics:
+    return CentroidFromEpics(f"{PREFIX.beamline_prefix}-EA-OAV-01:")
+
+
+@devices.factory()
+def hfm_piezo(config_client: ConfigClient) -> AccessControlledPiezoActuator:
     return AccessControlledPiezoActuator(
         prefix=f"{PREFIX.beamline_prefix}-OP-HFM-01:",
         mirror_type=FocusingMirrorName.HFM,
         hutch=HutchState.EH1,
+        voltage_to_position_lut=HFM_LUT,
+        config_client=config_client,
         instrument_session=I19_1_COMMISSIONING_INSTR_SESSION,
     )
 
 
 @devices.factory()
-def vfm_piezo() -> AccessControlledPiezoActuator:
+def vfm_piezo(config_client: ConfigClient) -> AccessControlledPiezoActuator:
     return AccessControlledPiezoActuator(
         prefix=f"{PREFIX.beamline_prefix}-OP-VFM-01:",
         mirror_type=FocusingMirrorName.VFM,
         hutch=HutchState.EH1,
+        voltage_to_position_lut=VFM_LUT,
+        config_client=config_client,
         instrument_session=I19_1_COMMISSIONING_INSTR_SESSION,
     )
