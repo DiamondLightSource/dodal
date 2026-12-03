@@ -1,3 +1,7 @@
+"""This is a laser PEEM offline laboratory beamline. It doesn't use any components from
+synchrotron or beamline optics.
+"""
+
 from dodal.common.beamlines.beamline_utils import set_beamline as set_utils_beamline
 from dodal.device_manager import DeviceManager
 from dodal.devices.beamlines.i06_2 import PEEMManipulator
