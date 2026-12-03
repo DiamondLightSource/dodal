@@ -19,7 +19,7 @@ from ophyd_async.testing import assert_emitted
 from pydantic import ValidationError
 
 from dodal.devices.motors import Motor
-from dodal.plans.wrapped import (
+from dodal.plans.scans.wrapped import (
     _make_list_scan_args,
     _make_num_scan_args,
     _make_step_scan_args,
