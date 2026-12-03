@@ -71,6 +71,14 @@ class MagnetAxisMovableLogic(MovableLogic[float]):
     axis_mode: MagnetMode
     magnet_set_within_boundary: MagnetMoveWithinBoundary
 
+    async def ensure_stopped(self) -> None:
+        """No hardware stop is implemented for the magnet axis.
+
+        Matches the behaviour before ophyd-async 0.22, where ``MovableLogic.stop``
+        defaulted to a no-op. ``StandardMovable.stop()`` still cancels the
+        in-progress ``move()``, but the magnet will continue ramping.
+        """
+
     async def move(self, new_position: float, timeout: TimeoutCalculator) -> None:
         values = {self.axis_mode.axis_alias: new_position}
         await self.magnet_set_within_boundary(MagnetRequest(**values))
@@ -115,7 +123,7 @@ class MagnetAxis(StandardReadable, StandardMovable[float], Flyable, Preparable):
         super().__init__(name)
 
     @cached_property
-    def movable_logic(self) -> MagnetAxisMovableLogic:
+    def logic(self) -> MagnetAxisMovableLogic:
         return self._movable_logic
 
     @AsyncStatus.wrap

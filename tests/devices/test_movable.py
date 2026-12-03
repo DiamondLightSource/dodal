@@ -15,6 +15,11 @@ from ophyd_async.core._movable import MoveTimeout
 from dodal.devices.movable import MovableWithToleranceLogic, is_within_tolerance
 
 
+class _MovableWithToleranceLogicImpl(MovableWithToleranceLogic):
+    async def ensure_stopped(self) -> None:
+        pass
+
+
 class MovableWithToleranceImpl(StandardMovable[float]):
     def __init__(self, name: str = ""):
         self.tolerance = soft_signal_rw(float)
@@ -23,8 +28,8 @@ class MovableWithToleranceImpl(StandardMovable[float]):
         super().__init__(name=name)
 
     @cached_property
-    def movable_logic(self) -> MovableWithToleranceLogic:
-        return MovableWithToleranceLogic(
+    def logic(self) -> MovableWithToleranceLogic:
+        return _MovableWithToleranceLogicImpl(
             readback=self.user_readback,
             setpoint=self.user_setpoint,
             tolerance=self.tolerance,
@@ -79,8 +84,8 @@ async def test_movable_with_tolerance_logic_moves_to_setpoint_and_is_done_when_w
     tolerance = 0.1
     set_mock_value(movable_with_tolerance.tolerance, tolerance)
 
-    set_mock_value(movable_with_tolerance.movable_logic.setpoint, initial_setpoint)
-    set_mock_value(movable_with_tolerance.movable_logic.readback, initial_readback)
+    set_mock_value(movable_with_tolerance.logic.setpoint, initial_setpoint)
+    set_mock_value(movable_with_tolerance.logic.readback, initial_readback)
     assert (
         is_within_tolerance(initial_setpoint, initial_readback, tolerance)
         == initial_within_tolerance
@@ -88,19 +93,15 @@ async def test_movable_with_tolerance_logic_moves_to_setpoint_and_is_done_when_w
     setpoint = 10
 
     async with AsyncStatus(
-        movable_with_tolerance.movable_logic.move(
-            new_position=setpoint, timeout=MoveTimeout(1)
-        )
+        movable_with_tolerance.logic.move(new_position=setpoint, timeout=MoveTimeout(1))
     ) as move_status:
         # This prevents a race where the test proceeds before the move coroutine has
         # had a chance to execute its first steps.
-        await wait_for_value(
-            movable_with_tolerance.movable_logic.setpoint, setpoint, timeout=1
-        )
+        await wait_for_value(movable_with_tolerance.logic.setpoint, setpoint, timeout=1)
         # Set some values between initial readback and final setpoint that are outside
         # the threshold to test signal is correct and status hasn't completed.
         for value in [2.0, 5.0, 9.5, 13.0, setpoint - tolerance * 1.01]:
-            set_mock_value(movable_with_tolerance.movable_logic.readback, value)
+            set_mock_value(movable_with_tolerance.logic.readback, value)
             current_readback = await movable_with_tolerance.user_readback.get_value()
             assert (
                 is_within_tolerance(
@@ -111,9 +112,7 @@ async def test_movable_with_tolerance_logic_moves_to_setpoint_and_is_done_when_w
             assert move_status.done is False
 
         # Now move to a value within threshold.
-        set_mock_value(
-            movable_with_tolerance.movable_logic.readback, setpoint - tolerance
-        )
+        set_mock_value(movable_with_tolerance.logic.readback, setpoint - tolerance)
         current_readback = await movable_with_tolerance.user_readback.get_value()
         assert is_within_tolerance(
             setpoint=setpoint, readback=current_readback, tolerance=tolerance
