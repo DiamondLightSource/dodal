@@ -38,8 +38,38 @@ class Slits(MinimalSlits):
         super().__init__(prefix=prefix, x_gap=x_gap, y_gap=y_gap, name=name)
 
 
+class SlitsWithZ(MinimalSlits):
+    """Representation of a set of slits with one motor each for X and Y axes and an
+    additional motor to allow movement in Z direction (i.e. along the beam).  The
+    position of the real motor for X or Y is used to calculate the gap size and these
+    two values (per dimension) are presented by EPICS as separate PVs.  The real
+    position of the X and Y motors are included as separate readables to match this.
+    """
+
+    def __init__(
+        self,
+        prefix: str,
+        x_gap_size: str = "XSIZE",
+        y_gap_size: str = "YSIZE",
+        x_real_pos: str = "XGAP",
+        y_real_pos: str = "YGAP",
+        z: str = "Z",
+        name: str = "",
+    ) -> None:
+        with self.add_children_as_readables():
+            self.x_real_pos = Motor(prefix + x_real_pos)
+            self.y_real_pos = Motor(prefix + y_real_pos)
+            self.z = Motor(prefix + z)
+        super().__init__(
+            prefix=prefix,
+            x_gap=x_gap_size,
+            y_gap=y_gap_size,
+            name=name,
+        )
+
+
 class SlitsWithIndividualBlades(Slits):
-    """Representation of a 4-blade set of slits. Where each X/Y slit can be controlled
+    """Representation of a 4-blade set of slits where each X/Y slit can be controlled
     via the individial blade or by the gap and centres.
     """
 
