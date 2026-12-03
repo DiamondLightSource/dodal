@@ -620,8 +620,8 @@ wheels = [
 
 [[package]]
 name = "bluesky"
-version = "1.16.1.dev21+g9fbd11032"
-source = { git = "https://github.com/bluesky/bluesky.git?rev=refs%2Fpull%2F2124%2Fhead#9fbd110326e3bb93699b16dd6a6ab53ecd2b66c7" }
+version = "1.16.1.dev23+g8365110e2"
+source = { git = "https://github.com/bluesky/bluesky.git?rev=main#8365110e22359e31c1cdc28356d4454df769b4b3" }
 dependencies = [
     { name = "cycler" },
     { name = "event-model" },
@@ -1685,7 +1685,7 @@ dev = [
 requires-dist = [
     { name = "aiofiles" },
     { name = "aiohttp" },
-    { name = "bluesky", git = "https://github.com/bluesky/bluesky.git?rev=refs%2Fpull%2F2124%2Fhead" },
+    { name = "bluesky", git = "https://github.com/bluesky/bluesky.git?rev=main" },
     { name = "click" },
     { name = "daq-config-server", specifier = ">=1.5.2" },
     { name = "deepdiff" },
