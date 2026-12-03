@@ -5,6 +5,7 @@ from typing import Annotated, Any
 import bluesky.plans as bp
 import numpy as np
 from bluesky.protocols import Movable, Readable
+from bluesky.utils import CustomPlanMetadata
 from pydantic import Field, validate_call
 
 from dodal.common import MsgGenerator
@@ -118,19 +119,19 @@ def step_scan(
             [start2, step2]), ... , (movableN, [startN, stepN])]'."
         ),
     ],
-    metadata: dict[str, Any] | None = None,
+    md: CustomPlanMetadata | None = None,
 ) -> MsgGenerator:
     """Scan concurrent trajectories with specified step size.
 
     Generates list(s) of points for each trajectory, used with
-    bluesky.plans.list_scan(det, *args, md=metadata).
+    bluesky.plans.list_scan(det, *args, md=md).
     """
     # TODO: move to using Linspace spec and spec_scan when stable and tested at v1.0
     args, shape = _make_step_scan_args(params, grid=False)
-    metadata = metadata or {}
-    metadata["shape"] = shape
+    md = md or {}
+    md["shape"] = shape
 
-    yield from bp.list_scan(tuple(detectors), *args, md=metadata)
+    yield from bp.list_scan(tuple(detectors), *args, md=md)
 
 
 @validate_call(config={"arbitrary_types_allowed": True})
@@ -150,22 +151,20 @@ def step_grid_scan(
         ),
     ],
     snake_axes: bool = True,  # Currently specifying axes to snake is not supported
-    metadata: dict[str, Any] | None = None,
+    md: CustomPlanMetadata | None = None,
 ) -> MsgGenerator:
     """Scan independent trajectories with specified step size.
 
     Generates list(s) of points for each trajectory, used with
-    bluesky.plans.list_grid_scan(det, *args, md=metadata). Snakes all fast axes by
+    bluesky.plans.list_grid_scan(det, *args, md=md). Snakes all fast axes by
     default (all axes but the first axis provided).
     """
     # TODO: move to using Linspace spec and spec_scan when stable and tested at v1.0
     args, shape = _make_step_scan_args(params, grid=True)
-    metadata = metadata or {}
-    metadata["shape"] = shape
+    md = md or {}
+    md["shape"] = shape
 
-    yield from bp.list_grid_scan(
-        tuple(detectors), *args, snake_axes=snake_axes, md=metadata
-    )
+    yield from bp.list_grid_scan(tuple(detectors), *args, snake_axes=snake_axes, md=md)
 
 
 @validate_call(config={"arbitrary_types_allowed": True})
@@ -184,19 +183,19 @@ def step_rscan(
             [start2, step2]), ... , (movableN, [startN, stepN])]'."
         ),
     ],
-    metadata: dict[str, Any] | None = None,
+    md: CustomPlanMetadata | None = None,
 ) -> MsgGenerator:
     """Scan concurrent trajectories with specified step size, relative to position.
 
     Generates list(s) of points for each trajectory, used with
-    bluesky.plans.rel_list_scan(det, *args, md=metadata).
+    bluesky.plans.rel_list_scan(det, *args, md=md).
     """
     # TODO: move to using Linspace spec and spec_scan when stable and tested at v1.0
     args, shape = _make_step_scan_args(params, grid=False)
-    metadata = metadata or {}
-    metadata["shape"] = shape
+    md = md or {}
+    md["shape"] = shape
 
-    yield from bp.rel_list_scan(tuple(detectors), *args, md=metadata)
+    yield from bp.rel_list_scan(tuple(detectors), *args, md=md)
 
 
 @validate_call(config={"arbitrary_types_allowed": True})
@@ -216,19 +215,19 @@ def step_grid_rscan(
         ),
     ],
     snake_axes: bool = True,  # Currently specifying axes to snake is not supported
-    metadata: dict[str, Any] | None = None,
+    md: CustomPlanMetadata | None = None,
 ) -> MsgGenerator:
     """Scan independent trajectories with specified step size, relative to position.
 
     Generates list(s) of points for each trajectory, used with
-    bluesky.plans.list_grid_scan(det, *args, md=metadata). Snakes all fast axes by
+    bluesky.plans.list_grid_scan(det, *args, md=md). Snakes all fast axes by
     default (all axes but the first axis provided).
     """
     # TODO: move to using Linspace spec and spec_scan when stable and tested at v1.0
     args, shape = _make_step_scan_args(params, grid=True)
-    metadata = metadata or {}
-    metadata["shape"] = shape
+    md = md or {}
+    md["shape"] = shape
 
     yield from bp.rel_list_grid_scan(
-        tuple(detectors), *args, snake_axes=snake_axes, md=metadata
+        tuple(detectors), *args, snake_axes=snake_axes, md=md
     )
