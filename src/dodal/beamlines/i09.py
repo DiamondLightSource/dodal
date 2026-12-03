@@ -25,7 +25,10 @@ from dodal.devices.fast_shutter import DualFastShutter, FastShutter
 from dodal.devices.hutch_shutter import EXP_SHUTTER_2_INFIX, HutchShutter
 from dodal.devices.motors import XYZAzimuthPolarStage
 from dodal.devices.pgm import PlaneGratingMonochromator
-from dodal.devices.scaler_card import ScalerCard, ScalerCardController
+from dodal.devices.scaler_card import (
+    ScalerCardChannels,
+    Struck32ChannelScalerCardController,
+)
 from dodal.devices.selectable_source import DualEnergySource, SelectedSource
 from dodal.devices.synchrotron import Synchrotron
 from dodal.devices.temperature_controller import Lakeshore336
@@ -143,24 +146,21 @@ def intensity_protection() -> SignalRW[IntensityProtection]:
 
 
 @devices.factory()
-def scaler1_controller() -> ScalerCardController:
-    return ScalerCardController(
-        f"{I_PREFIX.beamline_prefix}-EA-SCLR-01",
-        start_count_suffix=".CNT",
-        count_suffix=".TP",
-    )
+def scaler1_controller() -> Struck32ChannelScalerCardController:
+    return Struck32ChannelScalerCardController(f"{I_PREFIX.beamline_prefix}-EA-SCLR-01")
 
 
 @devices.factory()
-def scaler1(scaler1_controller: ScalerCardController):
-    prefix = f"{I_PREFIX.beamline_prefix}-EA-SCLR-01"
-    return ScalerCard(
+def scaler1(
+    scaler1_controller: Struck32ChannelScalerCardController,
+) -> ScalerCardChannels:
+    return ScalerCardChannels(
         channels=DeviceMap(
             {
-                "hm3amp20": epics_signal_r(float, prefix + ".S2"),
-                "sm5amp8": epics_signal_r(float, prefix + ".S3"),
-                "smpmamp39": epics_signal_r(float, prefix + ".S4"),
-                "rfdamp10": epics_signal_r(float, prefix + ".S5"),
+                "hm3amp20": epics_signal_r(float, scaler1_controller.prefix + ".S2"),
+                "sm5amp8": epics_signal_r(float, scaler1_controller.prefix + ".S3"),
+                "smpmamp39": epics_signal_r(float, scaler1_controller.prefix + ".S4"),
+                "rfdamp10": epics_signal_r(float, scaler1_controller.prefix + ".S5"),
             }
         ),
         controller=scaler1_controller,
@@ -168,24 +168,21 @@ def scaler1(scaler1_controller: ScalerCardController):
 
 
 @devices.factory()
-def scaler2_controller() -> ScalerCardController:
-    return ScalerCardController(
-        f"{I_PREFIX.beamline_prefix}-EA-SCLR-01",
-        start_count_suffix=".CNT",
-        count_suffix=".TP",
-    )
+def scaler2_controller() -> Struck32ChannelScalerCardController:
+    return Struck32ChannelScalerCardController(f"{L_PREFIX.beamline_prefix}-VA-SCLR-01")
 
 
 @devices.factory()
-def scaler2(scaler2_controller: ScalerCardController):
-    prefix = f"{L_PREFIX.beamline_prefix}-VA-SCLR-01"
-    return ScalerCard(
+def scaler2(
+    scaler2_controller: Struck32ChannelScalerCardController,
+) -> ScalerCardChannels:
+    return ScalerCardChannels(
         channels=DeviceMap(
             {
-                "hm3amp20": epics_signal_r(float, prefix + ".S2"),
-                "sm5amp8": epics_signal_r(float, prefix + ".S3"),
-                "smpmamp39": epics_signal_r(float, prefix + ".S4"),
-                "rfdamp10": epics_signal_r(float, prefix + ".S5"),
+                "hm3amp20": epics_signal_r(float, scaler2_controller.prefix + ".S2"),
+                "sm5amp8": epics_signal_r(float, scaler2_controller.prefix + ".S3"),
+                "smpmamp39": epics_signal_r(float, scaler2_controller.prefix + ".S4"),
+                "rfdamp10": epics_signal_r(float, scaler2_controller.prefix + ".S5"),
             }
         ),
         controller=scaler2_controller,
