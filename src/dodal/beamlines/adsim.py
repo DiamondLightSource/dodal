@@ -42,7 +42,7 @@ In an ipython terminal run::
     from bluesky.run_engine import RunEngine
 
     from dodal.beamlines.adsim import devices
-    from dodal.plans import count
+    from dodal.plans.scans import count
 
 
     run_engine = RunEngine()
