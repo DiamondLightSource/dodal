@@ -1,4 +1,7 @@
-from dodal.beamlines.i06_shared import devices as i06_shared_devices
+"""This is a laser PEEM offline laboratory beamline. It doesn't use any components from
+synchrotron or beamline optics.
+"""
+
 from dodal.common.beamlines.beamline_utils import set_beamline as set_utils_beamline
 from dodal.device_manager import DeviceManager
 from dodal.devices.beamlines.i06_2 import PEEMManipulator
@@ -10,9 +13,9 @@ PREFIX = BeamlinePrefix(BL, suffix="K")
 set_log_beamline(BL)
 set_utils_beamline(BL)
 
-
+# We don't add i06_shared here as this is a lab beamline, it does not use the shared devices
+# or synchrotron.
 devices = DeviceManager()
-devices.include(i06_shared_devices)
 
 
 @devices.factory
