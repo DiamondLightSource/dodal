@@ -9,6 +9,7 @@ from ophyd_async.core import (
 )
 from ophyd_async.epics.adcore import ADWriterFactory
 from ophyd_async.epics.core import epics_signal_r
+from ophyd_async.epics.motor import Motor
 from ophyd_async.fastcs.panda import HDFPanda
 
 from dodal.common.beamlines.beamline_utils import set_beamline as set_utils_beamline
@@ -20,10 +21,7 @@ from dodal.devices.beamlines.i11.cyberstar_blower import (
     CyberstarBlower,
 )
 from dodal.devices.beamlines.i11.dcm import DCM
-from dodal.devices.beamlines.i11.diff_stages import (
-    DiffractometerBase,
-    DiffractometerStage,
-)
+from dodal.devices.beamlines.i11.diff_stages import DiffractometerBase
 from dodal.devices.beamlines.i11.fastcs_mythen import FastCSMythen3
 from dodal.devices.beamlines.i11.mythen import Mythen3
 from dodal.devices.beamlines.i11.nx100robot import NX100Robot
@@ -92,9 +90,27 @@ def ocs2() -> OxfordCryoStream:
 
 
 @devices.factory()
-def diff_stage() -> DiffractometerStage:
-    """Stage that contains the rotation axes, theta, two_theta, delta, spos."""
-    return DiffractometerStage(prefix=f"{PREFIX.beamline_prefix}-MO-DIFF-01:")
+def theta() -> Motor:
+    """Diffractometer theta rotation axis."""
+    return Motor(f"{PREFIX.beamline_prefix}-MO-DIFF-01:THETA")
+
+
+@devices.factory()
+def delta() -> Motor:
+    """Diffractometer delta rotation axis."""
+    return Motor(f"{PREFIX.beamline_prefix}-MO-DIFF-01:DELTA")
+
+
+@devices.factory()
+def two_theta() -> Motor:
+    """Diffractometer two theta rotation axis."""
+    return Motor(f"{PREFIX.beamline_prefix}-MO-DIFF-01:2THETA")
+
+
+@devices.factory()
+def spos() -> Motor:
+    """Diffractometer sample position (spos)."""
+    return Motor(f"{PREFIX.beamline_prefix}-MO-DIFF-01:SPOS")
 
 
 @devices.factory()
