@@ -16,8 +16,9 @@ description = "Ophyd devices and other utils that could be used across DLS beaml
 dependencies = [
     "click",
     "ophyd",
+    # TODO: change to new bluesky release when available
+    "bluesky @ git+https://github.com/bluesky/bluesky.git@main",
     "ophyd-async[ca,pva]==0.21.6", # Unpin after https://github.com/DiamondLightSource/dodal/issues/2310
-    "bluesky>=1.14.5",
     "pyepics",
     "pillow",
     "zocalo>=1.0.0",
