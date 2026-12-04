@@ -1,9 +1,10 @@
 import operator
 from functools import reduce
-from typing import Annotated, Any
+from typing import Annotated
 
 import bluesky.plans as bp
 from bluesky.protocols import Movable, Readable
+from bluesky.utils import CustomPlanMetadata
 from cycler import Cycler, cycler
 from pydantic import Field, validate_call
 from scanspec.specs import Spec
@@ -24,7 +25,7 @@ def spec_scan(
         Spec[Movable],
         Field(description="ScanSpec modelling the path of the scan"),
     ],
-    metadata: dict[str, Any] | None = None,
+    md: CustomPlanMetadata | None = None,
 ) -> MsgGenerator:
     """Generic plan for reading `detectors` at every point of a ScanSpec `Spec`.
     A `Spec` is an N-dimensional path.
@@ -38,7 +39,7 @@ def spec_scan(
         },
         "plan_name": "spec_scan",
         "shape": spec.shape(),
-        **(metadata or {}),
+        **(md or {}),
     }
     yield from bp.scan_nd(tuple(detectors), _as_cycler(spec), md=_md)
 

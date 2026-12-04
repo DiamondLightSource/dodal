@@ -5,7 +5,8 @@ from typing import Annotated, Any
 import bluesky.plans as bp
 import numpy as np
 from bluesky.protocols import Movable, Readable
-from pydantic import Field, NonNegativeFloat, validate_call
+from bluesky.utils import CustomPlanMetadata
+from pydantic import Field, validate_call
 
 from dodal.common import MsgGenerator
 
@@ -22,346 +23,6 @@ We may also need other adjustments for UI purposes, e.g.
     - Forcing uniqueness or orderedness of Readables.
     - Limits and metadata (e.g. units).
 """
-
-
-@validate_call(config={"arbitrary_types_allowed": True})
-def count(
-    detectors: Annotated[
-        Sequence[Readable],
-        Field(
-            description="Set of readable devices, will take a reading at each point",
-            min_length=1,
-        ),
-    ],
-    num: Annotated[int, Field(description="Number of frames to collect", ge=1)] = 1,
-    delay: Annotated[
-        NonNegativeFloat | Sequence[NonNegativeFloat],
-        Field(
-            description="Delay between readings: if tuple, len(delay) == num - 1 and \
-            the delays are between each point, if value or None is the delay for every \
-            gap",
-            json_schema_extra={"units": "s"},
-        ),
-    ] = 0.0,
-    metadata: dict[str, Any] | None = None,
-) -> MsgGenerator:
-    """Reads from a number of devices.
-
-    Wraps bluesky.plans.count(det, num, delay, md=metadata) exposing only serializable
-    parameters and metadata.
-    """
-    if isinstance(delay, Sequence):
-        assert len(delay) == num - 1, (
-            f"Number of delays given must be {num - 1}: was given {len(delay)}"
-        )
-    metadata = metadata or {}
-    metadata["shape"] = (num,)
-    yield from bp.count(tuple(detectors), num, delay=delay, md=metadata)
-
-
-def _make_num_scan_args(
-    params: list[tuple[Movable, list[float | int]]], num: int | None = None
-):
-    shape = []
-    if num:
-        shape = [num]
-        for param in params:
-            if len(param[1]) == 2:
-                pass
-            else:
-                raise ValueError("You must provide 'start stop' for each motor.")
-    else:
-        for param in params:
-            if len(param[1]) == 3:
-                shape.append(param[1][-1])
-            else:
-                raise ValueError(
-                    "You must provide 'start stop num' for each motor in a grid scan."
-                )
-
-    args = []
-    for param in params:
-        args.append(param[0])
-        args.extend(param[1])
-    return args, shape
-
-
-@validate_call(config={"arbitrary_types_allowed": True})
-def num_scan(
-    detectors: Annotated[
-        Sequence[Readable],
-        Field(
-            description="Set of readable devices, will take a reading at each point",
-        ),
-    ],
-    params: Annotated[
-        list[tuple[Movable, list[float | int]]],
-        Field(
-            description="List of tuples (device, parameter). For concurrent "
-            "trajectories, provide '[(movable1, [start1, stop1]), (movable2, [start2, "
-            "stop2]), ... , (movableN, [startN, stopN])]'."
-        ),
-    ],
-    num: int,
-    metadata: dict[str, Any] | None = None,
-) -> MsgGenerator:
-    """Scan concurrent single or multi-motor trajector(y/ies).
-
-    The scan is defined by number of points along scan trajector(y/ies). Wraps
-    bluesky.plans.scan(det, *args, num, md=metadata).
-    """
-    # TODO: move to using Range spec and spec_scan when stable and tested at v1.0
-    args, shape = _make_num_scan_args(params, num)
-    metadata = metadata or {}
-    metadata["shape"] = shape
-
-    yield from bp.scan(tuple(detectors), *args, num=num, md=metadata)
-
-
-@validate_call(config={"arbitrary_types_allowed": True})
-def num_grid_scan(
-    detectors: Annotated[
-        Sequence[Readable],
-        Field(
-            description="Set of readable devices, will take a reading at each point",
-        ),
-    ],
-    params: Annotated[
-        list[tuple[Movable, list[float | int]]],
-        Field(
-            description="List of tuples (device, parameter). For independent \
-            trajectories, provide '[(movable1, [start1, stop1, num1]), (movable2, \
-            [start2, stop2, num2]), ... , (movableN, [startN, stopN, numN])]'."
-        ),
-    ],
-    snake_axes: list | bool = True,
-    metadata: dict[str, Any] | None = None,
-) -> MsgGenerator:
-    """Scan independent multi-motor trajectories.
-
-    The scan is defined by number of points along scan trajectories. Snakes all fast
-    axes by default (all axes but the first axis provided). Wraps
-    bluesky.plans.grid_scan(det, *args, snake_axes, md=metadata).
-    """
-    # TODO: move to using Range spec and spec_scan when stable and tested at v1.0
-    args, shape = _make_num_scan_args(params)
-    metadata = metadata or {}
-    metadata["shape"] = shape
-
-    yield from bp.grid_scan(tuple(detectors), *args, snake_axes=snake_axes, md=metadata)
-
-
-@validate_call(config={"arbitrary_types_allowed": True})
-def num_rscan(
-    detectors: Annotated[
-        Sequence[Readable],
-        Field(
-            description="Set of readable devices, will take a reading at each point",
-        ),
-    ],
-    params: Annotated[
-        list[tuple[Movable, list[float | int]]],
-        Field(
-            description="List of tuples (device, parameter). For concurrent \
-            trajectories, provide '[(movable1, [start1, stop1]), (movable2, [start2, \
-            stop2]), ... , (movableN, [startN, stopN])]'."
-        ),
-    ],
-    num: int | None = None,
-    metadata: dict[str, Any] | None = None,
-) -> MsgGenerator:
-    """Scan concurrent trajector(y/ies), relative to current position(s).
-
-    The scan is defined by number of points along scan trajector(y/ies). Wraps
-    bluesky.plans.rel_scan(det, *args, num, md=metadata).
-    """
-    # TODO: move to using Range spec and spec_scan when stable and tested at v1.0
-    args, shape = _make_num_scan_args(params, num)
-    metadata = metadata or {}
-    metadata["shape"] = shape
-
-    yield from bp.rel_scan(tuple(detectors), *args, num=num, md=metadata)
-
-
-@validate_call(config={"arbitrary_types_allowed": True})
-def num_grid_rscan(
-    detectors: Annotated[
-        Sequence[Readable],
-        Field(
-            description="Set of readable devices, will take a reading at each point",
-        ),
-    ],
-    params: Annotated[
-        list[tuple[Movable, list[float | int]]],
-        Field(
-            description="List of tuples (device, parameter). For independent \
-            trajectories, provide '[(movable1, [start1, stop1, num1]), (movable2, \
-            [start2, stop2, num2]), ... , (movableN, [startN, stopN, numN])]'."
-        ),
-    ],
-    snake_axes: list | bool = True,
-    metadata: dict[str, Any] | None = None,
-) -> MsgGenerator:
-    """Scan independent trajectories, relative to current positions.
-
-    The scan is defined by number of points along scan trajectories. Snakes all fast
-    axes by default (all axes but the first axis provided). Wraps
-    bluesky.plans.rel_grid_scan(det, *args, snake_axes, md=metadata).
-    """
-    # TODO: move to using Range spec and spec_scan when stable and tested at v1.0
-    args, shape = _make_num_scan_args(params)
-    metadata = metadata or {}
-    metadata["shape"] = shape
-
-    yield from bp.rel_grid_scan(
-        tuple(detectors), *args, snake_axes=snake_axes, md=metadata
-    )
-
-
-def _make_list_scan_args(params: list[tuple[Movable, list[float | int]]], grid: bool):
-    shape = []
-    args = []
-    for param in params:
-        shape.append(len(param[1]))
-        args.append(param[0])
-        args.append(param[1])
-
-    if not grid:
-        shape = list(set(shape))
-        if len(shape) > 1:
-            raise ValueError("Lists of motor positions are not equal in length.")
-
-    return args, shape
-
-
-@validate_call(config={"arbitrary_types_allowed": True})
-def list_scan(
-    detectors: Annotated[
-        Sequence[Readable],
-        Field(
-            description="Set of readable devices, will take a reading at each point",
-        ),
-    ],
-    params: Annotated[
-        list[tuple[Movable, list[float | int]]],
-        Field(
-            description="List of tuples (device, positions). For concurrent \
-            trajectories, provide '[(movable1, [point1, point2, ...]), (movable2, \
-            [point1, point2, ...]), ... , (movableN, [point1, point2, ...])]'. Number \
-            of points for each movable must be equal."
-        ),
-    ],
-    metadata: dict[str, Any] | None = None,
-) -> MsgGenerator:
-    """Scan concurrent single or multi-motor trajector(y/ies).
-
-    The scan is defined by providing a list of points for each scan trajectory.
-    Wraps bluesky.plans.list_scan(det, *args, md=metadata).
-    """
-    args, shape = _make_list_scan_args(params=params, grid=False)
-    metadata = metadata or {}
-    metadata["shape"] = shape
-
-    yield from bp.list_scan(tuple(detectors), *args, md=metadata)
-
-
-@validate_call(config={"arbitrary_types_allowed": True})
-def list_grid_scan(
-    detectors: Annotated[
-        Sequence[Readable],
-        Field(
-            description="Set of readable devices, will take a reading at each point",
-        ),
-    ],
-    params: Annotated[
-        list[tuple[Movable, list[float | int]]],
-        Field(
-            description="List of tuples (device, positions). For independent \
-            trajectories, provide '[(movable1, [point1, point2, ...]), (movable2, \
-            [point1, point2, ...]), ... , (movableN, [point1, point2, ...])]'."
-        ),
-    ],
-    snake_axes: bool = True,  # Currently specifying axes to snake is not supported
-    metadata: dict[str, Any] | None = None,
-) -> MsgGenerator:
-    """Scan independent trajectories.
-
-    The scan is defined by providing a list of points for each scan trajectory. Snakes
-    all fast axes by default (all axes but the first axis provided). Wraps
-    bluesky.plans.list_grid_scan(det, *args, md=metadata).
-    """
-    args, shape = _make_list_scan_args(params=params, grid=True)
-    metadata = metadata or {}
-    metadata["shape"] = shape
-
-    yield from bp.list_grid_scan(
-        tuple(detectors), *args, snake_axes=snake_axes, md=metadata
-    )
-
-
-@validate_call(config={"arbitrary_types_allowed": True})
-def list_rscan(
-    detectors: Annotated[
-        Sequence[Readable],
-        Field(
-            description="Set of readable devices, will take a reading at each point",
-        ),
-    ],
-    params: Annotated[
-        list[tuple[Movable, list[float | int]]],
-        Field(
-            description="List of tuples (device, positions). For concurrent \
-            trajectories, provide '[(movable1, [point1, point2, ...]), (movable2, \
-            [point1, point2, ...]), ... , (movableN, [point1, point2, ...])]'. Number \
-            of points for each movable must be equal."
-        ),
-    ],
-    metadata: dict[str, Any] | None = None,
-) -> MsgGenerator:
-    """Scan concurrent trajector(y/ies), relative to current position.
-
-    The scan is defined by providing a list of points for each scan trajectory.
-    Wraps bluesky.plans.rel_list_scan(det, *args, md=metadata).
-    """
-    args, shape = _make_list_scan_args(params=params, grid=False)
-    metadata = metadata or {}
-    metadata["shape"] = shape
-
-    yield from bp.rel_list_scan(tuple(detectors), *args, md=metadata)
-
-
-@validate_call(config={"arbitrary_types_allowed": True})
-def list_grid_rscan(
-    detectors: Annotated[
-        Sequence[Readable],
-        Field(
-            description="Set of readable devices, will take a reading at each point",
-        ),
-    ],
-    params: Annotated[
-        list[tuple[Movable, list[float | int]]],
-        Field(
-            description="List of tuples (device, positions). For independent \
-            trajectories, provide '[(movable1, [point1, point2, ...]), (movable2, \
-            [point1, point2, ...]), ... , (movableN, [point1, point2, ...])]'."
-        ),
-    ],
-    snake_axes: bool = True,  # Currently specifying axes to snake is not supported
-    metadata: dict[str, Any] | None = None,
-) -> MsgGenerator:
-    """Scan independent trajectories, relative to current positions.
-
-    The scan is defined by providing a list of points for each scan trajectory. Snakes
-    all fast axes by default (all axes but the first axis provided). Wraps
-    bluesky.plans.rel_list_grid_scan(det, *args, md=metadata).
-    """
-    args, shape = _make_list_scan_args(params=params, grid=True)
-    metadata = metadata or {}
-    metadata["shape"] = shape
-
-    yield from bp.rel_list_grid_scan(
-        tuple(detectors), *args, snake_axes=snake_axes, md=metadata
-    )
 
 
 def _round_list_elements(stepped_list, params) -> list[float]:
@@ -458,19 +119,19 @@ def step_scan(
             [start2, step2]), ... , (movableN, [startN, stepN])]'."
         ),
     ],
-    metadata: dict[str, Any] | None = None,
+    md: CustomPlanMetadata | None = None,
 ) -> MsgGenerator:
     """Scan concurrent trajectories with specified step size.
 
     Generates list(s) of points for each trajectory, used with
-    bluesky.plans.list_scan(det, *args, md=metadata).
+    bluesky.plans.list_scan(det, *args, md=md).
     """
     # TODO: move to using Linspace spec and spec_scan when stable and tested at v1.0
     args, shape = _make_step_scan_args(params, grid=False)
-    metadata = metadata or {}
-    metadata["shape"] = shape
+    md = md or {}
+    md["shape"] = shape
 
-    yield from bp.list_scan(tuple(detectors), *args, md=metadata)
+    yield from bp.list_scan(tuple(detectors), *args, md=md)
 
 
 @validate_call(config={"arbitrary_types_allowed": True})
@@ -490,22 +151,20 @@ def step_grid_scan(
         ),
     ],
     snake_axes: bool = True,  # Currently specifying axes to snake is not supported
-    metadata: dict[str, Any] | None = None,
+    md: CustomPlanMetadata | None = None,
 ) -> MsgGenerator:
     """Scan independent trajectories with specified step size.
 
     Generates list(s) of points for each trajectory, used with
-    bluesky.plans.list_grid_scan(det, *args, md=metadata). Snakes all fast axes by
+    bluesky.plans.list_grid_scan(det, *args, md=md). Snakes all fast axes by
     default (all axes but the first axis provided).
     """
     # TODO: move to using Linspace spec and spec_scan when stable and tested at v1.0
     args, shape = _make_step_scan_args(params, grid=True)
-    metadata = metadata or {}
-    metadata["shape"] = shape
+    md = md or {}
+    md["shape"] = shape
 
-    yield from bp.list_grid_scan(
-        tuple(detectors), *args, snake_axes=snake_axes, md=metadata
-    )
+    yield from bp.list_grid_scan(tuple(detectors), *args, snake_axes=snake_axes, md=md)
 
 
 @validate_call(config={"arbitrary_types_allowed": True})
@@ -524,19 +183,19 @@ def step_rscan(
             [start2, step2]), ... , (movableN, [startN, stepN])]'."
         ),
     ],
-    metadata: dict[str, Any] | None = None,
+    md: CustomPlanMetadata | None = None,
 ) -> MsgGenerator:
     """Scan concurrent trajectories with specified step size, relative to position.
 
     Generates list(s) of points for each trajectory, used with
-    bluesky.plans.rel_list_scan(det, *args, md=metadata).
+    bluesky.plans.rel_list_scan(det, *args, md=md).
     """
     # TODO: move to using Linspace spec and spec_scan when stable and tested at v1.0
     args, shape = _make_step_scan_args(params, grid=False)
-    metadata = metadata or {}
-    metadata["shape"] = shape
+    md = md or {}
+    md["shape"] = shape
 
-    yield from bp.rel_list_scan(tuple(detectors), *args, md=metadata)
+    yield from bp.rel_list_scan(tuple(detectors), *args, md=md)
 
 
 @validate_call(config={"arbitrary_types_allowed": True})
@@ -556,19 +215,19 @@ def step_grid_rscan(
         ),
     ],
     snake_axes: bool = True,  # Currently specifying axes to snake is not supported
-    metadata: dict[str, Any] | None = None,
+    md: CustomPlanMetadata | None = None,
 ) -> MsgGenerator:
     """Scan independent trajectories with specified step size, relative to position.
 
     Generates list(s) of points for each trajectory, used with
-    bluesky.plans.list_grid_scan(det, *args, md=metadata). Snakes all fast axes by
+    bluesky.plans.list_grid_scan(det, *args, md=md). Snakes all fast axes by
     default (all axes but the first axis provided).
     """
     # TODO: move to using Linspace spec and spec_scan when stable and tested at v1.0
     args, shape = _make_step_scan_args(params, grid=True)
-    metadata = metadata or {}
-    metadata["shape"] = shape
+    md = md or {}
+    md["shape"] = shape
 
     yield from bp.rel_list_grid_scan(
-        tuple(detectors), *args, snake_axes=snake_axes, md=metadata
+        tuple(detectors), *args, snake_axes=snake_axes, md=md
     )
