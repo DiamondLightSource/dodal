@@ -60,10 +60,11 @@ def lut(generate_config_lut: GenerateConfigLookupTable) -> LookupTable:
     )
 
 
-class DummyApple2Controller(Apple2Controller[Apple2[UndulatorPhaseAxes]]):
+class DummyApple2Controller(Apple2Controller[UndulatorPhaseAxes]):
     def __init__(
         self,
-        apple2: Apple2[UndulatorPhaseAxes],
+        gap: UndulatorGap,
+        phase: UndulatorPhaseAxes,
         gap_energy_motor_lut: EnergyMotorLookup,
         phase_energy_motor_lut: EnergyMotorLookup,
         units: str = "eV",
@@ -72,7 +73,8 @@ class DummyApple2Controller(Apple2Controller[Apple2[UndulatorPhaseAxes]]):
         self.gap_energy_motor_lut = gap_energy_motor_lut
         self.phase_energy_motor_lut = phase_energy_motor_lut
         super().__init__(
-            apple2=apple2,
+            gap=gap,
+            phase=phase,
             gap_energy_motor_converter=gap_energy_motor_lut.find_value_in_lookup_table,
             phase_energy_motor_converter=phase_energy_motor_lut.find_value_in_lookup_table,
             units=units,
@@ -111,13 +113,13 @@ async def mock_apple2(
     mock_id_gap: UndulatorGap, mock_phase_axes: UndulatorPhaseAxes
 ) -> Apple2:
     async with init_devices(mock=True):
-        mock_apple2 = Apple2(id_gap=mock_id_gap, id_phase=mock_phase_axes)
+        mock_apple2 = Apple2(gap=mock_id_gap, phase=mock_phase_axes)
     return mock_apple2
 
 
 @pytest.fixture
 async def mock_id_controller(
-    mock_apple2: Apple2[UndulatorPhaseAxes],
+    mock_id_gap: UndulatorGap, mock_phase_axes: UndulatorPhaseAxes
 ) -> DummyApple2Controller:
     mock_gap_energy_motor_lut = EnergyMotorLookup()
     mock_gap_energy_motor_lut.find_value_in_lookup_table = MagicMock(return_value=42.0)
@@ -125,7 +127,8 @@ async def mock_id_controller(
     mock_phase_energy_motor_lut.find_value_in_lookup_table = MagicMock(return_value=7.5)
     with init_devices(mock=True):
         mock_id_controller = DummyApple2Controller(
-            apple2=mock_apple2,
+            gap=mock_id_gap,
+            phase=mock_phase_axes,
             gap_energy_motor_lut=mock_gap_energy_motor_lut,
             phase_energy_motor_lut=mock_phase_energy_motor_lut,
         )
@@ -136,8 +139,4 @@ async def mock_id_controller(
 async def mock_id_energy(
     mock_id_controller: DummyApple2Controller,
 ) -> InsertionDeviceEnergy:
-    async with init_devices(mock=True):
-        mock_id_energy = InsertionDeviceEnergy(
-            id_controller=mock_id_controller,
-        )
-    return mock_id_energy
+    return mock_id_controller.energy

@@ -48,7 +48,7 @@ async def test_mock_beam_controller_set_moves_both_devices(
 
     await mock_beam_energy.set(100.0)
 
-    mock_id_energy_set.assert_called_once_with(energy=100.0)
+    mock_id_energy_set.assert_called_once_with(100.0)
     mock_pgm_energy_set.assert_called_once_with(100.0)
 
 
@@ -56,11 +56,22 @@ async def test_insertion_device_energy_set(
     mock_id_energy: InsertionDeviceEnergy,
     mock_id_controller: DummyApple2Controller,
 ):
-    mock_set = set_mock_attr(mock_id_controller.energy, "set", AsyncMock())
+    await mock_id_controller.polarisation.user_setpoint.set(Pol.LH)
+    mock_id_controller._set_motors_from_energy_and_polarisation = AsyncMock()
 
     await mock_id_energy.set(1500.0)
 
-    mock_set.assert_awaited_once_with(1500.0, timeout=MAXIMUM_MOVE_TIME)
+    mock_id_controller._set_motors_from_energy_and_polarisation.assert_awaited_once_with(
+        1500.0, Pol.LH
+    )
+
+
+async def test_insertion_device_energy_default_timeout(
+    mock_id_energy: InsertionDeviceEnergy,
+):
+    assert (
+        await mock_id_energy.movable_logic.calculate_timeout(0, 1) == MAXIMUM_MOVE_TIME
+    )
 
 
 @pytest.mark.parametrize(
@@ -78,14 +89,14 @@ async def test_insertion_device_energy_prepare_success(
     acceleration_time,
     time_for_move,
 ):
-    gap = mock_id_controller.apple2_ref().gap_ref()
+    gap = mock_id_controller.gap
     set_mock_value(gap.max_velocity, 30)
     set_mock_value(gap.min_velocity, 1)
     set_mock_value(gap.low_limit_travel, 0)
     set_mock_value(gap.high_limit_travel, 200)
     set_mock_value(gap.gate, UndulatorGateStatus.CLOSE)
     set_mock_value(gap.acceleration_time, acceleration_time)
-    mock_id_controller._polarisation_setpoint_set(Pol.LH)
+    await mock_id_controller.polarisation.user_setpoint.set(Pol.LH)
     mock_set = set_mock_attr(mock_id_energy, "set", AsyncMock())
     mid_gap_position = end_gap + start_gap / 2.0
     mock_id_controller.gap_energy_motor_converter = Mock(
@@ -97,7 +108,7 @@ async def test_insertion_device_energy_prepare_success(
     await mock_id_energy.prepare(fly_info)
     velocity = (end_gap - start_gap) / time_for_move
     ramp_up_start = start_gap - acceleration_time * velocity / 2.0
-    mock_set.assert_awaited_once_with(energy=750)
+    mock_set.assert_awaited_once_with(750)
     get_mock_put(gap.user_setpoint_str).assert_awaited_once_with(str(ramp_up_start))
     assert await gap.velocity.get_value() == abs(velocity)
 

@@ -1,10 +1,15 @@
 import asyncio
+from collections.abc import Sequence
 from dataclasses import dataclass
 from functools import cached_property
 from typing import Generic, TypeVar
 
 from bluesky.protocols import Checkable, Movable
-from ophyd_async.core import AsyncStatus, StandardReadable
+from ophyd_async.core import (
+    AsyncStatus,
+    StandardReadable,
+    default_mock_class,
+)
 from ophyd_async.epics.core import epics_signal_r, epics_signal_rw, epics_signal_w
 
 from dodal.common.enums import EnabledDisabledUpper
@@ -13,8 +18,11 @@ from dodal.devices.insertion_device.apple2_motors import (
     UnstoppableMotorFlyableMoveLogic,
 )
 from dodal.devices.insertion_device.apple2_undulator_base import (
+    GatedUndulatorMotor,
     UndulatorBase,
-    estimate_motor_timeout,
+    UndulatorGatedMock,
+    UndulatorGatedMotorMock,
+    UndulatorGatedMoveLogic,
     estimate_motor_timeout_from_signals,
     set_move_and_wait_for_gate,
     undulator_check_move,
@@ -48,16 +56,17 @@ class UndulatorPhaseMotor(MotorStringSetpoint):
     def __init__(self, prefix: str, name: str = ""):
         self.user_setpoint_str = epics_signal_rw(str, prefix + "SET")
         super().__init__(f"{prefix}MTR", name=name)
-        del self.motor_stop
+        # Motor is unstoppable. Assigning None removes the child device; a plain
+        # `del` would leave the STOP signal registered and connected.
+        self.motor_stop = None  # type: ignore
         self.user_setpoint_readback = epics_signal_r(float, prefix + "DMD")
-        self.motor_stop = None
 
     @cached_property
     def _logic(self) -> UnstoppableMotorFlyableMoveLogic:
         return UnstoppableMotorFlyableMoveLogic(
             readback=self.user_readback,
             setpoint=self.user_setpoint,
-            motor_stop=self.motor_stop,  # type: ignore
+            motor_stop=None,  # type: ignore
             low_limit_travel=self.low_limit_travel,
             high_limit_travel=self.high_limit_travel,
             dial_low_limit_travel=self.dial_low_limit_travel,
@@ -116,6 +125,16 @@ class SafeUndulatorMoverBase(
         await set_move_and_wait_for_gate(self.gate, self.set_move, timeout)
 
 
+class UndulatorPhaseAxesMock(UndulatorGatedMock["UndulatorLockedPhaseAxes"]):
+    """Default mock for phase axes, moving all the phase motors on a gated move."""
+
+    def gated_motors(
+        self, device: "UndulatorLockedPhaseAxes"
+    ) -> Sequence[MotorStringSetpoint]:
+        return device.axes
+
+
+@default_mock_class(UndulatorPhaseAxesMock)
 class UndulatorLockedPhaseAxes(SafeUndulatorMoverBase[Apple2PhaseValType]):
     """Two phase Motor to make up the locked id phase motion."""
 
@@ -211,9 +230,20 @@ class UndulatorPhaseAxes(UndulatorLockedPhaseAxes[Apple2PhasesVal]):
         )
 
 
-class UndulatorJawPhase(SafeUndulatorMoverBase[float]):
-    """A JawPhase movable, this is use for moving the jaw phase which is use to control
-    the linear arbitrary polarisation but only on some of the beamline.
+@default_mock_class(UndulatorGatedMotorMock)
+class UndulatorJawPhase(UndulatorPhaseMotor, GatedUndulatorMotor):
+    """The jaw phase motor, used on some beamlines to control the linear arbitrary
+    polarisation angle.
+
+    This is a standard movable motor that uses the undulator's gated motion: the
+    setpoint is written and the move is triggered via ``set_move``, then the move
+    completes when the gate closes.
+
+    Args:
+        prefix (str): The insertion device PV prefix.
+        move_pv (str): The name of the axis whose MOVE PV triggers the motion.
+        jaw_phase (str, optional): The name of the jaw phase axis. Defaults to "JAW".
+        name (str, optional): Name of the device.
     """
 
     def __init__(
@@ -223,28 +253,31 @@ class UndulatorJawPhase(SafeUndulatorMoverBase[float]):
         jaw_phase: str = "JAW",
         name: str = "",
     ):
-        with self.add_children_as_readables():
-            self.jaw_phase = UndulatorPhaseMotor(prefix=f"{prefix}BL{jaw_phase}")
-        self.set_move = epics_signal_w(int, f"{prefix}BL{move_pv}" + "MOVE")
-        super().__init__(prefix, name)
+        self.gate = epics_signal_r(UndulatorGateStatus, prefix + "BLGATE")
+        self.status = epics_signal_r(EnabledDisabledUpper, prefix + "IDBLENA")
+        # Nothing moves until this is set to 1 and it will return to 0 when done.
+        self.set_move = epics_signal_w(int, f"{prefix}BL{move_pv}MOVE")
+        super().__init__(prefix=f"{prefix}BL{jaw_phase}", name=name)
 
-    async def set_demand_positions(self, value: float) -> None:
-        await self.jaw_phase.user_setpoint.set(value=value)
-
-    async def check_value(self, value: float) -> None:
-        await undulator_check_move(self.status, self.gate)
-        await self.jaw_phase.check_value(value=value)
-
-    async def get_timeout(self) -> float:
-        """Get motor speed, current position and target position to calculate required
-        timeout.
-        """
-        setpoint, readback, velocity = await asyncio.gather(
-            self.jaw_phase.user_setpoint_readback.get_value(),
-            self.jaw_phase.user_readback.get_value(),
-            self.jaw_phase.velocity.get_value(),
+    @cached_property
+    def _logic(self) -> UndulatorGatedMoveLogic:
+        return UndulatorGatedMoveLogic(
+            readback=self.user_readback,
+            setpoint=self.user_setpoint,
+            motor_stop=None,  # type: ignore
+            low_limit_travel=self.low_limit_travel,
+            high_limit_travel=self.high_limit_travel,
+            dial_low_limit_travel=self.dial_low_limit_travel,
+            dial_high_limit_travel=self.dial_high_limit_travel,
+            velocity=self.velocity,
+            acceleration_time=self.acceleration_time,
+            max_velocity=self.max_velocity,
+            motor_egu=self.motor_egu,
+            motor_done_move=self.motor_done_move,
+            gate=self.gate,
+            status=self.status,
+            set_move=self.set_move,
         )
-        return estimate_motor_timeout(setpoint, readback, velocity)
 
 
 PhaseAxesType = TypeVar("PhaseAxesType", bound=UndulatorLockedPhaseAxes)

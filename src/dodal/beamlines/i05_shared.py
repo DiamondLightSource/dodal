@@ -8,7 +8,6 @@ from dodal.devices.beamlines.i05_shared import (
 )
 from dodal.devices.common_mirror import XYZPiezoSwitchingMirror
 from dodal.devices.insertion_device import (
-    Apple2,
     UndulatorGap,
     UndulatorLockedPhaseAxes,
 )
@@ -16,8 +15,7 @@ from dodal.devices.insertion_device.apple_knot_controller import (
     AppleKnotController,
     AppleKnotPathFinder,
 )
-from dodal.devices.insertion_device.energy import BeamEnergy, InsertionDeviceEnergy
-from dodal.devices.insertion_device.polarisation import InsertionDevicePolarisation
+from dodal.devices.insertion_device.energy import BeamEnergy
 from dodal.devices.motors import XYZPitchYawRollStage
 from dodal.devices.pgm import PlaneGratingMonochromator
 from dodal.devices.slits import SlitsWithIndividualBlades
@@ -65,34 +63,15 @@ def pgm() -> PlaneGratingMonochromator:
 
 
 @devices.factory()
-def id_gap() -> UndulatorGap:
-    return UndulatorGap(prefix=f"{PREFIX.insertion_prefix}-MO-SERVC-01:")
-
-
-@devices.factory()
-def id_phase() -> UndulatorLockedPhaseAxes:
-    return UndulatorLockedPhaseAxes(
-        prefix=f"{PREFIX.insertion_prefix}-MO-SERVC-01:",
-        top_outer="PL",
-        btm_inner="PU",
-    )
-
-
-@devices.factory()
-def id(
-    id_gap: UndulatorGap,
-    id_phase: UndulatorLockedPhaseAxes,
-) -> Apple2[UndulatorLockedPhaseAxes]:
+def id() -> AppleKnotController[UndulatorLockedPhaseAxes]:
     """i05 insertion device."""
-    return Apple2[UndulatorLockedPhaseAxes](id_gap=id_gap, id_phase=id_phase)
-
-
-@devices.factory()
-def id_controller(
-    id: Apple2[UndulatorLockedPhaseAxes],
-) -> AppleKnotController[UndulatorLockedPhaseAxes]:
     return AppleKnotController[UndulatorLockedPhaseAxes](
-        apple=id,
+        gap=UndulatorGap(prefix=f"{PREFIX.insertion_prefix}-MO-SERVC-01:"),
+        phase=UndulatorLockedPhaseAxes(
+            prefix=f"{PREFIX.insertion_prefix}-MO-SERVC-01:",
+            top_outer="PL",
+            btm_inner="PU",
+        ),
         gap_energy_motor_converter=energy_to_gap_converter,
         phase_energy_motor_converter=energy_to_phase_converter,
         path_finder=AppleKnotPathFinder(APPLE_KNOT_EXCLUSION_ZONES),
@@ -100,24 +79,10 @@ def id_controller(
 
 
 @devices.factory()
-def id_energy(
-    id_controller: AppleKnotController[UndulatorLockedPhaseAxes],
-) -> InsertionDeviceEnergy:
-    return InsertionDeviceEnergy(id_controller=id_controller)
-
-
-@devices.factory()
-def id_polarisation(
-    id_controller: AppleKnotController[UndulatorLockedPhaseAxes],
-) -> InsertionDevicePolarisation:
-    return InsertionDevicePolarisation(id_controller=id_controller)
-
-
-@devices.factory()
 def energy(
-    id_energy: InsertionDeviceEnergy, pgm: PlaneGratingMonochromator
+    id: AppleKnotController[UndulatorLockedPhaseAxes], pgm: PlaneGratingMonochromator
 ) -> BeamEnergy:
-    return BeamEnergy(id_energy=id_energy, mono=pgm.energy)
+    return BeamEnergy(id_energy=id.energy, mono=pgm.energy)
 
 
 @devices.factory()

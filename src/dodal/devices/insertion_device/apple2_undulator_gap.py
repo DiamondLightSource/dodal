@@ -5,58 +5,32 @@ from functools import cached_property
 from ophyd_async.core import (
     FlyMotorInfo,
     SignalR,
-    SignalRW,
-    SignalW,
     StandardReadableFormat,
-    TimeoutCalculator,
+    default_mock_class,
 )
 from ophyd_async.epics.core import epics_signal_r, epics_signal_rw, epics_signal_w
 from ophyd_async.epics.motor import MotorFlyCtx
 
 from dodal.common.enums import EnabledDisabledUpper
-from dodal.devices.insertion_device.apple2_motors import (
-    MotorStringSetpoint,
-    UnstoppableMotorFlyableMoveLogic,
-)
 from dodal.devices.insertion_device.apple2_undulator_base import (
+    GatedUndulatorMotor,
     UndulatorBase,
-    estimate_motor_timeout,
+    UndulatorGatedMotorMock,
+    UndulatorGatedMoveLogic,
     estimate_motor_timeout_from_signals,
-    set_move_and_wait_for_gate,
-    undulator_check_move,
 )
 from dodal.devices.insertion_device.enum import UndulatorGateStatus
 
 
 @dataclass
-class UndulatorGapFlyableMoveLogic(UnstoppableMotorFlyableMoveLogic):
+class UndulatorGapFlyableMoveLogic(UndulatorGatedMoveLogic):
     """Move logic for the Apple2 undulator gap motor.
 
-    Extends the standard motor move logic with Apple2-specific behaviour,
-    including gate/status checks, timeout estimation using the dedicated gap
-    velocity PV, and triggering motion via the undulator move PV.
+    Extends the gated undulator move logic with a check that fly scan velocities are
+    within the range permitted by the dedicated gap velocity PV.
     """
 
-    gate: SignalR[UndulatorGateStatus]
-    status: SignalR[EnabledDisabledUpper]
-    set_move: SignalW[int]
     min_velocity: SignalR[float]
-    velocity: SignalRW[float]
-
-    async def calculate_timeout(
-        self, old_position: float, new_position: float
-    ) -> float:
-        velocity = await self.velocity.get_value()
-        return estimate_motor_timeout(new_position, old_position, velocity)
-
-    async def check_move(self, new_position: float) -> None:
-        await undulator_check_move(self.status, self.gate)
-        # Check motor is within limits
-        await super().check_move(new_position)
-
-    async def move(self, new_position: float, timeout: TimeoutCalculator) -> None:
-        await self.setpoint.set(new_position, timeout=timeout())
-        await set_move_and_wait_for_gate(self.gate, self.set_move, timeout())
 
     async def on_prepare(self, value: FlyMotorInfo) -> MotorFlyCtx:
         max_velocity, min_velocity, egu = await asyncio.gather(
@@ -73,7 +47,8 @@ class UndulatorGapFlyableMoveLogic(UnstoppableMotorFlyableMoveLogic):
         return await super().on_prepare(value)
 
 
-class UndulatorGap(MotorStringSetpoint, UndulatorBase[float]):
+@default_mock_class(UndulatorGatedMotorMock)
+class UndulatorGap(GatedUndulatorMotor, UndulatorBase[float]):
     """EPICS motor interface for the Apple2 undulator gap.
 
     Adapts the standard EPICS motor interface to the Apple2 undulator
@@ -95,7 +70,7 @@ class UndulatorGap(MotorStringSetpoint, UndulatorBase[float]):
         super().__init__(prefix + "BLGAPMTR", name=name)
         self.max_velocity = epics_signal_r(float, prefix + "BLGSETVEL.HOPR")
         self.min_velocity = epics_signal_r(float, prefix + "BLGSETVEL.LOPR")
-        """ Clear the motor config_signal as we need new PV for velocity."""
+        # Clear the motor config signals as we need a different PV for velocity.
         self._describe_config_funcs = ()
         self._read_config_funcs = ()
         self.velocity = epics_signal_rw(float, prefix + "BLGSETVEL")
@@ -103,8 +78,9 @@ class UndulatorGap(MotorStringSetpoint, UndulatorBase[float]):
             [self.velocity, self.motor_egu, self.offset],
             format=StandardReadableFormat.CONFIG_SIGNAL,
         )
-        # Motor is unstoppable.
-        del self.motor_stop
+        # Motor is unstoppable. Assigning None removes the child device; a plain
+        # `del` would leave the STOP signal registered and connected.
+        self.motor_stop = None  # type: ignore
 
         self.gate = epics_signal_r(UndulatorGateStatus, prefix + "BLGATE")
         self.status = epics_signal_r(EnabledDisabledUpper, prefix + "IDBLENA")
