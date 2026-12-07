@@ -150,7 +150,7 @@ async def mock_id_pol(
 async def mock_linear_arbitrary_angle(
     mock_id_controller: I10Apple2Controller,
 ) -> LinearArbitraryAngle:
-    return mock_id_controller.linear_arbitrary_angle
+    return mock_id_controller.laa
 
 
 @pytest.mark.parametrize(

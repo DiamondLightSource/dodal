@@ -98,7 +98,7 @@ class I10Apple2Controller(Apple2Controller[UndulatorPhaseAxes]):
             self.jaw_phase = UndulatorJawPhase(prefix=prefix, move_pv="JAW")
 
         # Not added as a readable, since its readback raises when not in LA mode.
-        self.linear_arbitrary_angle = LinearArbitraryAngle(
+        self.laa = LinearArbitraryAngle(
             read_angle=self._read_linear_arbitrary_angle,
             move_callback=self._set_linear_arbitrary_angle,
             polarisation=self.polarisation.user_readback,
@@ -124,7 +124,7 @@ class I10Apple2Controller(Apple2Controller[UndulatorPhaseAxes]):
                 f" [-{self.jaw_phase_limit}, {self.jaw_phase_limit}]"
             )
         await self.jaw_phase.set(jaw_phase)
-        await self.linear_arbitrary_angle.user_setpoint.set(pol_angle)
+        await self.laa.user_setpoint.set(pol_angle)
 
     def _get_apple2_value(self, gap: float, phase: float, pol: Pol) -> Apple2Val:
         phase3 = phase * (-1 if pol == Pol.LA else 1)
