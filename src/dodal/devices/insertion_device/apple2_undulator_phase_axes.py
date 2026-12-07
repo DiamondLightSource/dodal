@@ -21,7 +21,6 @@ from dodal.devices.insertion_device.apple2_undulator_base import (
     GatedUndulatorMotor,
     UndulatorBase,
     UndulatorGatedMock,
-    UndulatorGatedMotorMock,
     UndulatorGatedMoveLogic,
     estimate_motor_timeout_from_signals,
     set_move_and_wait_for_gate,
@@ -230,7 +229,6 @@ class UndulatorPhaseAxes(UndulatorLockedPhaseAxes[Apple2PhasesVal]):
         )
 
 
-@default_mock_class(UndulatorGatedMotorMock)
 class UndulatorJawPhase(UndulatorPhaseMotor, GatedUndulatorMotor):
     """The jaw phase motor, used on some beamlines to control the linear arbitrary
     polarisation angle.

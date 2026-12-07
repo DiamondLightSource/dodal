@@ -13,6 +13,7 @@ from ophyd_async.core import (
     SignalW,
     TimeoutCalculator,
     callback_on_mock_put,
+    default_mock_class,
     set_mock_value,
     wait_for_value,
 )
@@ -94,12 +95,16 @@ class UndulatorGatedMoveLogic(UnstoppableMotorFlyableMoveLogic):
         await set_move_and_wait_for_gate(self.gate, self.set_move, timeout())
 
 
-class GatedUndulator(Device):
-    """A device that moves using the undulator's gated motion.
+class UndulatorBase(Device, Generic[T]):
+    """Base class for Apple2 undulator devices that use gated motion.
 
     Demand positions are written first. Nothing moves until ``set_move`` is written
     to, and the move is complete when the ``gate`` closes. Moves are refused if the
     undulator is disabled or the gate is already open.
+
+    Subclasses implement writing demand positions and estimating move timeouts, so
+    that several of them can be moved at the same time by writing all the demand
+    positions and then triggering the move.
 
     Attributes:
         gate: Read-only signal indicating whether the undulator is moving.
@@ -111,12 +116,24 @@ class GatedUndulator(Device):
     status: SignalR[EnabledDisabledUpper]
     set_move: SignalW[int]
 
+    @abc.abstractmethod
+    async def set_demand_positions(self, value: T) -> None:
+        """Set the demand positions on the device without actually hitting move."""
 
-GatedUndulatorT = TypeVar("GatedUndulatorT", bound=GatedUndulator)
+    @abc.abstractmethod
+    async def check_value(self, value: T) -> None:
+        """Check the new position is valid."""
+
+    @abc.abstractmethod
+    async def get_timeout(self) -> float | None:
+        """Get the timeout for the move based on an estimate of how long it will take."""
 
 
-class UndulatorGatedMock(DeviceMock[GatedUndulatorT]):
-    """Default mock for a GatedUndulator.
+UndulatorBaseT = TypeVar("UndulatorBaseT", bound=UndulatorBase)
+
+
+class UndulatorGatedMock(DeviceMock[UndulatorBaseT]):
+    """Default mock for an UndulatorBase.
 
     It leaves the undulator enabled and ready to move, and simulates its gated
     motion: when ``set_move`` is written to, the gate opens, the readback of each of
@@ -130,10 +147,10 @@ class UndulatorGatedMock(DeviceMock[GatedUndulatorT]):
     """
 
     @abstractmethod
-    def gated_motors(self, device: GatedUndulatorT) -> Sequence[MotorStringSetpoint]:
+    def gated_motors(self, device: UndulatorBaseT) -> Sequence[MotorStringSetpoint]:
         """The motors that move when the undulator is told to move."""
 
-    async def connect(self, device: GatedUndulatorT) -> None:
+    async def connect(self, device: UndulatorBaseT) -> None:
         await super().connect(device)
         set_mock_value(device.gate, UndulatorGateStatus.CLOSE)
         set_mock_value(device.status, EnabledDisabledUpper.ENABLED)
@@ -151,38 +168,26 @@ class UndulatorGatedMock(DeviceMock[GatedUndulatorT]):
         callback_on_mock_put(device.set_move, _move)
 
 
-class GatedUndulatorMotor(MotorStringSetpoint, GatedUndulator):
-    """A single undulator motor that moves using gated motion, e.g. the gap."""
-
-
 class UndulatorGatedMotorMock(
-    UndulatorGatedMock[GatedUndulatorMotor],
-    MotorStringSetpointMock[GatedUndulatorMotor],
+    UndulatorGatedMock["GatedUndulatorMotor"],
+    MotorStringSetpointMock["GatedUndulatorMotor"],
 ):
     """Default mock for a single motor that uses gated motion, e.g. the gap."""
 
     def gated_motors(
-        self, device: GatedUndulatorMotor
+        self, device: "GatedUndulatorMotor"
     ) -> Sequence[MotorStringSetpoint]:
         return [device]
 
 
-class UndulatorBase(GatedUndulator, Generic[T]):
-    """Base class for Apple2 undulator devices that are moved together.
+@default_mock_class(UndulatorGatedMotorMock)
+class GatedUndulatorMotor(MotorStringSetpoint, UndulatorBase[float]):
+    """A single undulator motor that moves using gated motion, e.g. the gap."""
 
-    Subclasses implement writing demand positions and estimating move timeouts, so
-    that several of them can be moved at the same time by writing all the demand
-    positions and then triggering the move.
-    """
+    async def set_demand_positions(self, value: float) -> None:
+        await self.user_setpoint.set(value)
 
-    @abc.abstractmethod
-    async def set_demand_positions(self, value: T) -> None:
-        """Set the demand positions on the device without actually hitting move."""
-
-    @abc.abstractmethod
-    async def check_value(self, value: T) -> None:
-        """Check the new position is valid."""
-
-    @abc.abstractmethod
-    async def get_timeout(self) -> float | None:
-        """Get the timeout for the move based on an estimate of how long it will take."""
+    async def get_timeout(self) -> float:
+        return await estimate_motor_timeout_from_signals(
+            self.user_setpoint, self.user_readback, self.velocity
+        )

@@ -6,7 +6,6 @@ from ophyd_async.core import (
     FlyMotorInfo,
     SignalR,
     StandardReadableFormat,
-    default_mock_class,
 )
 from ophyd_async.epics.core import epics_signal_r, epics_signal_rw, epics_signal_w
 from ophyd_async.epics.motor import MotorFlyCtx
@@ -14,10 +13,7 @@ from ophyd_async.epics.motor import MotorFlyCtx
 from dodal.common.enums import EnabledDisabledUpper
 from dodal.devices.insertion_device.apple2_undulator_base import (
     GatedUndulatorMotor,
-    UndulatorBase,
-    UndulatorGatedMotorMock,
     UndulatorGatedMoveLogic,
-    estimate_motor_timeout_from_signals,
 )
 from dodal.devices.insertion_device.enum import UndulatorGateStatus
 
@@ -47,8 +43,7 @@ class UndulatorGapFlyableMoveLogic(UndulatorGatedMoveLogic):
         return await super().on_prepare(value)
 
 
-@default_mock_class(UndulatorGatedMotorMock)
-class UndulatorGap(GatedUndulatorMotor, UndulatorBase[float]):
+class UndulatorGap(GatedUndulatorMotor):
     """EPICS motor interface for the Apple2 undulator gap.
 
     Adapts the standard EPICS motor interface to the Apple2 undulator
@@ -106,12 +101,4 @@ class UndulatorGap(GatedUndulatorMotor, UndulatorBase[float]):
             gate=self.gate,
             status=self.status,
             set_move=self.set_move,
-        )
-
-    async def set_demand_positions(self, value: float) -> None:
-        await self.user_setpoint.set(value)
-
-    async def get_timeout(self) -> float:
-        return await estimate_motor_timeout_from_signals(
-            self.user_setpoint, self.user_readback, self.velocity
         )
