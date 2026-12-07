@@ -3,11 +3,7 @@ from unittest.mock import call
 
 import pytest
 from daq_config_server.client import ConfigClient
-from ophyd_async.core import (
-    get_mock_put,
-    init_devices,
-    set_mock_value,
-)
+from ophyd_async.core import get_mock_put, init_devices, set_mock_value
 
 from dodal.devices.beamlines.i09_2_shared.i09_apple2 import (
     J09_GAP_POLY_DEG_COLUMNS,
@@ -34,9 +30,6 @@ from tests.devices.insertion_device.util import (
     assert_expected_lut_file_equals_config_server_energy_motor_update_lookup_table,
 )
 
-# mock_id_gap, mock_phase and mock_jaw_phase_axes to pytest.
-pytest_plugins = ["dodal.testing.fixtures.devices.apple2"]
-
 
 @pytest.fixture
 def mock_j09_gap_energy_motor_lookup(
@@ -56,15 +49,19 @@ def mock_j09_phase_energy_motor_lookup() -> EnergyMotorLookup:
 
 @pytest.fixture
 async def mock_id_controller(
-    mock_id_gap: UndulatorGap,
-    mock_phase_axes: UndulatorPhaseAxes,
     mock_j09_gap_energy_motor_lookup: ConfigServerEnergyMotorLookup,
     mock_j09_phase_energy_motor_lookup: ConfigServerEnergyMotorLookup,
 ) -> Apple2EnforceLHMoveController[UndulatorPhaseAxes]:
     async with init_devices(mock=True):
         mock_id_controller = Apple2EnforceLHMoveController[UndulatorPhaseAxes](
-            gap=mock_id_gap,
-            phase=mock_phase_axes,
+            gap=UndulatorGap("TEST:"),
+            phase=UndulatorPhaseAxes(
+                prefix="TEST:",
+                top_outer="RPQ1",
+                top_inner="RPQ2",
+                btm_outer="RPQ3",
+                btm_inner="RPQ4",
+            ),
             gap_energy_motor_lut=mock_j09_gap_energy_motor_lookup,
             phase_energy_motor_lut=mock_j09_phase_energy_motor_lookup,
             maximum_phase_motor_position=JO9_MAX_PHASE,
@@ -111,7 +108,7 @@ async def test_j09_apple2_controller_determine_pol(
     btm_inner_phase: float,
     btm_outer_phase: float,
 ):
-    assert await mock_id_controller.polarisation.user_setpoint.get_value() == Pol.NONE
+    assert await mock_id_controller.pol.user_setpoint.get_value() == Pol.NONE
     phase = mock_id_controller.phase
     set_mock_value(phase.top_inner.user_readback, top_inner_phase)
     set_mock_value(phase.top_outer.user_readback, top_outer_phase)
@@ -122,7 +119,7 @@ async def test_j09_apple2_controller_determine_pol(
             await mock_id_controller.energy.set(0.800)
     else:
         await mock_id_controller.energy.set(0.800)
-        assert await mock_id_controller.polarisation.user_readback.get_value() == pol
+        assert await mock_id_controller.pol.user_readback.get_value() == pol
 
 
 @pytest.mark.parametrize(
@@ -148,7 +145,7 @@ async def test_j09_apple2_controller_set_pol_lh(
     phase = mock_id_controller.phase
     set_mock_value(phase.top_outer.user_readback, 10)
     set_mock_value(phase.btm_inner.user_readback, 10)
-    await mock_id_controller.polarisation.set(pol)
+    await mock_id_controller.pol.set(pol)
     get_mock_put(phase.top_outer.user_setpoint_str).assert_called_once_with(
         f"{top_outer_phase}"
     )
@@ -185,7 +182,7 @@ async def test_j09_apple2_controller_set_pol_does_nothing_when_pol_unchanged(
     set_mock_value(phase.btm_inner.user_readback, btm_inner_phase)
     set_mock_value(phase.top_inner.user_readback, top_inner_phase)
     set_mock_value(phase.btm_outer.user_readback, btm_outer_phase)
-    await mock_id_controller.polarisation.set(pol)
+    await mock_id_controller.pol.set(pol)
     get_mock_put(phase.top_outer.user_setpoint).assert_not_called()
     get_mock_put(phase.top_inner.user_setpoint).assert_not_called()
     get_mock_put(phase.btm_inner.user_setpoint).assert_not_called()
@@ -216,7 +213,7 @@ async def test_j09_apple2_controller_set_pol(
     set_mock_value(phase.btm_outer.user_readback, 4)
     mock_id_controller.gap_energy_motor_lut.update_lookup_table()
     mock_id_controller.phase_energy_motor_lut.update_lookup_table()
-    await mock_id_controller.polarisation.set(pol)
+    await mock_id_controller.pol.set(pol)
     assert get_mock_put(phase.top_outer.user_setpoint_str).call_args_list == [
         call("0.0"),
         call(f"{top_outer_phase}"),
@@ -256,7 +253,7 @@ async def test_j09_apple2_controller_set_pol_does_not_go_via_lh_if_already_at_lh
     set_mock_value(phase.btm_inner.user_readback, 0)
     set_mock_value(phase.top_inner.user_readback, 0)
     set_mock_value(phase.btm_outer.user_readback, 0)
-    await mock_id_controller.polarisation.set(pol)
+    await mock_id_controller.pol.set(pol)
     get_mock_put(phase.top_outer.user_setpoint_str).assert_called_once_with(
         f"{top_outer_phase}"
     )
@@ -287,7 +284,7 @@ async def test_j09_apple2_controller_set_energy(
     energy: float,
     expected_gap: float,
 ):
-    await mock_id_controller.polarisation.user_setpoint.set(pol)
+    await mock_id_controller.pol.user_setpoint.set(pol)
     await mock_id_controller.energy.set(energy)
     mock_gap_setpoint = get_mock_put(mock_id_controller.gap.user_setpoint)
     assert float(mock_gap_setpoint.call_args_list[0].args[0]) == pytest.approx(

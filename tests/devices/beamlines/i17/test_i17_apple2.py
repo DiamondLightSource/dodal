@@ -13,22 +13,25 @@ from dodal.devices.insertion_device import (
 )
 from dodal.devices.insertion_device.energy_motor_lookup import EnergyMotorLookup
 
-# mock_id_gap, mock_phase and mock_jaw_phase_axes to pytest.
-pytest_plugins = ["dodal.testing.fixtures.devices.apple2"]
+PREFIX = "BLXX-EA-DET-007:"
 
 
 @pytest.fixture
-async def mock_id_controller(
-    mock_id_gap: UndulatorGap, mock_phase_axes: UndulatorPhaseAxes
-) -> I17Apple2Controller:
+async def mock_id_controller() -> I17Apple2Controller:
     mock_gap_energy_motor_lut = EnergyMotorLookup()
     mock_gap_energy_motor_lut.find_value_in_lookup_table = MagicMock(return_value=42.0)
     mock_phase_energy_motor_lut = EnergyMotorLookup()
     mock_phase_energy_motor_lut.find_value_in_lookup_table = MagicMock(return_value=7.5)
-    with init_devices(mock=True):
+    async with init_devices(mock=True):
         mock_id_controller = I17Apple2Controller(
-            gap=mock_id_gap,
-            phase=mock_phase_axes,
+            gap=UndulatorGap(PREFIX),
+            phase=UndulatorPhaseAxes(
+                prefix=PREFIX,
+                top_outer="RPQ1",
+                top_inner="RPQ2",
+                btm_outer="RPQ3",
+                btm_inner="RPQ4",
+            ),
             gap_energy_motor_lut=mock_gap_energy_motor_lut,
             phase_energy_motor_lut=mock_phase_energy_motor_lut,
         )

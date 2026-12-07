@@ -10,9 +10,6 @@ from dodal.devices.insertion_device import (
     Pol,
 )
 
-# add mock_id_gap, mock_phase and mock_phase_axes
-pytest_plugins = ["dodal.testing.fixtures.devices.apple2"]
-
 
 @pytest.fixture
 async def mock_i06_controller() -> I06Apple2Controller:

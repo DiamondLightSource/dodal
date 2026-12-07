@@ -101,7 +101,7 @@ class I10Apple2Controller(Apple2Controller[UndulatorPhaseAxes]):
         self.laa = LinearArbitraryAngle(
             read_angle=self._read_linear_arbitrary_angle,
             move_callback=self._set_linear_arbitrary_angle,
-            polarisation=self.polarisation.user_readback,
+            polarisation=self.pol.user_readback,
         )
 
     def _read_linear_arbitrary_angle(self, pol_angle: float, pol: Pol) -> float:
@@ -109,7 +109,7 @@ class I10Apple2Controller(Apple2Controller[UndulatorPhaseAxes]):
         return pol_angle
 
     async def _set_linear_arbitrary_angle(self, pol_angle: float) -> None:
-        pol = await self.polarisation.user_readback.get_value()
+        pol = await self.pol.user_readback.get_value()
         self._raise_if_not_la(pol)
         # Moving to real angle which is 210 to 30.
         alpha_real = (

@@ -17,33 +17,31 @@ from ophyd_async.core import (
 from dodal.devices.insertion_device import (
     MAXIMUM_MOVE_TIME,
     BeamEnergy,
-    InsertionDeviceEnergy,
     Pol,
-    UndulatorGap,
     UndulatorGateStatus,
 )
 from dodal.devices.pgm import PlaneGratingMonochromator
 
 from .conftest import DummyApple2Controller
 
-pytest_plugins = ["dodal.testing.fixtures.devices.apple2"]
-
 
 @pytest.fixture
 async def mock_beam_energy(
-    mock_id_energy: InsertionDeviceEnergy, mock_pgm: PlaneGratingMonochromator
+    mock_id_controller: DummyApple2Controller, mock_pgm: PlaneGratingMonochromator
 ) -> BeamEnergy:
     async with init_devices(mock=True):
-        mock_beam_energy = BeamEnergy(id_energy=mock_id_energy, mono=mock_pgm.energy)
+        mock_beam_energy = BeamEnergy(
+            id_energy=mock_id_controller.energy, mono=mock_pgm.energy
+        )
     return mock_beam_energy
 
 
 async def test_mock_beam_controller_set_moves_both_devices(
     mock_beam_energy: BeamEnergy,
-    mock_id_energy: InsertionDeviceEnergy,
+    mock_id_controller: DummyApple2Controller,
     mock_pgm: PlaneGratingMonochromator,
 ):
-    mock_id_energy_set = set_mock_attr(mock_id_energy, "set", AsyncMock())
+    mock_id_energy_set = set_mock_attr(mock_id_controller.energy, "set", AsyncMock())
     mock_pgm_energy_set = set_mock_attr(mock_pgm.energy, "set", AsyncMock())
 
     await mock_beam_energy.set(100.0)
@@ -53,13 +51,12 @@ async def test_mock_beam_controller_set_moves_both_devices(
 
 
 async def test_insertion_device_energy_set(
-    mock_id_energy: InsertionDeviceEnergy,
     mock_id_controller: DummyApple2Controller,
 ):
-    await mock_id_controller.polarisation.user_setpoint.set(Pol.LH)
+    await mock_id_controller.pol.user_setpoint.set(Pol.LH)
     mock_id_controller._set_motors_from_energy_and_polarisation = AsyncMock()
 
-    await mock_id_energy.set(1500.0)
+    await mock_id_controller.energy.set(1500.0)
 
     mock_id_controller._set_motors_from_energy_and_polarisation.assert_awaited_once_with(
         1500.0, Pol.LH
@@ -67,10 +64,11 @@ async def test_insertion_device_energy_set(
 
 
 async def test_insertion_device_energy_default_timeout(
-    mock_id_energy: InsertionDeviceEnergy,
+    mock_id_controller: DummyApple2Controller,
 ):
     assert (
-        await mock_id_energy.movable_logic.calculate_timeout(0, 1) == MAXIMUM_MOVE_TIME
+        await mock_id_controller.energy.movable_logic.calculate_timeout(0, 1)
+        == MAXIMUM_MOVE_TIME
     )
 
 
@@ -83,7 +81,6 @@ async def test_insertion_device_energy_default_timeout(
 )
 async def test_insertion_device_energy_prepare_success(
     mock_id_controller: DummyApple2Controller,
-    mock_id_energy: InsertionDeviceEnergy,
     start_gap,
     end_gap,
     acceleration_time,
@@ -96,8 +93,8 @@ async def test_insertion_device_energy_prepare_success(
     set_mock_value(gap.high_limit_travel, 200)
     set_mock_value(gap.gate, UndulatorGateStatus.CLOSE)
     set_mock_value(gap.acceleration_time, acceleration_time)
-    await mock_id_controller.polarisation.user_setpoint.set(Pol.LH)
-    mock_set = set_mock_attr(mock_id_energy, "set", AsyncMock())
+    await mock_id_controller.pol.user_setpoint.set(Pol.LH)
+    mock_set = set_mock_attr(mock_id_controller.energy, "set", AsyncMock())
     mid_gap_position = end_gap + start_gap / 2.0
     mock_id_controller.gap_energy_motor_converter = Mock(
         side_effect=[start_gap, end_gap, mid_gap_position]
@@ -105,7 +102,7 @@ async def test_insertion_device_energy_prepare_success(
     fly_info = FlyMotorInfo(
         start_position=700, end_position=800, time_for_move=time_for_move
     )
-    await mock_id_energy.prepare(fly_info)
+    await mock_id_controller.energy.prepare(fly_info)
     velocity = (end_gap - start_gap) / time_for_move
     ramp_up_start = start_gap - acceleration_time * velocity / 2.0
     mock_set.assert_awaited_once_with(750)
@@ -114,47 +111,47 @@ async def test_insertion_device_energy_prepare_success(
 
 
 async def test_insertion_deviceenergy_kickoff_call_gap_kickoff(
-    mock_id_energy: InsertionDeviceEnergy,
-    mock_id_gap: UndulatorGap,
+    mock_id_controller: DummyApple2Controller,
 ):
-    mock_kickoff = set_mock_attr(mock_id_gap, "kickoff", AsyncMock())
-    await mock_id_energy.kickoff()
+    mock_kickoff = set_mock_attr(mock_id_controller.gap, "kickoff", AsyncMock())
+    await mock_id_controller.energy.kickoff()
     mock_kickoff.assert_awaited_once()
 
 
 async def test_insertion_device_energy_complete_calls_gap_complete(
-    mock_id_energy: InsertionDeviceEnergy,
-    mock_id_gap: UndulatorGap,
+    mock_id_controller: DummyApple2Controller,
 ):
     expected_status = MagicMock(spec=WatchableAsyncStatus)
     mock_complete = set_mock_attr(
-        mock_id_gap, "complete", MagicMock(return_value=expected_status)
+        mock_id_controller.gap, "complete", MagicMock(return_value=expected_status)
     )
-    status = mock_id_energy.complete()
+    status = mock_id_controller.energy.complete()
 
     assert status is expected_status
     mock_complete.assert_called_once_with()
 
 
 async def test_insertion_device_energy_prepare_success_in_run_engine(
-    run_engine: RunEngine, mock_id_energy: InsertionDeviceEnergy
+    run_engine: RunEngine, mock_id_controller: DummyApple2Controller
 ):
     fly_motor_info = FlyMotorInfo(
         start_position=600,
         end_position=700,
         time_for_move=60,
     )
-    run_engine(prepare(mock_id_energy, fly_motor_info, wait=True))
+    run_engine(prepare(mock_id_controller.energy, fly_motor_info, wait=True))
 
 
 async def test_beam_energy_prepare_success(
     run_engine: RunEngine,
     mock_beam_energy: BeamEnergy,
     mock_pgm: PlaneGratingMonochromator,
-    mock_id_energy: InsertionDeviceEnergy,
+    mock_id_controller: DummyApple2Controller,
 ):
     fly_info = FlyMotorInfo(start_position=700, end_position=800, time_for_move=10)
-    mock_id_energy_prepare = set_mock_attr(mock_id_energy, "prepare", AsyncMock())
+    mock_id_energy_prepare = set_mock_attr(
+        mock_id_controller.energy, "prepare", AsyncMock()
+    )
     mock_pgm_energy_prepare = set_mock_attr(mock_pgm.energy, "prepare", AsyncMock())
     run_engine(prepare(mock_beam_energy, fly_info))
     mock_id_energy_prepare.assert_awaited_once_with(fly_info)
@@ -177,23 +174,22 @@ async def test_beam_energy_kickoff_set_correct_delay(
     expected_delay: float,
     mock_beam_energy: BeamEnergy,
     mock_pgm: PlaneGratingMonochromator,
-    mock_id_gap: UndulatorGap,
     mock_id_controller: DummyApple2Controller,
 ):
     mock_id_controller.gap_energy_motor_converter = Mock(side_effect=[21.0, 20, 22.0])
     mock_id_controller.phase_energy_motor_converter = Mock(side_effect=[22.0, 22, 22.0])
     fly_info = FlyMotorInfo(start_position=700, end_position=800, time_for_move=10)
-    set_mock_value(mock_id_gap.max_velocity, 30)
-    set_mock_value(mock_id_gap.min_velocity, 0.1)
-    set_mock_value(mock_id_gap.acceleration_time, id_acc_time)
+    set_mock_value(mock_id_controller.gap.max_velocity, 30)
+    set_mock_value(mock_id_controller.gap.min_velocity, 0.1)
+    set_mock_value(mock_id_controller.gap.acceleration_time, id_acc_time)
     set_mock_value(mock_pgm.energy.max_velocity, 30)
-    set_mock_value(mock_id_gap.low_limit_travel, 0)
-    set_mock_value(mock_id_gap.high_limit_travel, 200)
+    set_mock_value(mock_id_controller.gap.low_limit_travel, 0)
+    set_mock_value(mock_id_controller.gap.high_limit_travel, 200)
     set_mock_value(mock_pgm.energy.low_limit_travel, 0)
     set_mock_value(mock_pgm.energy.high_limit_travel, 1000)
     set_mock_value(mock_pgm.energy.acceleration_time, pgm_acc_time)
-    set_mock_value(mock_id_gap.gate, UndulatorGateStatus.CLOSE)
-    mock_id_gap_kickoff = set_mock_attr(mock_id_gap, "kickoff", AsyncMock())
+    set_mock_value(mock_id_controller.gap.gate, UndulatorGateStatus.CLOSE)
+    mock_id_gap_kickoff = set_mock_attr(mock_id_controller.gap, "kickoff", AsyncMock())
     mock_pgm_energy_kickoff = set_mock_attr(mock_pgm.energy, "kickoff", AsyncMock())
     await mock_beam_energy.prepare(fly_info)
     await mock_beam_energy.kickoff()
@@ -207,7 +203,7 @@ async def test_energysetter_complete(
     mock_sleep: AsyncMock,
     mock_beam_energy: BeamEnergy,
     mock_pgm: PlaneGratingMonochromator,
-    mock_id_energy: InsertionDeviceEnergy,
+    mock_id_controller: DummyApple2Controller,
 ) -> None:
     id_complete_event = asyncio.Event()
     pgm_complete_event = asyncio.Event()
@@ -220,9 +216,11 @@ async def test_energysetter_complete(
     async def wait_for_pgm_complete() -> None:
         await pgm_complete_event.wait()
 
-    set_mock_attr(mock_id_energy, "kickoff", AsyncMock())
+    set_mock_attr(mock_id_controller.energy, "kickoff", AsyncMock())
     set_mock_attr(
-        mock_id_energy, "complete", MagicMock(return_value=wait_for_id_complete())
+        mock_id_controller.energy,
+        "complete",
+        MagicMock(return_value=wait_for_id_complete()),
     )
 
     set_mock_attr(mock_pgm.energy, "kickoff", AsyncMock())

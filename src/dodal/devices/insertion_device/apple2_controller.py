@@ -169,7 +169,7 @@ class Apple2Controller(Apple2[PhaseAxesType], abc.ABC):
         super().__init__(gap=gap, phase=phase, name=name)
 
         with self.add_children_as_readables():
-            self.polarisation = InsertionDevicePolarisation(
+            self.pol = InsertionDevicePolarisation(
                 read_polarisation=self._read_pol,
                 move_callback=self._set_pol,
                 gap=gap,
@@ -179,7 +179,7 @@ class Apple2Controller(Apple2[PhaseAxesType], abc.ABC):
                 read_energy=self._read_energy,
                 move_callback=self._set_energy,
                 gap=gap,
-                polarisation=self.polarisation.user_readback,
+                polarisation=self.pol.user_readback,
                 energy_to_gap=self._energy_to_gap,
                 units=units,
             )
@@ -216,26 +216,26 @@ class Apple2Controller(Apple2[PhaseAxesType], abc.ABC):
 
     async def _energy_to_gap(self, energy: float) -> float:
         """Convert energy to gap position for the current polarisation setpoint."""
-        pol = await self.polarisation.user_setpoint.get_value()
+        pol = await self.pol.user_setpoint.get_value()
         return self.gap_energy_motor_converter(value=energy, pol=pol)
 
     async def _check_and_get_pol_setpoint(self) -> Pol:
         """Check the polarisation setpoint and if it is NONE try to read it from
         hardware.
         """
-        pol = await self.polarisation.user_setpoint.get_value()
+        pol = await self.pol.user_setpoint.get_value()
 
         if pol == Pol.NONE:
             LOGGER.warning(
                 "Found no setpoint for polarisation. Attempting to"
                 " determine polarisation from hardware..."
             )
-            pol = await self.polarisation.user_readback.get_value()
+            pol = await self.pol.user_readback.get_value()
             if pol == Pol.NONE:
                 raise ValueError(
                     f"Polarisation cannot be determined from hardware for {self.name}"
                 )
-            await self.polarisation.user_setpoint.set(pol)
+            await self.pol.user_setpoint.set(pol)
         return pol
 
     async def _set_pol(
@@ -243,7 +243,7 @@ class Apple2Controller(Apple2[PhaseAxesType], abc.ABC):
         value: Pol,
     ) -> None:
         # This changes the pol setpoint and then changes polarisation via set energy.
-        await self.polarisation.user_setpoint.set(value)
+        await self.pol.user_setpoint.set(value)
         await self.energy.set(await self.energy.user_setpoint.get_value())
 
     def _read_pol(
@@ -403,18 +403,18 @@ class Apple2EnforceLHMoveController(
         value: Pol,
     ) -> None:
         # I09/I21 require all polarisation change to go via LH.
-        current_pol = await self.polarisation.user_readback.get_value()
+        current_pol = await self.pol.user_readback.get_value()
         if current_pol == value:
             LOGGER.info(f"Polarisation already at {value}")
         else:
             target_energy = await self.energy.user_readback.get_value()
             if (value is not Pol.LH) and (current_pol is not Pol.LH):
-                await self.polarisation.user_setpoint.set(Pol.LH)
+                await self.pol.user_setpoint.set(Pol.LH)
                 max_lh_energy = float(
                     self.gap_energy_motor_lut.lut.root[Pol.LH].max_energy
                 )
                 lh_setpoint = min(target_energy, max_lh_energy)
                 LOGGER.info(f"Changing polarisation to {value} via {Pol.LH}")
                 await self.energy.set(lh_setpoint)
-            await self.polarisation.user_setpoint.set(value)
+            await self.pol.user_setpoint.set(value)
             await self.energy.set(target_energy)

@@ -17,8 +17,7 @@ from dodal.devices.insertion_device import (
     UndulatorLockedPhaseAxes,
 )
 
-pytest_plugins = ["dodal.testing.fixtures.devices.apple2"]
-
+PREFIX = "BLXX-EA-DET-007:"
 TEST_MAXIMUM_ROW_PHASE_MOTOR_POSITION = 24.0
 
 
@@ -95,15 +94,15 @@ def configured_energy() -> float:
 
 @pytest.fixture
 async def mock_locked_controller(
-    mock_id_gap: UndulatorGap,
-    mock_locked_phase_axes: UndulatorLockedPhaseAxes,
     configured_gap: float,
     configured_phase: float,
 ) -> DummyLockedApple2Controller:
     async with init_devices(mock=True):
         mock_locked_controller = DummyLockedApple2Controller(
-            gap=mock_id_gap,
-            phase=mock_locked_phase_axes,
+            gap=UndulatorGap(PREFIX),
+            phase=UndulatorLockedPhaseAxes(
+                prefix=PREFIX, top_outer="RPQ1", btm_inner="RPQ4"
+            ),
             gap_energy_motor_converter=lambda value, pol: configured_gap,
             phase_energy_motor_converter=lambda value, pol: configured_phase,
         )
@@ -112,16 +111,16 @@ async def mock_locked_controller(
 
 @pytest.fixture
 async def mock_energy_readback_controller(
-    mock_id_gap: UndulatorGap,
-    mock_locked_phase_axes: UndulatorLockedPhaseAxes,
     configured_gap: float,
     configured_phase: float,
     configured_energy: float,
 ) -> DummyEnergyReadbackApple2Controller:
     async with init_devices(mock=True):
         mock_locked_controller = DummyEnergyReadbackApple2Controller(
-            gap=mock_id_gap,
-            phase=mock_locked_phase_axes,
+            gap=UndulatorGap(PREFIX),
+            phase=UndulatorLockedPhaseAxes(
+                prefix=PREFIX, top_outer="RPQ1", btm_inner="RPQ4"
+            ),
             gap_energy_motor_converter=lambda value, pol: configured_gap,
             phase_energy_motor_converter=lambda value, pol: configured_phase,
             inverse_gap_energy_motor_converter=lambda value, pol: configured_energy,
@@ -155,11 +154,11 @@ async def test_id_polarisation_set_for_id_controller(
     expect_top_outer: float,
     expect_btm_inner: float,
 ):
-    await mock_locked_controller.polarisation.set(pol)
+    await mock_locked_controller.pol.set(pol)
     phase = mock_locked_controller.phase
     set_mock_value(phase.top_outer.user_readback, expect_top_outer)
     set_mock_value(phase.btm_inner.user_readback, expect_btm_inner)
-    assert await mock_locked_controller.polarisation.user_readback.get_value() == pol
+    assert await mock_locked_controller.pol.user_readback.get_value() == pol
 
 
 async def test_id_controller_energy_sets_correct_values(
@@ -184,7 +183,7 @@ async def test_id_controller_energy_read_correct_values_using_readback(
     mock_energy_readback_controller: DummyEnergyReadbackApple2Controller,
     configured_energy: float,
 ):
-    await mock_energy_readback_controller.polarisation.user_setpoint.set(Pol.LH)
+    await mock_energy_readback_controller.pol.user_setpoint.set(Pol.LH)
     assert (
         await mock_energy_readback_controller.energy.user_readback.get_value()
         == configured_energy
@@ -207,7 +206,7 @@ async def test_id_controller_hints_include_energy_and_polarisation(
 ):
     fields = mock_locked_controller.hints.get("fields", [])
     assert "mock_locked_controller-energy" in fields
-    assert "mock_locked_controller-polarisation" in fields
+    assert "mock_locked_controller-pol" in fields
 
 
 async def test_id_controller_reads_motors_energy_and_polarisation(
@@ -218,6 +217,6 @@ async def test_id_controller_reads_motors_energy_and_polarisation(
         "mock_locked_controller-gap",
         "mock_locked_controller-phase-top_outer",
         "mock_locked_controller-phase-btm_inner",
-        "mock_locked_controller-polarisation",
+        "mock_locked_controller-pol",
         "mock_locked_controller-energy",
     }

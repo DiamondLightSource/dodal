@@ -13,23 +13,21 @@ from dodal.devices.insertion_device import (
     UndulatorLockedPhaseAxes,
 )
 
-# mock_id_gap, mock_phase and mock_jaw_phase_axes to pytest.
-pytest_plugins = [
-    "dodal.testing.fixtures.devices.apple2",
-    "dodal.testing.fixtures.devices.apple_knot",
-]
+pytest_plugins = ["dodal.testing.fixtures.devices.apple_knot"]
+
+PREFIX = "BLXX-EA-DET-007:"
 
 
 @pytest.fixture
 async def mock_apple_knot_i05_controller(
-    mock_id_gap: UndulatorGap,
-    mock_locked_phase_axes: UndulatorLockedPhaseAxes,
     apple_knot_i05_path_finder: AppleKnotPathFinder,
 ) -> AppleKnotController[UndulatorLockedPhaseAxes]:
     async with init_devices(mock=True):
         mock_apple_knot_controller = AppleKnotController[UndulatorLockedPhaseAxes](
-            gap=mock_id_gap,
-            phase=mock_locked_phase_axes,
+            gap=UndulatorGap(PREFIX),
+            phase=UndulatorLockedPhaseAxes(
+                prefix=PREFIX, top_outer="RPQ1", btm_inner="RPQ4"
+            ),
             gap_energy_motor_converter=energy_to_gap_converter,
             phase_energy_motor_converter=energy_to_phase_converter,
             path_finder=apple_knot_i05_path_finder,
@@ -60,12 +58,12 @@ async def test_id_set_energy_const_pol(
     set_mock_value(phase.btm_inner.user_readback, initial_phase_top_outer)
     set_mock_value(mock_apple_knot_i05_controller.gap.user_readback, initial_gap)
     assert (
-        await mock_apple_knot_i05_controller.polarisation.user_readback.get_value()
+        await mock_apple_knot_i05_controller.pol.user_readback.get_value()
         == expected_pol
     )
     await mock_apple_knot_i05_controller.energy.set(target_energy)
     assert (
-        await mock_apple_knot_i05_controller.polarisation.user_readback.get_value()
+        await mock_apple_knot_i05_controller.pol.user_readback.get_value()
         == expected_pol
     )
     assert (
@@ -103,13 +101,12 @@ async def test_id_set_pol(
         energy_to_phase_converter(initial_energy, initial_pol),
     )
     assert (
-        await mock_apple_knot_i05_controller.polarisation.user_readback.get_value()
+        await mock_apple_knot_i05_controller.pol.user_readback.get_value()
         == initial_pol
     )
-    await mock_apple_knot_i05_controller.polarisation.set(target_pol)
+    await mock_apple_knot_i05_controller.pol.set(target_pol)
     assert (
-        await mock_apple_knot_i05_controller.polarisation.user_readback.get_value()
-        == target_pol
+        await mock_apple_knot_i05_controller.pol.user_readback.get_value() == target_pol
     )
 
 
@@ -142,14 +139,14 @@ async def test_id_set_pol_fails(
         energy_to_phase_converter(initial_energy, initial_pol),
     )
     assert (
-        await mock_apple_knot_i05_controller.polarisation.user_readback.get_value()
+        await mock_apple_knot_i05_controller.pol.user_readback.get_value()
         == initial_pol
     )
     with pytest.raises(
         RuntimeError,
         match="No valid path found for move avoiding exclusion zones.",
     ):
-        await mock_apple_knot_i05_controller.polarisation.set(target_pol)
+        await mock_apple_knot_i05_controller.pol.set(target_pol)
 
 
 @pytest.mark.parametrize(

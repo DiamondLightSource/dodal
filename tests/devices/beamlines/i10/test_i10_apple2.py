@@ -20,14 +20,11 @@ from dodal.common.enums import EnabledDisabledUpper
 from dodal.devices.beamlines.i10.i10_apple2 import (
     DEFAULT_JAW_PHASE_POLY_PARAMS,
     I10Apple2Controller,
-    LinearArbitraryAngle,
 )
 from dodal.devices.beamlines.i10.i10_setting_data import I10Grating
 from dodal.devices.insertion_device import (
     MAXIMUM_MOVE_TIME,
     BeamEnergy,
-    InsertionDeviceEnergy,
-    InsertionDevicePolarisation,
     Pol,
     UndulatorGateStatus,
 )
@@ -53,9 +50,6 @@ from tests.devices.beamlines.i10.test_data import (
 from tests.devices.insertion_device.util import (
     assert_expected_lut_file_equals_config_server_energy_motor_update_lookup_table,
 )
-
-# mock_id_gap, mock_phase and mock_jaw_phase_axes to pytest.
-pytest_plugins = ["dodal.testing.fixtures.devices.apple2"]
 
 
 @pytest.fixture
@@ -124,33 +118,14 @@ async def mock_id_controller(mock_config_client: ConfigClient) -> I10Apple2Contr
 
 
 @pytest.fixture
-async def mock_id_energy(
-    mock_id_controller: I10Apple2Controller,
-) -> InsertionDeviceEnergy:
-    return mock_id_controller.energy
-
-
-@pytest.fixture
 async def beam_energy(
-    mock_id_energy: InsertionDeviceEnergy, mock_pgm: PlaneGratingMonochromator
+    mock_id_controller: I10Apple2Controller, mock_pgm: PlaneGratingMonochromator
 ) -> BeamEnergy:
     async with init_devices(mock=True):
-        beam_energy = BeamEnergy(id_energy=mock_id_energy, mono=mock_pgm.energy)
+        beam_energy = BeamEnergy(
+            id_energy=mock_id_controller.energy, mono=mock_pgm.energy
+        )
     return beam_energy
-
-
-@pytest.fixture
-async def mock_id_pol(
-    mock_id_controller: I10Apple2Controller,
-) -> InsertionDevicePolarisation:
-    return mock_id_controller.polarisation
-
-
-@pytest.fixture
-async def mock_linear_arbitrary_angle(
-    mock_id_controller: I10Apple2Controller,
-) -> LinearArbitraryAngle:
-    return mock_id_controller.laa
 
 
 @pytest.mark.parametrize(
@@ -175,7 +150,7 @@ async def test_i10_apple2_controller_determine_pol(
     btm_inner_phase: float,
     btm_outer_phase: float,
 ):
-    assert await mock_id_controller.polarisation.user_setpoint.get_value() == Pol.NONE
+    assert await mock_id_controller.pol.user_setpoint.get_value() == Pol.NONE
     phase = mock_id_controller.phase
     set_mock_value(phase.top_inner.user_readback, top_inner_phase)
     set_mock_value(phase.top_outer.user_readback, top_outer_phase)
@@ -186,14 +161,14 @@ async def test_i10_apple2_controller_determine_pol(
             await mock_id_controller.energy.set(800)
     else:
         await mock_id_controller.energy.set(800)
-        assert await mock_id_controller.polarisation.user_readback.get_value() == pol
+        assert await mock_id_controller.pol.user_readback.get_value() == pol
 
 
 async def test_fail_i10_apple2_controller_set_undefined_pol(
     mock_id_controller: I10Apple2Controller,
 ):
     set_mock_value(mock_id_controller.gap.user_readback, 101)
-    assert await mock_id_controller.polarisation.user_readback.get_value() == Pol.NONE
+    assert await mock_id_controller.pol.user_readback.get_value() == Pol.NONE
     with pytest.raises(ValueError) as e:
         await mock_id_controller.energy.set(600)
     assert (
@@ -219,9 +194,9 @@ async def test_fail_i10_apple2_controller_set_id_not_ready(
 
 
 async def test_i10_apple2_controller_set_energy_has_default_timeout(
-    mock_id_energy: InsertionDeviceEnergy,
+    mock_id_controller: I10Apple2Controller,
 ):
-    timeout = await mock_id_energy.movable_logic.calculate_timeout(500, 600)
+    timeout = await mock_id_controller.energy.movable_logic.calculate_timeout(500, 600)
     assert timeout == MAXIMUM_MOVE_TIME
 
 
@@ -244,7 +219,7 @@ async def test_beam_energy_re_scan_with_offset(
     beam_energy: BeamEnergy,
     mock_id_controller: I10Apple2Controller,
 ):
-    set_mock_value(mock_id_controller.polarisation.user_setpoint, Pol.LH3)
+    set_mock_value(mock_id_controller.pol.user_setpoint, Pol.LH3)
     # with energy offset
     await beam_energy.id_energy_offset.set(20)
     rbv_mocks = Mock()
@@ -289,7 +264,6 @@ async def test_beam_energy_re_scan_with_offset(
     ],
 )
 async def test_id_polarisation_set(
-    mock_id_pol: InsertionDevicePolarisation,
     mock_id_controller: I10Apple2Controller,
     pol: Pol,
     energy: float,
@@ -303,9 +277,9 @@ async def test_id_polarisation_set(
 
     if pol == "dsf":
         with pytest.raises(ValueError):
-            await mock_id_pol.set(Pol(pol))
+            await mock_id_controller.pol.set(Pol(pol))
     else:
-        await mock_id_pol.set(pol)
+        await mock_id_controller.pol.set(pol)
 
         phase = mock_id_controller.phase
         top_inner = get_mock_put(phase.top_inner.user_setpoint)
@@ -330,10 +304,13 @@ async def test_id_polarisation_set(
 
 
 async def test_id_polarisation_set_has_no_overall_timeout(
-    mock_id_pol: InsertionDevicePolarisation,
+    mock_id_controller: I10Apple2Controller,
 ):
     # A polarisation change can be several energy moves, each with its own timeout.
-    assert await mock_id_pol.movable_logic.calculate_timeout(Pol.LH, Pol.LV) is None
+    assert (
+        await mock_id_controller.pol.movable_logic.calculate_timeout(Pol.LH, Pol.LV)
+        is None
+    )
 
 
 @pytest.mark.parametrize(
@@ -347,7 +324,6 @@ async def test_id_polarisation_set_has_no_overall_timeout(
     ],
 )
 async def test_id_polarisation_locate(
-    mock_id_pol: InsertionDevicePolarisation,
     mock_id_controller: I10Apple2Controller,
     pol: Pol,
     energy: float,
@@ -357,7 +333,7 @@ async def test_id_polarisation_locate(
     btm_outer: float,
 ):
     await mock_id_controller.energy.set(energy)
-    await mock_id_pol.set(pol)
+    await mock_id_controller.pol.set(pol)
     phase = mock_id_controller.phase
     assert await phase.top_inner.user_readback.get_value() == pytest.approx(
         top_inner, 0.01
@@ -371,7 +347,7 @@ async def test_id_polarisation_locate(
     assert await phase.btm_outer.user_readback.get_value() == pytest.approx(
         btm_outer, 0.01
     )
-    assert await mock_id_pol.locate() == {"setpoint": pol, "readback": pol}
+    assert await mock_id_controller.pol.locate() == {"setpoint": pol, "readback": pol}
 
 
 @pytest.mark.parametrize(
@@ -385,7 +361,6 @@ async def test_id_polarisation_locate(
     ],
 )
 async def test_id_polarisation_read_check_pol_from_hardware(
-    mock_id_pol: InsertionDevicePolarisation,
     mock_id_controller: I10Apple2Controller,
     pol: str,
     energy: float,
@@ -401,7 +376,9 @@ async def test_id_polarisation_read_check_pol_from_hardware(
     set_mock_value(phase.btm_inner.user_readback, btm_inner)
     set_mock_value(phase.btm_outer.user_readback, btm_outer)
 
-    assert (await mock_id_pol.read())["mock_id_controller-polarisation"]["value"] == pol
+    assert (await mock_id_controller.pol.read())["mock_id_controller-pol"][
+        "value"
+    ] == pol
 
 
 @pytest.mark.parametrize(
@@ -411,7 +388,6 @@ async def test_id_polarisation_read_check_pol_from_hardware(
     ],
 )
 async def test_id_polarisation_read_leave_lh3_unchanged_when_hardware_match(
-    mock_id_pol: InsertionDevicePolarisation,
     mock_id_controller: I10Apple2Controller,
     pol: Pol,
     energy: float,
@@ -421,45 +397,45 @@ async def test_id_polarisation_read_leave_lh3_unchanged_when_hardware_match(
     btm_outer: float,
 ):
     set_mock_value(mock_id_controller.energy.user_setpoint, energy)
-    set_mock_value(mock_id_controller.polarisation.user_setpoint, Pol.LH3)
+    set_mock_value(mock_id_controller.pol.user_setpoint, Pol.LH3)
     phase = mock_id_controller.phase
     set_mock_value(phase.top_inner.user_readback, top_inner)
     set_mock_value(phase.top_outer.user_readback, top_outer)
     set_mock_value(phase.btm_inner.user_readback, btm_inner)
     set_mock_value(phase.btm_outer.user_readback, btm_outer)
-    assert (await mock_id_pol.read())["mock_id_controller-polarisation"]["value"] == pol
+    assert (await mock_id_controller.pol.read())["mock_id_controller-pol"][
+        "value"
+    ] == pol
 
 
 async def test_linear_arbitrary_pol_fail_set(
-    mock_linear_arbitrary_angle: LinearArbitraryAngle,
     mock_id_controller: I10Apple2Controller,
 ):
     with pytest.raises(RuntimeError) as e:
-        await mock_linear_arbitrary_angle.set(20)
+        await mock_id_controller.laa.set(20)
     assert str(e.value) == (
         f"Angle control is not available in polarisation"
-        f" {await mock_id_controller.polarisation.user_readback.get_value()}"
+        f" {await mock_id_controller.pol.user_readback.get_value()}"
         + f" with {mock_id_controller.name}"
     )
 
 
 async def test_linear_arbitrary_pol_fail_read(
-    mock_linear_arbitrary_angle: LinearArbitraryAngle,
     mock_id_controller: I10Apple2Controller,
 ):
     with pytest.raises(RuntimeError) as e:
-        await mock_linear_arbitrary_angle.read()
+        await mock_id_controller.laa.read()
     assert str(e.value) == (
         f"Angle control is not available in polarisation"
-        f" {await mock_id_controller.polarisation.user_readback.get_value()}"
+        f" {await mock_id_controller.pol.user_readback.get_value()}"
         + f" with {mock_id_controller.name}"
     )
 
 
 async def test_linear_arbitrary_pol_set_default_timeout(
-    mock_linear_arbitrary_angle: LinearArbitraryAngle,
+    mock_id_controller: I10Apple2Controller,
 ):
-    timeout = await mock_linear_arbitrary_angle.movable_logic.calculate_timeout(0, 60)
+    timeout = await mock_id_controller.laa.movable_logic.calculate_timeout(0, 60)
     assert timeout == MAXIMUM_MOVE_TIME
 
 
@@ -478,7 +454,6 @@ async def test_i10_set_energy_resets_jaw_phase_once_when_not_la(
     [18, -18, 12.01, -12.01],
 )
 async def test_linear_arbitrary_limit_fail(
-    mock_linear_arbitrary_angle: LinearArbitraryAngle,
     mock_id_controller: I10Apple2Controller,
     poly: float,
 ):
@@ -489,7 +464,7 @@ async def test_linear_arbitrary_limit_fail(
     set_mock_value(phase.btm_outer.user_readback, -16.4)
     mock_id_controller.jaw_phase_from_angle = poly1d([poly])
     with pytest.raises(RuntimeError) as e:
-        await mock_linear_arbitrary_angle.set(20.0)
+        await mock_id_controller.laa.set(20.0)
     assert (
         str(e.value)
         == f"jaw_phase position for angle (20.0) is outside permitted range"
@@ -509,7 +484,6 @@ async def test_linear_arbitrary_limit_fail(
 async def test_linear_arbitrary_run_engine_scan(
     run_engine: RunEngine,
     run_engine_documents: Mapping[str, list[dict]],
-    mock_linear_arbitrary_angle: LinearArbitraryAngle,
     mock_id_controller: I10Apple2Controller,
     start: float,
     stop: float,
@@ -525,7 +499,7 @@ async def test_linear_arbitrary_run_engine_scan(
     run_engine(
         scan(
             [],
-            mock_linear_arbitrary_angle,
+            mock_id_controller.laa,
             start,
             stop,
             num=num_point,
@@ -542,7 +516,7 @@ async def test_linear_arbitrary_run_engine_scan(
     )  # default setting for i10 jaw phase to angle
     for cnt, data in enumerate(run_engine_documents["event"]):
         temp_angle = angles[cnt]
-        assert data["data"]["mock_id_controller-linear_arbitrary_angle"] == temp_angle
+        assert data["data"]["mock_id_controller-laa"] == temp_angle
         alpha_real = (
             temp_angle
             if temp_angle > mock_id_controller.angle_threshold_deg
@@ -588,10 +562,10 @@ async def test_fail_i10_energy_motor_lookup_outside_energy_limits(
         await mock_id_controller.energy.set(energy)
     assert str(e.value) == "Demanding energy must lie between {} and {}!".format(
         mock_id_controller.gap_energy_motor_lut.lut.root[
-            await mock_id_controller.polarisation.user_setpoint.get_value()
+            await mock_id_controller.pol.user_setpoint.get_value()
         ].min_energy,
         mock_id_controller.gap_energy_motor_lut.lut.root[
-            await mock_id_controller.polarisation.user_setpoint.get_value()
+            await mock_id_controller.pol.user_setpoint.get_value()
         ].max_energy,
     )
 
