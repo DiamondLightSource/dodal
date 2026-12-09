@@ -228,10 +228,10 @@ async def test_stage_sets_up_accurate_describe_output(
     await tetramm.stage()
     await tetramm.prepare(trigger_info)
 
-    averaging_time = await tetramm.driver.averaging_time.get_value()
-    averaging_time = round(averaging_time, 3)  # avoid floating point issues
+    count_time = await tetramm.driver.count_time.get_value()
+    count_time = round(count_time, 3)  # avoid floating point issues
 
-    assert averaging_time == 1.0
+    assert count_time == 1.0
 
     path_info = static_path_provider(tetramm.name)
     expected_path = (
@@ -243,7 +243,7 @@ async def test_stage_sets_up_accurate_describe_output(
     assert await tetramm.describe() == {
         "tetramm": {
             "source": expected_path,
-            "shape": [1, 4, averaging_time],
+            "shape": [1, 4, count_time],
             "dtype_numpy": "<f8",
             "dtype": "array",
             "external": "STREAM:",
@@ -310,7 +310,7 @@ async def test_tetramm_prepare_when_freerunning(
 async def assert_armed(driver: TetrammDriver, trigger_info: TriggerInfo) -> None:
     sample_time = await driver.sample_time.get_value()
     samples_per_reading = int(VALID_TEST_EXPOSURE_TIME / sample_time)
-    averaging_time = samples_per_reading * sample_time
+    count_time = samples_per_reading * sample_time
 
     assert (await driver.trigger_mode.get_value()) is TetrammTrigger.EXT_TRIGGER
     assert (await driver.values_per_reading.get_value()) == 5
@@ -318,7 +318,7 @@ async def assert_armed(driver: TetrammDriver, trigger_info: TriggerInfo) -> None
 
     # Live time not used for EXTERNAL_LEVEL
     if trigger_info.trigger is not DetectorTrigger.EXTERNAL_LEVEL:
-        assert (await driver.averaging_time.get_value()) == averaging_time
+        assert (await driver.count_time.get_value()) == count_time
 
 
 @patch("dodal.devices.tetramm.tetramm.stop_busy_record")

@@ -26,7 +26,7 @@ def configure_tetramm(tetramm: TetrammDetector):
 
     callback_on_mock_put(tetramm.driver.values_per_reading, sample_time_from_values)
     set_mock_value(tetramm.driver.values_per_reading, 5)
-    set_mock_value(tetramm.driver.averaging_time, 10e-6)
+    set_mock_value(tetramm.driver.count_time, 10e-6)
 
     async def stop_writer_when_triggered(value: bool):
         """The tetramm does not disarm itself after the expected number of triggers,
