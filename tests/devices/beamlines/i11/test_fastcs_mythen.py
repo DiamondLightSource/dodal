@@ -35,6 +35,8 @@ def test_fastcs_mythen_deadtime(fastcs_mythen: FastCSMythen3) -> None:
 
 
 async def test_fastcs_mythen_prepare_internal(fastcs_mythen: FastCSMythen3) -> None:
+    # Note this is actually doing an external_start until that functionality is in
+    # ophyd-async
     trigger_logic = FastCSMythen3TriggerLogic(fastcs_mythen.driver)
 
     await trigger_logic.prepare_internal(num=5, livetime=0.1, deadtime=0.02)

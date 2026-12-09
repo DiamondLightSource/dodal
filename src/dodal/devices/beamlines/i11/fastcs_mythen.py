@@ -77,9 +77,6 @@ the bit depth.
 These numbers neglect possible limitations arising from the DAQ computing and network
 system. Expect ~1 order of magnitude less
 
-Our mythen3 is currently set up to use 3 counters, and 32bit depth. The deadtimes are
-for 3 counters only. We can run faster with less counters/bit depth
-
 The maximum frame rate of the detector scales both with the number of counters being
 read out and with the bit depth, which can be configured to 24 (streamed out as 32 bit),
 16 or 8 bits see Table 3.
@@ -92,6 +89,8 @@ _DEADTIMES = {
     8: 1 / (120 * 1000),
 }
 
+# This isn't actually fixed, there is a signal for it, we should use this
+# https://github.com/DiamondLightSource/dodal/issues/2323
 _BIT_DEPTH = 24
 
 
@@ -127,6 +126,8 @@ class FastCSMythen3TriggerLogic(DetectorTriggerLogic):
 
 
 class FastCSMythen3ArmLogic(DetectorAcquireLogic):
+    TIMEOUT_AFTER_COLLECTION = 5
+
     def __init__(self, driver: FastCSMythen3Driver):
         self.driver = driver
         self.acquire_status: AsyncStatus | None = None
@@ -138,7 +139,9 @@ class FastCSMythen3ArmLogic(DetectorAcquireLogic):
 
     async def wait_for_idle(self):
         await wait_for_value(
-            self.driver.detector_status, Mythen3DetectorState.IDLE, timeout=None
+            self.driver.detector_status,
+            Mythen3DetectorState.IDLE,
+            timeout=self.TIMEOUT_AFTER_COLLECTION,
         )
 
     async def ensure_stopped(self):
@@ -153,7 +156,6 @@ class FastCSMythen3DataLogic(DetectorDataLogic):
     hinted: bool = True
 
     async def prepare_unbounded(self, datakey_name: str) -> StreamableDataProvider:
-        # Work out where to write
         path_info = self.path_provider(datakey_name)
 
         directory_path = f"{path_info.directory_path}/"
@@ -168,6 +170,9 @@ class FastCSMythen3DataLogic(DetectorDataLogic):
             dtype_numpy=np.dtype(np.uint8).str,
             parameters={"dataset": "/data"},
         )
+        # The IOC writes out one VDS that has all channels/counters. At the moment using
+        # this is sufficient but if we want to use the different counters better in the
+        # future it may make sense to provide the underlying files here.
         return StreamResourceDataProvider(
             uri=f"{path_info.directory_uri}{path_info.filename}_virtual_0.h5",
             resources=[main_dataset],
