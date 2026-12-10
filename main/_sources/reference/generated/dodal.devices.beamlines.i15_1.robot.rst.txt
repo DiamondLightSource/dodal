@@ -40,4 +40,10 @@ dodal.devices.beamlines.i15\_1.robot
 
    
    
+   .. rubric:: Exceptions
+
+   .. autosummary::
+   
+      RobotError
+   
    

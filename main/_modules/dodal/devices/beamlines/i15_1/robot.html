@@ -7,7 +7,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>dodal.devices.beamlines.i15_1.robot &#8212; dodal 3.1.1.dev11+g8dc4b11bb documentation</title>
+    <title>dodal.devices.beamlines.i15_1.robot &#8212; dodal 3.1.1.dev12+gd82baabbc documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../../../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
 <link rel="preload" as="script" href="../../../../../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
 
-    <script src="../../../../../_static/documentation_options.js?v=d79dec72"></script>
+    <script src="../../../../../_static/documentation_options.js?v=351b86a1"></script>
     <script src="../../../../../_static/doctools.js?v=9a2dae69"></script>
     <script src="../../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -881,6 +881,10 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<span class="k">class</span><span class="w"> </span><span class="nc">RobotError</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Raised when a robot operation fails and the robot reports an error."""</span>
+
+
 <div class="viewcode-block" id="ProgramRunning">
 <a class="viewcode-back" href="../../../../../reference/generated/dodal.devices.beamlines.i15_1.robot.ProgramRunning.html#dodal.devices.beamlines.i15_1.robot.ProgramRunning">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">ProgramRunning</span><span class="p">(</span><span class="n">StrictEnum</span><span class="p">):</span>
@@ -996,6 +1000,7 @@ window.runMermaid = runMermaid;</script>
         <span class="bp">self</span><span class="o">.</span><span class="n">program_err_message</span> <span class="o">=</span> <span class="n">epics_signal_r</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">robot_prefix</span><span class="si">}</span><span class="s2">RUN_ERR_MSG"</span><span class="p">)</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">run_err_code</span> <span class="o">=</span> <span class="n">epics_signal_r</span><span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">robot_prefix</span><span class="si">}</span><span class="s2">RUN_ERR_CODE"</span><span class="p">)</span>
+
         <span class="bp">self</span><span class="o">.</span><span class="n">controller_err_code</span> <span class="o">=</span> <span class="n">epics_signal_r</span><span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">robot_prefix</span><span class="si">}</span><span class="s2">CNTL_ERR_CODE"</span><span class="p">)</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">program_line</span> <span class="o">=</span> <span class="n">epics_signal_r</span><span class="p">(</span>
@@ -1150,10 +1155,43 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        If the a sample load is requested and there is already a sample loaded then</span>
 <span class="sd">        perform an unload first.</span>
 
+<span class="sd">        Also adds any hardware errors from the robot onto excpetions that are produced.</span>
+
 <span class="sd">        Args:</span>
 <span class="sd">            value (SampleLocation): the sample location to load to or</span>
 <span class="sd">                                    SAMPLE_LOCATION_EMPTY to unload</span>
 <span class="sd">        """</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_do_set</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="n">robot_errors</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_robot_errors</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">robot_errors</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">RobotError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">robot_errors</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+            <span class="k">raise</span></div>
+
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_get_robot_errors</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Get a description of any controller or command errors the robot is</span>
+<span class="sd">        reporting, or an empty string if there are none.</span>
+<span class="sd">        """</span>
+        <span class="n">controller_err_code</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">controller_err_code</span><span class="o">.</span><span class="n">get_value</span><span class="p">()</span>
+        <span class="n">command_err_code</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">run_err_code</span><span class="o">.</span><span class="n">get_value</span><span class="p">()</span>
+
+        <span class="n">controller_err_message</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">controller_err_message</span><span class="o">.</span><span class="n">get_value</span><span class="p">()</span>
+        <span class="n">command_err_message</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">program_err_message</span><span class="o">.</span><span class="n">get_value</span><span class="p">()</span>
+
+        <span class="n">errors</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">if</span> <span class="nb">int</span><span class="p">(</span><span class="n">controller_err_code</span><span class="p">)</span> <span class="o">!=</span> <span class="n">ErrorCodes</span><span class="o">.</span><span class="n">OK</span><span class="p">:</span>
+            <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Controller error </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">controller_err_code</span><span class="p">)</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">controller_err_message</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="nb">int</span><span class="p">(</span><span class="n">command_err_code</span><span class="p">)</span> <span class="o">!=</span> <span class="n">ErrorCodes</span><span class="o">.</span><span class="n">OK</span><span class="p">:</span>
+            <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Command error </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">command_err_code</span><span class="p">)</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">command_err_message</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">errors</span><span class="p">)</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_do_set</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">SampleLocation</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">value</span> <span class="o">==</span> <span class="n">SAMPLE_LOCATION_EMPTY</span><span class="p">:</span>
             <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_unload</span><span class="p">()</span>
         <span class="k">else</span><span class="p">:</span>
@@ -1169,7 +1207,6 @@ window.runMermaid = runMermaid;</script>
                     <span class="sa">f</span><span class="s2">"Robot state is invalid with a current puck/position of </span><span class="si">{</span><span class="n">current_puck</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">current_position</span><span class="si">}</span><span class="s2">"</span>
                 <span class="p">)</span>
             <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_load</span><span class="p">(</span><span class="n">value</span><span class="p">)</span></div>
-</div>
 
 </pre></div>
 
