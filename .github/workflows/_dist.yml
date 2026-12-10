@@ -21,11 +21,7 @@ jobs:
           uvx --from build pyproject-build
 
       - name: Upload sdist and wheel as artifacts
-<<<<<<< before updating
-        uses: actions/upload-artifact@v5
-=======
         uses: actions/upload-artifact@v7
->>>>>>> after updating
         with:
           name: dist
           path: dist

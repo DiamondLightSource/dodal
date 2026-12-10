@@ -42,16 +42,11 @@ requires-python = ">=3.11"
 
 [dependency-groups]
 dev = [
-<<<<<<< before updating
     "black",
     "diff-cover",
     "import-linter",
     "ispyb",
     "mypy",
-    # Commented out due to dependency version conflict with pydantic 1.x
-    # "copier",
-=======
->>>>>>> after updating
     "myst-parser",
     "ophyd_async[sim]>=0.21.5",
     "pre-commit",
@@ -70,13 +65,9 @@ dev = [
     "sphinx-copybutton",
     "sphinxcontrib-mermaid",
     "sphinx-design",
-<<<<<<< before updating
     "sphinx-autodoc-typehints",
-    "tox-uv",
-    "types-requests",
-=======
     "tox-uv-bare",
->>>>>>> after updating
+    "types-requests",
     "types-mock",
     "types-PyYAML",
     "types-aiofiles",
@@ -94,7 +85,6 @@ GitHub = "https://github.com/DiamondLightSource/dodal"
 email = "dominic.oram@diamond.ac.uk"
 name = "Dominic Oram"
 
-<<<<<<< before updating
 [[project.authors]]
 email = "joseph.ware@diamond.ac.uk"
 name = "Joseph Ware"
@@ -112,11 +102,10 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 dodal = ["*.txt"]
-=======
+
 [tool.uv]
 # Minimum uv to fix eMudhra CA cert incident (see discuss.python.org/t/109576)
 required-version = ">=0.13.5"
->>>>>>> after updating
 
 [tool.setuptools_scm]
 version_file = "src/dodal/_version.py"
