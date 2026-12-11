@@ -14,6 +14,7 @@ dodal.devices.beamlines.i11
    dodal.devices.beamlines.i11.diff_stages
    dodal.devices.beamlines.i11.mythen
    dodal.devices.beamlines.i11.nx100robot
+   dodal.devices.beamlines.i11.simple_panda
    dodal.devices.beamlines.i11.spinner
 
 

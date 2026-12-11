@@ -1,0 +1,36 @@
+dodal.devices.beamlines.i11.simple\_panda
+=========================================
+
+
+
+
+
+
+
+.. currentmodule:: dodal.devices.beamlines.i11
+.. rubric:: Classes
+
+.. autosummary::
+   :toctree:
+   :recursive:
+
+   ~simple_panda.SimplePanda
+
+
+
+
+.. automodule:: dodal.devices.beamlines.i11.simple_panda
+   :members:
+   :undoc-members:
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   
