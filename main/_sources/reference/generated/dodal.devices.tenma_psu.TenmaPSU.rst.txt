@@ -1,0 +1,40 @@
+dodal.devices.tenma\_psu.TenmaPSU
+=================================
+
+.. currentmodule:: dodal.devices.tenma_psu
+
+.. autoclass:: TenmaPSU
+   :members:
+
+   
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      
+      
+      
+      
+   
+   

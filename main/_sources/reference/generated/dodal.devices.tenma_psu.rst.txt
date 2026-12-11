@@ -1,0 +1,36 @@
+dodal.devices.tenma\_psu
+========================
+
+
+
+
+
+
+
+.. currentmodule:: dodal.devices
+.. rubric:: Classes
+
+.. autosummary::
+   :toctree:
+   :recursive:
+
+   ~tenma_psu.TenmaPSU
+
+
+
+
+.. automodule:: dodal.devices.tenma_psu
+   :members:
+   :undoc-members:
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   
