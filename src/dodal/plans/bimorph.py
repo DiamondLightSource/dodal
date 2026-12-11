@@ -1,12 +1,11 @@
 from collections.abc import Generator
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Any
 
 import bluesky.plan_stubs as bps
 import bluesky.preprocessors as bpp
 from bluesky.protocols import Preparable, Readable
-from bluesky.utils import MsgGenerator
+from bluesky.utils import CustomPlanMetadata, MsgGenerator
 from numpy import linspace
 from ophyd_async.core import TriggerInfo
 
@@ -194,7 +193,7 @@ def bimorph_optimisation(
     bimorph_settle_time: float,
     slit_settle_time: float,
     initial_voltage_list: list | None = None,
-    metadata: dict[str, Any] | None = None,
+    md: CustomPlanMetadata | None = None,
 ) -> MsgGenerator:
     """Plan for performing bimorph mirror optimisation.
 
@@ -219,7 +218,7 @@ def bimorph_optimisation(
         slit_settle_time (float): Time in seconds to wait after slit move.
         initial_voltage_list (list[float], optional): Starting voltages for bimorph
             (defaults to current voltages).
-        metadata (dict[string, Any], optional): Metadata to add to start document.
+        md (CustomPlanMetadata, optional): Metadata to add to start document.
     """
     _metadata = {
         "plan_args": {
@@ -240,7 +239,7 @@ def bimorph_optimisation(
         },
         "plan_name": "bimorph_optimisation",
         "shape": [len(mirror.channels), number_of_slit_positions],
-        **(metadata or {}),
+        **(md or {}),
     }
 
     state = yield from capture_bimorph_state(mirror, slits)
