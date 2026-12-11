@@ -44,7 +44,7 @@ class PolynomialCompoundMovableLogic(MovableLogic[float]):
         # standard movables so safe to ignore.
         await asyncio.gather(self.master.set(new_position), self.slave.set(slave_pos))
 
-    async def stop(self) -> None:
+    async def ensure_stopped(self) -> None:
         await asyncio.gather(self.master.stop(), self.slave.stop())
 
 
@@ -87,12 +87,10 @@ class PolynomialCompoundMovable(
             # This is needed so that StandardMovable doesn't rename the master readback
             # signal to this device name.
             self.readback = derived_signal_r(
-                self._readback_read, readback=master.movable_logic.readback
+                self._readback_read, readback=master.logic.readback
             )
         # Expose readbacks as readables
-        self.add_readables(
-            [master.movable_logic.readback, slave.movable_logic.readback]
-        )
+        self.add_readables([master.logic.readback, slave.logic.readback])
         self._master_ref = Reference(master)
         self._slave_ref = Reference(slave)
         super().__init__(name=name)
@@ -101,10 +99,10 @@ class PolynomialCompoundMovable(
         return readback
 
     @cached_property
-    def movable_logic(self) -> MovableLogic:
+    def logic(self) -> MovableLogic:
         return PolynomialCompoundMovableLogic(
             readback=self.readback,
-            setpoint=self._master_ref().movable_logic.setpoint,
+            setpoint=self._master_ref().logic.setpoint,
             master=self._master_ref(),
             slave=self._slave_ref(),
             offset=self.offset,
