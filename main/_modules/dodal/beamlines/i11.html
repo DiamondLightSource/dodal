@@ -7,7 +7,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>dodal.beamlines.i11 &#8212; dodal 3.1.2.dev3+g8c321f41d documentation</title>
+    <title>dodal.beamlines.i11 &#8212; dodal 3.1.2.dev4+gf8723c71a documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
 
-    <script src="../../../_static/documentation_options.js?v=8ffed17b"></script>
+    <script src="../../../_static/documentation_options.js?v=107ebf28"></script>
     <script src="../../../_static/doctools.js?v=9a2dae69"></script>
     <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -814,8 +814,14 @@ window.runMermaid = runMermaid;</script>
 <span></span><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">cache</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">PathProvider</span><span class="p">,</span> <span class="n">StaticPathProvider</span><span class="p">,</span> <span class="n">UUIDFilenameProvider</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.core</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">DeviceMap</span><span class="p">,</span>
+    <span class="n">PathProvider</span><span class="p">,</span>
+    <span class="n">StaticPathProvider</span><span class="p">,</span>
+    <span class="n">UUIDFilenameProvider</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.epics.adcore</span><span class="w"> </span><span class="kn">import</span> <span class="n">ADWriterFactory</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.epics.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">epics_signal_r</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.fastcs.panda</span><span class="w"> </span><span class="kn">import</span> <span class="n">HDFPanda</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">dodal.common.beamlines.beamline_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">set_beamline</span> <span class="k">as</span> <span class="n">set_utils_beamline</span>
@@ -842,6 +848,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">UpdatingEurothermGeneral</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dodal.devices.fast_shutter</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastShutter</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dodal.devices.scaler_card</span><span class="w"> </span><span class="kn">import</span> <span class="n">ScalerCard</span><span class="p">,</span> <span class="n">ScalerCardController</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dodal.devices.slits</span><span class="w"> </span><span class="kn">import</span> <span class="n">Slits</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dodal.devices.synchrotron</span><span class="w"> </span><span class="kn">import</span> <span class="n">Synchrotron</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dodal.devices.temperature_controller.mercury_itc</span><span class="w"> </span><span class="kn">import</span> <span class="n">MercuryITC</span>
@@ -1006,6 +1013,29 @@ window.runMermaid = runMermaid;</script>
 <span class="nd">@devices</span><span class="o">.</span><span class="n">factory</span><span class="p">()</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">simple_panda</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">SimplePanda</span><span class="p">:</span>
     <span class="k">return</span> <span class="n">SimplePanda</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">PREFIX</span><span class="o">.</span><span class="n">beamline_prefix</span><span class="si">}</span><span class="s2">-EA-PANDA-01:"</span><span class="p">)</span>
+
+
+<span class="nd">@devices</span><span class="o">.</span><span class="n">factory</span><span class="p">()</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">scaler2_controller</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">ScalerCardController</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">ScalerCardController</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">PREFIX</span><span class="o">.</span><span class="n">beamline_prefix</span><span class="si">}</span><span class="s2">-EA-COUNT-02"</span><span class="p">,</span>
+        <span class="n">start_count_suffix</span><span class="o">=</span><span class="s2">".CNT"</span><span class="p">,</span>
+        <span class="n">count_suffix</span><span class="o">=</span><span class="s2">".TP"</span><span class="p">,</span>
+    <span class="p">)</span>
+
+
+<span class="nd">@devices</span><span class="o">.</span><span class="n">factory</span><span class="p">()</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">scaler2</span><span class="p">(</span><span class="n">scaler2_controller</span><span class="p">:</span> <span class="n">ScalerCardController</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ScalerCard</span><span class="p">:</span>
+    <span class="n">prefix</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">PREFIX</span><span class="o">.</span><span class="n">beamline_prefix</span><span class="si">}</span><span class="s2">-EA-COUNT-02"</span>
+    <span class="k">return</span> <span class="n">ScalerCard</span><span class="p">(</span>
+        <span class="n">channels</span><span class="o">=</span><span class="n">DeviceMap</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"i0"</span><span class="p">:</span> <span class="n">epics_signal_r</span><span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="n">prefix</span> <span class="o">+</span> <span class="s2">".S17"</span><span class="p">),</span>
+                <span class="s2">"ie"</span><span class="p">:</span> <span class="n">epics_signal_r</span><span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="n">prefix</span> <span class="o">+</span> <span class="s2">".S18"</span><span class="p">),</span>
+            <span class="p">}</span>
+        <span class="p">),</span>
+        <span class="n">controller</span><span class="o">=</span><span class="n">scaler2_controller</span><span class="p">,</span>
+    <span class="p">)</span>
 </pre></div>
 
                 </article>
