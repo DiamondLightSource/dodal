@@ -7,6 +7,7 @@ from ophyd_async.fastcs.panda import HDFPanda
 
 from dodal.common.beamlines.beamline_utils import set_beamline as set_utils_beamline
 from dodal.common.beamlines.device_helpers import DET_SUFFIX
+from dodal.common.enums import OpenCloseUpper
 from dodal.device_manager import DeviceManager
 from dodal.devices.beamlines.i11.cyberstar_blower import (
     AutotunedCyberstarBlower,
@@ -19,14 +20,17 @@ from dodal.devices.beamlines.i11.diff_stages import (
 )
 from dodal.devices.beamlines.i11.mythen import Mythen3
 from dodal.devices.beamlines.i11.nx100robot import NX100Robot
+from dodal.devices.beamlines.i11.simple_panda import SimplePanda
 from dodal.devices.beamlines.i11.spinner import Spinner
 from dodal.devices.cryostream import OxfordCryoStream
 from dodal.devices.eurotherm import (
     EurothermGeneral,
     UpdatingEurothermGeneral,
 )
+from dodal.devices.fast_shutter import FastShutter
 from dodal.devices.slits import Slits
 from dodal.devices.synchrotron import Synchrotron
+from dodal.devices.temperature_controller.mercury_itc import MercuryITC
 from dodal.log import set_beamline as set_log_beamline
 from dodal.utils import BeamlinePrefix, get_beamline_name
 
@@ -157,3 +161,22 @@ def panda(path_provider: PathProvider) -> HDFPanda:
         prefix=f"{PREFIX.beamline_prefix}-EA-PANDA-01:",
         path_provider=path_provider,
     )
+
+
+@devices.factory()
+def mercury_itc() -> MercuryITC:
+    return MercuryITC(f"{PREFIX.beamline_prefix}-EA-MERC-01:")
+
+
+@devices.factory()
+def fast_shutter() -> FastShutter[OpenCloseUpper]:
+    return FastShutter[OpenCloseUpper](
+        f"{PREFIX.beamline_prefix}-EA-SHTR-01:SHUTTER",
+        open_state=OpenCloseUpper.OPEN,
+        close_state=OpenCloseUpper.CLOSE,
+    )
+
+
+@devices.factory()
+def simple_panda() -> SimplePanda:
+    return SimplePanda(f"{PREFIX.beamline_prefix}-EA-PANDA-01:")
