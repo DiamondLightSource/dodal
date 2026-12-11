@@ -1,0 +1,35 @@
+dodal.devices.beamlines.i11.fastcs\_mythen.FastCSMythen3TriggerLogic
+====================================================================
+
+.. currentmodule:: dodal.devices.beamlines.i11.fastcs_mythen
+
+.. autoclass:: FastCSMythen3TriggerLogic
+   :members:
+
+   
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      
+      
+      
+      ~FastCSMythen3TriggerLogic.get_deadtime
+      
+      
+      ~FastCSMythen3TriggerLogic.prepare_edge
+      
+      
+      
+      ~FastCSMythen3TriggerLogic.prepare_internal
+      
+      
+      ~FastCSMythen3TriggerLogic.prepare_level
+      
+   
+   
+
+   
+   
+   

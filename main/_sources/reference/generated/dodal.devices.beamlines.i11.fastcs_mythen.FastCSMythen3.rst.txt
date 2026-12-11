@@ -1,0 +1,52 @@
+dodal.devices.beamlines.i11.fastcs\_mythen.FastCSMythen3
+========================================================
+
+.. currentmodule:: dodal.devices.beamlines.i11.fastcs_mythen
+
+.. autoclass:: FastCSMythen3
+   :members:
+
+   
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      ~FastCSMythen3.get_detector_trigger_logic
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      
+      
+      
+      
+      
+   
+   

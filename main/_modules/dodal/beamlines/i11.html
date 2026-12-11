@@ -7,7 +7,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>dodal.beamlines.i11 &#8212; dodal 3.1.2.dev1+g007cd795c documentation</title>
+    <title>dodal.beamlines.i11 &#8212; dodal 3.1.2.dev2+gc2ce409fa documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
 
-    <script src="../../../_static/documentation_options.js?v=3612e630"></script>
+    <script src="../../../_static/documentation_options.js?v=ef92bc12"></script>
     <script src="../../../_static/doctools.js?v=9a2dae69"></script>
     <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -831,6 +831,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">DiffractometerBase</span><span class="p">,</span>
     <span class="n">DiffractometerStage</span><span class="p">,</span>
 <span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dodal.devices.beamlines.i11.fastcs_mythen</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastCSMythen3</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dodal.devices.beamlines.i11.mythen</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mythen3</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dodal.devices.beamlines.i11.nx100robot</span><span class="w"> </span><span class="kn">import</span> <span class="n">NX100Robot</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dodal.devices.beamlines.i11.simple_panda</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimplePanda</span>
@@ -875,6 +876,15 @@ window.runMermaid = runMermaid;</script>
             <span class="n">path_provider</span><span class="o">=</span><span class="n">path_provider</span><span class="p">,</span> <span class="n">writer_suffix</span><span class="o">=</span><span class="s2">"HDF:"</span>
         <span class="p">),</span>
         <span class="n">drv_suffix</span><span class="o">=</span><span class="n">DET_SUFFIX</span><span class="p">,</span>
+    <span class="p">)</span>
+
+
+<span class="nd">@devices</span><span class="o">.</span><span class="n">factory</span><span class="p">()</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">fastcs_mythen3</span><span class="p">(</span><span class="n">path_provider</span><span class="p">:</span> <span class="n">PathProvider</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FastCSMythen3</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""FastCS Mythen3 Detector."""</span>
+    <span class="k">return</span> <span class="n">FastCSMythen3</span><span class="p">(</span>
+        <span class="n">prefix</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">PREFIX</span><span class="o">.</span><span class="n">beamline_prefix</span><span class="si">}</span><span class="s2">-MYTHEN:"</span><span class="p">,</span>
+        <span class="n">path_provider</span><span class="o">=</span><span class="n">path_provider</span><span class="p">,</span>
     <span class="p">)</span>
 
 

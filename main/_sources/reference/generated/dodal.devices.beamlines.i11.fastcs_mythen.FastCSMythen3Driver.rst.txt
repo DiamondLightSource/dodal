@@ -1,0 +1,70 @@
+dodal.devices.beamlines.i11.fastcs\_mythen.FastCSMythen3Driver
+==============================================================
+
+.. currentmodule:: dodal.devices.beamlines.i11.fastcs_mythen
+
+.. autoclass:: FastCSMythen3Driver
+   :members:
+
+   
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      
+      
+      
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      
+      
+      
+      
+      ~FastCSMythen3Driver.trigger_mode
+      
+      
+      ~FastCSMythen3Driver.detector_status
+      
+      
+      ~FastCSMythen3Driver.frames
+      
+      
+      ~FastCSMythen3Driver.triggers
+      
+      
+      ~FastCSMythen3Driver.exposure_time
+      
+      
+      ~FastCSMythen3Driver.period
+      
+      
+      ~FastCSMythen3Driver.file_name
+      
+      
+      ~FastCSMythen3Driver.file_path
+      
+      
+      ~FastCSMythen3Driver.acquire
+      
+      
+      ~FastCSMythen3Driver.stop_acquire
+      
+      
+      ~FastCSMythen3Driver.frames_written
+      
+      
+      ~FastCSMythen3Driver.hostname
+      
+      
+      ~FastCSMythen3Driver.bitdepth
+      
+   
+   

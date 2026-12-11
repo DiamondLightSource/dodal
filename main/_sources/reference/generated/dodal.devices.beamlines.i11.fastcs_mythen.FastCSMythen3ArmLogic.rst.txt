@@ -1,0 +1,38 @@
+dodal.devices.beamlines.i11.fastcs\_mythen.FastCSMythen3ArmLogic
+================================================================
+
+.. currentmodule:: dodal.devices.beamlines.i11.fastcs_mythen
+
+.. autoclass:: FastCSMythen3ArmLogic
+   :members:
+
+   
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      
+      
+      ~FastCSMythen3ArmLogic.ensure_stopped
+      
+      
+      ~FastCSMythen3ArmLogic.start_acquiring
+      
+      
+      ~FastCSMythen3ArmLogic.wait_for_idle
+      
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      
+      ~FastCSMythen3ArmLogic.TIMEOUT_AFTER_COLLECTION
+      
+   
+   
