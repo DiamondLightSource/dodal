@@ -25,6 +25,10 @@ dodal.devices.fast\_shutter.GenericFastShutter
       
       
       
+      ~GenericFastShutter.stage
+      
+      
+      ~GenericFastShutter.unstage
       
    
    
