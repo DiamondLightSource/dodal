@@ -1,0 +1,49 @@
+dodal.devices.current\_amplifiers.CurrentAmpCounter
+===================================================
+
+.. currentmodule:: dodal.devices.current_amplifiers
+
+.. autoclass:: CurrentAmpCounter
+   :members:
+
+   
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      
+      
+      
+      
+      
+      
+      
+      ~CurrentAmpCounter.prepare
+      
+      
+      
+      
+      
+      
+      ~CurrentAmpCounter.trigger
+      
+      
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      
+      
+      
+      
+      
+      ~CurrentAmpCounter.voltage
+      
+   
+   

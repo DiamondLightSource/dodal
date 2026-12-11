@@ -1,0 +1,36 @@
+dodal.devices.util.timestamp\_recording\_device
+===============================================
+
+
+
+
+
+
+
+.. currentmodule:: dodal.devices.util
+.. rubric:: Classes
+
+.. autosummary::
+   :toctree:
+   :recursive:
+
+   ~timestamp_recording_device.TimestampRecordingDevice
+
+
+
+
+.. automodule:: dodal.devices.util.timestamp_recording_device
+   :members:
+   :undoc-members:
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   

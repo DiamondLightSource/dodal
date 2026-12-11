@@ -1,0 +1,40 @@
+dodal.devices.beamlines.i11.simple\_panda.SimplePanda
+=====================================================
+
+.. currentmodule:: dodal.devices.beamlines.i11.simple_panda
+
+.. autoclass:: SimplePanda
+   :members:
+
+   
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      
+      
+      
+      
+   
+   

@@ -1,0 +1,78 @@
+dodal.devices.current\_amplifiers.CountState
+============================================
+
+.. currentmodule:: dodal.devices.current_amplifiers
+
+.. autoclass:: CountState
+   :members:
+
+   
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      
+      ~CountState.DONE
+      
+      
+      ~CountState.COUNT
+      
+   
+   

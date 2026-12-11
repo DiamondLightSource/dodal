@@ -1,0 +1,49 @@
+dodal.devices.current\_amplifiers.FemtoDDPCA
+============================================
+
+.. currentmodule:: dodal.devices.current_amplifiers
+
+.. autoclass:: FemtoDDPCA
+   :members:
+
+   
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      
+      
+      
+      
+      
+      ~FemtoDDPCA.gain
+      
+      
+      ~FemtoDDPCA.sorted_gain_values
+      
+   
+   

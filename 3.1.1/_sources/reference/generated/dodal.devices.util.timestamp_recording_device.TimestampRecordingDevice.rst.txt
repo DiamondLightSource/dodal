@@ -1,0 +1,44 @@
+dodal.devices.util.timestamp\_recording\_device.TimestampRecordingDevice
+========================================================================
+
+.. currentmodule:: dodal.devices.util.timestamp_recording_device
+
+.. autoclass:: TimestampRecordingDevice
+   :members:
+
+   
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      
+      
+      
+      
+      
+      ~TimestampRecordingDevice.describe
+      
+      
+      
+      ~TimestampRecordingDevice.read
+      
+      
+      
+      
+      
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      
+      
+      
+      
+   
+   

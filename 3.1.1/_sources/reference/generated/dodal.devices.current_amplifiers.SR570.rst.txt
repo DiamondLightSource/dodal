@@ -1,0 +1,49 @@
+dodal.devices.current\_amplifiers.SR570
+=======================================
+
+.. currentmodule:: dodal.devices.current_amplifiers
+
+.. autoclass:: SR570
+   :members:
+
+   
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      
+      
+      
+      
+      
+      ~SR570.gain
+      
+      
+      ~SR570.sorted_gain_values
+      
+   
+   
