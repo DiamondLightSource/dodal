@@ -64,6 +64,9 @@ class HalbachMagnetArrayController(StandardReadable, Movable[HalbachSetpoint]):
         name: str = "",
     ) -> None:
         self._lut = lut
+        # field and angle share the motors, so concurrent sets (e.g. from a
+        # grid_scan moving both axes) must run one after the other.
+        self._move_lock = asyncio.Lock()
 
         self._h_setpoint = soft_signal_rw(float, initial_value=0.0, units="mT")
         self._angle_setpoint = soft_signal_rw(float, initial_value=0.0, units="deg")
@@ -120,12 +123,14 @@ class HalbachMagnetArrayController(StandardReadable, Movable[HalbachSetpoint]):
         return float(h_cur), float(a_cur)
 
     async def _set_field(self, h_mt: float) -> None:
-        _, current_angle_deg = await self.get_current_field_and_angle()
-        await self._move_to_field(float(h_mt), current_angle_deg)
+        async with self._move_lock:
+            _, current_angle_deg = await self.get_current_field_and_angle()
+            await self._move_to_field(float(h_mt), current_angle_deg)
 
     async def _set_angle(self, angle_deg: float) -> None:
-        current_h_mt, _ = await self.get_current_field_and_angle()
-        await self._move_to_field(current_h_mt, float(angle_deg))
+        async with self._move_lock:
+            current_h_mt, _ = await self.get_current_field_and_angle()
+            await self._move_to_field(current_h_mt, float(angle_deg))
 
     @AsyncStatus.wrap
     async def set(self, value: HalbachSetpoint | dict[str, float | None]) -> None:
@@ -148,10 +153,11 @@ class HalbachMagnetArrayController(StandardReadable, Movable[HalbachSetpoint]):
                 "At least one of h_mt or field_angle_z_deg must be provided."
             )
 
-        cur_h, cur_angle = await self.get_current_field_and_angle()
-        target_h = float(req_h) if req_h is not None else cur_h
-        target_angle = float(req_angle) if req_angle is not None else cur_angle
-        await self._move_to_field(target_h, target_angle)
+        async with self._move_lock:
+            cur_h, cur_angle = await self.get_current_field_and_angle()
+            target_h = float(req_h) if req_h is not None else cur_h
+            target_angle = float(req_angle) if req_angle is not None else cur_angle
+            await self._move_to_field(target_h, target_angle)
 
     @staticmethod
     def compute_shortest_path_targets(

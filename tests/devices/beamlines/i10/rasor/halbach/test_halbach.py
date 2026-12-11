@@ -381,6 +381,7 @@ async def test_halbach_2d_grid_scan(
     run_engine: RunEngine,
     run_engine_documents: Mapping[str, list[dict]],
     halbach_controller: HalbachMagnetArrayController,
+    halbach_lut: HalbachLookupTable,
 ) -> None:
     run_engine(
         grid_scan(
@@ -396,3 +397,18 @@ async def test_halbach_2d_grid_scan(
         )
     )
     assert_emitted(run_engine_documents, start=1, descriptor=1, event=9, stop=1)
+
+    # field and angle share the motors, so both must reach their grid values
+    # together rather than racing each other.
+    expected = [(h, a) for h in (-100.0, 0.0, 100.0) for a in (-45.0, 0.0, 45.0)]
+    actual = [
+        (e["data"]["controller-field"], e["data"]["controller-angle"])
+        for e in run_engine_documents["event"]
+    ]
+    np.testing.assert_allclose(actual, expected)
+
+    lut_deg = halbach_lut.interpolate(100.0, 45.0)
+    motor_deg = await asyncio.gather(
+        *(m.user_readback.get_value() for m in halbach_controller.motors)
+    )
+    np.testing.assert_allclose(np.mod(motor_deg, 360.0), np.mod(lut_deg, 360.0))
