@@ -69,6 +69,7 @@ class UndulatorGapFlyableMoveLogic(UnstoppableMotorFlyableMoveLogic):
             self.motor_egu.get_value(),
         )
         velocity = abs(value.speed)
+
         if not (min_velocity <= velocity <= max_velocity):
             raise ValueError(
                 f"Requested velocity {velocity} {egu}/s is out of bounds: "
