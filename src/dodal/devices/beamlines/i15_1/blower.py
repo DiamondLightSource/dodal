@@ -36,7 +36,7 @@ class TemperatureMoveLogic(MovableLogic[float]):
     # to make sure it's accurate, for now an hour is fine
     TIMEOUT = 60 * 60
 
-    async def stop(self):
+    async def ensure_stopped(self):
         await self.setpoint.set(0)
 
     async def move(self, new_position: float, timeout: TimeoutCalculator) -> None:
@@ -84,7 +84,7 @@ class Temperature(StandardReadable, StandardMovable[float]):
         super().__init__()
 
     @cached_property
-    def movable_logic(self) -> MovableLogic:
+    def logic(self) -> MovableLogic:
         return TemperatureMoveLogic(
             setpoint=self._temperature_sp,
             readback=self._temperature_rbv,
