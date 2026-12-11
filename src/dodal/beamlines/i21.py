@@ -10,11 +10,8 @@ from dodal.devices.beamlines.i21 import (
     ToolPointMotion,
 )
 from dodal.devices.insertion_device import (
-    Apple2,
     Apple2EnforceLHMoveController,
     BeamEnergy,
-    InsertionDeviceEnergy,
-    InsertionDevicePolarisation,
     UndulatorGap,
     UndulatorPhaseAxes,
 )
@@ -63,40 +60,19 @@ def pgm() -> PlaneGratingMonochromator:
 
 
 @devices.factory()
-def id_gap() -> UndulatorGap:
-    return UndulatorGap(prefix=f"{PREFIX.insertion_prefix}-MO-SERVC-01:")
-
-
-@devices.factory()
-def id_phase() -> UndulatorPhaseAxes:
-    return UndulatorPhaseAxes(
-        prefix=f"{PREFIX.insertion_prefix}-MO-SERVC-01:",
-        top_outer="PUO",
-        top_inner="PUI",
-        btm_inner="PLI",
-        btm_outer="PLO",
-    )
-
-
-@devices.factory()
 def id(
-    id_gap: UndulatorGap, id_phase: UndulatorPhaseAxes
-) -> Apple2[UndulatorPhaseAxes]:
-    """I21 insertion device."""
-    return Apple2[UndulatorPhaseAxes](
-        id_gap=id_gap,
-        id_phase=id_phase,
-    )
-
-
-@devices.factory()
-def id_controller(
-    id: Apple2[UndulatorPhaseAxes],
     config_client: ConfigClient,
 ) -> Apple2EnforceLHMoveController[UndulatorPhaseAxes]:
-    """I21 insertion device controller."""
+    """I21 insertion device."""
     return Apple2EnforceLHMoveController[UndulatorPhaseAxes](
-        apple2=id,
+        gap=UndulatorGap(prefix=f"{PREFIX.insertion_prefix}-MO-SERVC-01:"),
+        phase=UndulatorPhaseAxes(
+            prefix=f"{PREFIX.insertion_prefix}-MO-SERVC-01:",
+            top_outer="PUO",
+            top_inner="PUI",
+            btm_inner="PLI",
+            btm_outer="PLO",
+        ),
         gap_energy_motor_lut=ConfigServerEnergyMotorLookup(
             lut_config=LookupTableColumnConfig(grating=I21_GRATING_COLUMNS),
             config_client=config_client,
@@ -114,25 +90,12 @@ def id_controller(
 
 
 @devices.factory()
-def id_energy(
-    id_controller: Apple2EnforceLHMoveController[UndulatorPhaseAxes],
-) -> InsertionDeviceEnergy:
-    return InsertionDeviceEnergy(id_controller=id_controller)
-
-
-@devices.factory()
-def id_polarisation(
-    id_controller: Apple2EnforceLHMoveController[UndulatorPhaseAxes],
-) -> InsertionDevicePolarisation:
-    return InsertionDevicePolarisation(id_controller=id_controller)
-
-
-@devices.factory()
 def energy(
-    id_energy: InsertionDeviceEnergy, pgm: PlaneGratingMonochromator
+    id: Apple2EnforceLHMoveController[UndulatorPhaseAxes],
+    pgm: PlaneGratingMonochromator,
 ) -> BeamEnergy:
     """Beam energy."""
-    return BeamEnergy(id_energy=id_energy, mono=pgm.energy)
+    return BeamEnergy(id_energy=id.energy, mono=pgm.energy)
 
 
 @devices.factory()

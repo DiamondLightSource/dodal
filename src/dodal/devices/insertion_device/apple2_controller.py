@@ -2,33 +2,22 @@ import abc
 import asyncio
 from dataclasses import dataclass
 from math import isclose
-from typing import Generic, Protocol, TypeVar
+from typing import Generic, Protocol
 
-from bluesky.protocols import Movable
-from ophyd_async.core import (
-    AsyncStatus,
-    Reference,
-    StandardReadable,
-    StandardReadableFormat,
-    derived_signal_rw,
-    soft_signal_r_and_setter,
-    soft_signal_rw,
-    wait_for_value,
-)
+from ophyd_async.core import StandardReadable, wait_for_value
 
 from dodal.devices.insertion_device.apple2_undulator_gap import UndulatorGap
 from dodal.devices.insertion_device.apple2_undulator_phase_axes import (
     Apple2LockedPhasesVal,
     Apple2PhasesVal,
     PhaseAxesType,
-    UndulatorPhaseAxes,
 )
+from dodal.devices.insertion_device.energy import InsertionDeviceEnergy
 from dodal.devices.insertion_device.energy_motor_lookup import EnergyMotorLookup
 from dodal.devices.insertion_device.enum import Pol, UndulatorGateStatus
+from dodal.devices.insertion_device.polarisation import InsertionDevicePolarisation
 from dodal.log import LOGGER
 
-T = TypeVar("T")
-MAXIMUM_MOVE_TIME = 550  # There is no useful movements take longer than this.
 ROW_PHASE_MOTOR_TOLERANCE = 0.004
 MAXIMUM_ROW_PHASE_MOTOR_POSITION = 24.0
 MAXIMUM_GAP_MOTOR_POSITION = 100
@@ -43,33 +32,31 @@ class Apple2Val:
         return self.phase
 
 
-class Apple2(StandardReadable, Movable[Apple2Val], Generic[PhaseAxesType]):
+class Apple2(StandardReadable, Generic[PhaseAxesType]):
     """Device representing the combined motor controls for an Apple2 undulator.
 
     Attributes:
-        gap_ref (Reference[UndulatorGap]): The undulator gap motor device.
-        phase_ref (Reference[UndulatorPhaseAxes]): The undulator phase axes device,
-            consisting offour phase motors.
+        gap (UndulatorGap): The undulator gap motor.
+        phase (PhaseAxesType): The undulator phase axes.
 
     Args:
-        id_gap (UndulatorGap): An UndulatorGap device.
-        id_phase (UndulatorPhaseAxes): An UndulatorPhaseAxes device.
+        gap (UndulatorGap): An UndulatorGap device.
+        phase (PhaseAxesType): An UndulatorPhaseAxes or UndulatorLockedPhaseAxes
+            device.
         name (str, optional): Name of the device.
     """
 
-    def __init__(self, id_gap: UndulatorGap, id_phase: PhaseAxesType, name=""):
+    def __init__(self, gap: UndulatorGap, phase: PhaseAxesType, name: str = ""):
         with self.add_children_as_readables():
-            self.gap_ref = Reference(id_gap)
-            self.phase_ref = Reference(id_phase)
+            self.gap = gap
+            self.phase = phase
         super().__init__(name=name)
 
-    @AsyncStatus.wrap
-    async def set(self, id_motor_values: Apple2Val) -> None:
-        """Check ID is in a movable state and set all the demand value before moving
+    async def move_motors(self, id_motor_values: Apple2Val) -> None:
+        """Check ID is in a movable state and set all the demand values before moving
         them all at the same time.
         """
-        gap = self.gap_ref()
-        phase = self.phase_ref()
+        gap, phase = self.gap, self.phase
         await asyncio.gather(
             phase.check_value(id_motor_values.phase),
             gap.check_value(id_motor_values.gap),
@@ -95,9 +82,6 @@ class EnergyMotorConvertor(Protocol):
         ...
 
 
-Apple2Type = TypeVar("Apple2Type", bound=Apple2)
-
-
 @dataclass
 class Apple2PhaseZeroStatus:
     top_outer: bool  # top outer
@@ -109,43 +93,49 @@ class Apple2PhaseZeroStatus:
         return all(self.__dict__.values())
 
 
-class Apple2Controller(abc.ABC, StandardReadable, Generic[Apple2Type]):
-    """Abstract base class for controlling an Apple2 undulator device.
+class Apple2Controller(Apple2[PhaseAxesType], abc.ABC):
+    """Abstract base class for an Apple2 undulator with energy and polarisation
+    control.
 
-    This class manages the undulator's gap and phase motors, and provides an interface
-    for controlling polarisation and energy settings. It exposes derived signals for
-    energy and polarisation, and handles conversion between energy/polarisation and
-    motor positions via a user-supplied conversion callable.
+    This is the top level device for an Apple2 insertion device. It owns the gap and
+    phase motors, and exposes energy and polarisation as standard movables. Conversion
+    between energy/polarisation and motor positions is done via user-supplied
+    conversion callables.
 
     Attributes:
-        apple2_ref (Reference[Apple2Type]): Reference to the Apple2 device containing gap
-            and phase motors.
-        energy (derived_signal_rw): Derived signal for moving and reading back energy.
-        polarisation_setpoint (SignalR): Soft signal for the polarisation setpoint.
-        polarisation (derived_signal_rw): Hardware-backed signal for polarisation
-            readback and control.
-        gap_energy_to_motor_converter (EnergyMotorConvertor): Callable that converts
+        gap (UndulatorGap): The undulator gap motor.
+        phase (PhaseAxesType): The undulator phase axes.
+        energy (InsertionDeviceEnergy): Standard movable for the ID energy.
+        polarisation (InsertionDevicePolarisation): Standard movable for the ID
+            polarisation, with readback determined from the motor positions.
+        gap_energy_motor_converter (EnergyMotorConvertor): Callable that converts
             energy and polarisation to gap motor positions.
-        phase_energy_to_motor_converter (EnergyMotorConvertor): Callable that converts
+        phase_energy_motor_converter (EnergyMotorConvertor): Callable that converts
             energy and polarisation to phase motor positions.
-        maximum_gap_motor_position (float): Maximum allowed position for the gap motor.
+        maximum_gap_motor_position (float): Maximum gap position at which the ID is
+            considered in use.
         maximum_phase_motor_position (float): Maximum allowed position for the raw phase
             motors.
 
     Args:
-        apple2 (Apple2): An Apple2 device.
+        gap (UndulatorGap): An UndulatorGap device.
+        phase (PhaseAxesType): The phase axes device.
         gap_energy_motor_converter (EnergyMotorConvertor): The callable that handles
             the gap look up table logic for the insertion device.
         phase_energy_motor_converter (EnergyMotorConvertor): The callable that
             handles the phase look up table logic for the insertion device.
-        maximum_gap_motor_position (float): Maximum allowed position for the gap motor.
+        inverse_gap_energy_motor_converter (EnergyMotorConvertor, optional): The
+            callable that converts gap back to energy. If not given, the energy
+            readback is the last requested energy.
+        maximum_gap_motor_position (float): Maximum gap position at which the ID is
+            considered in use.
         maximum_phase_motor_position (float): Maximum allowed position for the raw phase
             motors.
         units (str): the units of this device. Defaults to eV.
         name (str): Name of the device.
 
     Abstract Methods:
-        _get_apple2_value(gap: float, phase: float) -> Apple2Val
+        _get_apple2_value(gap: float, phase: float, pol: Pol) -> Apple2Val
             Abstract method to return the Apple2Val used to set the apple2 with.
 
     Notes:
@@ -155,12 +145,14 @@ class Apple2Controller(abc.ABC, StandardReadable, Generic[Apple2Type]):
         - Supports multiple polarisation modes, including linear horizontal (LH), linear
           vertical (LV), positive circular (PC), negative circular (NC), and linear
           arbitrary (LA).
-
+        - If the gap is open beyond `maximum_gap_motor_position` the ID is not in use
+          and the polarisation readback is NONE.
     """
 
     def __init__(
         self,
-        apple2: Apple2Type,
+        gap: UndulatorGap,
+        phase: PhaseAxesType,
         gap_energy_motor_converter: EnergyMotorConvertor,
         phase_energy_motor_converter: EnergyMotorConvertor,
         inverse_gap_energy_motor_converter: EnergyMotorConvertor | None = None,
@@ -169,57 +161,28 @@ class Apple2Controller(abc.ABC, StandardReadable, Generic[Apple2Type]):
         units: str = "eV",
         name: str = "",
     ) -> None:
-        self.apple2_ref = Reference(apple2)
         self.gap_energy_motor_converter = gap_energy_motor_converter
         self.phase_energy_motor_converter = phase_energy_motor_converter
         self.inverse_gap_energy_motor_converter = inverse_gap_energy_motor_converter
-
         self.maximum_gap_motor_position = maximum_gap_motor_position
         self.maximum_phase_motor_position = maximum_phase_motor_position
-        # Store the set energy for readback.
-        self._energy = soft_signal_rw(float, initial_value=None, units=units)
+        super().__init__(gap=gap, phase=phase, name=name)
 
-        # Store the polarisation for setpoint. And provide readback for LH3.
-        # LH3 is a special case as it is indistinguishable from LH in the hardware.
-        self.polarisation_setpoint, self._polarisation_setpoint_set = (
-            soft_signal_r_and_setter(Pol)
-        )
-        phase = self.apple2_ref().phase_ref()
-        # For unlocked phase axes, use top_inner and btm_outer readbacks to calculate
-        # derived signal polarisation.
-        if isinstance(phase, UndulatorPhaseAxes):
-            top_inner = phase.top_inner.user_readback
-            btm_outer = phase.btm_outer.user_readback
-        else:
-            # Locked phase axes do not have top_inner or btm_outer signals. Use zero
-            # value constants for these phases when calculating derived polarisation.
-            top_inner = btm_outer = 0.0
-
-        with self.add_children_as_readables(StandardReadableFormat.HINTED_SIGNAL):
-            # Hardware backed read/write for polarisation.
-            self.polarisation = derived_signal_rw(
-                raw_to_derived=self._read_pol,
-                set_derived=self._set_pol,
-                pol=self.polarisation_setpoint,
-                top_outer=phase.top_outer.user_readback,
-                top_inner=top_inner,
-                btm_inner=phase.btm_inner.user_readback,
-                btm_outer=btm_outer,
-                gap=self.apple2_ref().gap_ref().user_readback,
+        with self.add_children_as_readables():
+            self.pol = InsertionDevicePolarisation(
+                read_polarisation=self._read_pol,
+                move_callback=self._set_pol,
+                gap=gap,
+                phase=phase,
             )
-        with self.add_children_as_readables(StandardReadableFormat.HINTED_SIGNAL):
-            self.energy = derived_signal_rw(
-                raw_to_derived=self._read_energy,
-                set_derived=self._set_energy,
-                energy=self._energy,
-                pol=self.polarisation,
-                gap=self.apple2_ref().gap_ref().user_readback,
-                derived_units=units,
+            self.energy = InsertionDeviceEnergy(
+                read_energy=self._read_energy,
+                move_callback=self._set_energy,
+                gap=gap,
+                polarisation=self.pol.user_readback,
+                energy_to_gap=self._energy_to_gap,
+                units=units,
             )
-        # https://github.com/bluesky/ophyd-async/issues/1231
-        self.polarisation._timeout = None  # noqa: SLF001
-        self.energy._timeout = None  # noqa: SLF001
-        super().__init__(name)
 
     @abc.abstractmethod
     def _get_apple2_value(self, gap: float, phase: float, pol: Pol) -> Apple2Val:
@@ -236,36 +199,43 @@ class Apple2Controller(abc.ABC, StandardReadable, Generic[Apple2Type]):
         phase = self.phase_energy_motor_converter(value=energy, pol=pol)
         apple2_val = self._get_apple2_value(gap, phase, pol)
         LOGGER.info(f"Setting polarisation to {pol}, with values: {apple2_val}")
-        await self.apple2_ref().set(id_motor_values=apple2_val)
+        await self.move_motors(id_motor_values=apple2_val)
 
     async def _set_energy(self, energy: float) -> None:
         pol = await self._check_and_get_pol_setpoint()
         await self._set_motors_from_energy_and_polarisation(energy, pol)
-        await self._energy.set(energy)
+        await self.energy.user_setpoint.set(energy)
 
     def _read_energy(self, energy: float, pol: Pol, gap: float) -> float:
-        """Readback for energy is just the set value if there is no inverse converter."""
-        if self.inverse_gap_energy_motor_converter is not None:
+        """Readback for energy is the last set value if there is no inverse converter
+        or the polarisation is unknown.
+        """
+        if self.inverse_gap_energy_motor_converter is not None and pol != Pol.NONE:
             energy = self.inverse_gap_energy_motor_converter(value=gap, pol=pol)
         return energy
+
+    async def _energy_to_gap(self, energy: float) -> float:
+        """Convert energy to gap position for the current polarisation setpoint."""
+        pol = await self.pol.user_setpoint.get_value()
+        return self.gap_energy_motor_converter(value=energy, pol=pol)
 
     async def _check_and_get_pol_setpoint(self) -> Pol:
         """Check the polarisation setpoint and if it is NONE try to read it from
         hardware.
         """
-        pol = await self.polarisation_setpoint.get_value()
+        pol = await self.pol.user_setpoint.get_value()
 
         if pol == Pol.NONE:
             LOGGER.warning(
                 "Found no setpoint for polarisation. Attempting to"
                 " determine polarisation from hardware..."
             )
-            pol = await self.polarisation.get_value()
+            pol = await self.pol.user_readback.get_value()
             if pol == Pol.NONE:
                 raise ValueError(
                     f"Polarisation cannot be determined from hardware for {self.name}"
                 )
-            self._polarisation_setpoint_set(pol)
+            await self.pol.user_setpoint.set(pol)
         return pol
 
     async def _set_pol(
@@ -273,8 +243,8 @@ class Apple2Controller(abc.ABC, StandardReadable, Generic[Apple2Type]):
         value: Pol,
     ) -> None:
         # This changes the pol setpoint and then changes polarisation via set energy.
-        self._polarisation_setpoint_set(value)
-        await self.energy.set(await self._energy.get_value(), timeout=MAXIMUM_MOVE_TIME)
+        await self.pol.user_setpoint.set(value)
+        await self.energy.set(await self.energy.user_setpoint.get_value())
 
     def _read_pol(
         self,
@@ -318,11 +288,15 @@ class Apple2Controller(abc.ABC, StandardReadable, Generic[Apple2Type]):
         (May be for future one can use the inverse poly to work out the energy and try
         to match it with the current energy to workout the polarisation but during my
         test the inverse poly is too unstable for general use).
+
+        If the gap is open beyond the maximum gap position the ID is not in use and
+        the polarisation is NONE.
         """
         if gap > self.maximum_gap_motor_position:
-            raise RuntimeError(
+            LOGGER.info(
                 f"{self.name} is not in use, close gap or set polarisation to use this ID"
             )
+            return Pol.NONE, 0.0
 
         tol = ROW_PHASE_MOTOR_TOLERANCE
         max_p = self.maximum_phase_motor_position
@@ -374,7 +348,7 @@ class Apple2Controller(abc.ABC, StandardReadable, Generic[Apple2Type]):
 
 
 class Apple2EnforceLHMoveController(
-    Apple2Controller[Apple2[PhaseAxesType]], Generic[PhaseAxesType]
+    Apple2Controller[PhaseAxesType], Generic[PhaseAxesType]
 ):
     """The latest Apple2 version allows unrestricted motor movement.
     However, because of the high forces involved in polarization changes,
@@ -385,7 +359,8 @@ class Apple2EnforceLHMoveController(
 
     def __init__(
         self,
-        apple2: Apple2[PhaseAxesType],
+        gap: UndulatorGap,
+        phase: PhaseAxesType,
         gap_energy_motor_lut: EnergyMotorLookup,
         phase_energy_motor_lut: EnergyMotorLookup,
         inverse_gap_energy_motor_converter: EnergyMotorConvertor | None = None,
@@ -397,7 +372,8 @@ class Apple2EnforceLHMoveController(
         self.gap_energy_motor_lut = gap_energy_motor_lut
         self.phase_energy_motor_lut = phase_energy_motor_lut
         super().__init__(
-            apple2=apple2,
+            gap=gap,
+            phase=phase,
             gap_energy_motor_converter=gap_energy_motor_lut.find_value_in_lookup_table,
             phase_energy_motor_converter=phase_energy_motor_lut.find_value_in_lookup_table,
             inverse_gap_energy_motor_converter=inverse_gap_energy_motor_converter,
@@ -427,20 +403,18 @@ class Apple2EnforceLHMoveController(
         value: Pol,
     ) -> None:
         # I09/I21 require all polarisation change to go via LH.
-        current_pol = await self.polarisation.get_value()
+        current_pol = await self.pol.user_readback.get_value()
         if current_pol == value:
             LOGGER.info(f"Polarisation already at {value}")
         else:
-            target_energy = await self.energy.get_value()
+            target_energy = await self.energy.user_readback.get_value()
             if (value is not Pol.LH) and (current_pol is not Pol.LH):
-                self._polarisation_setpoint_set(Pol.LH)
+                await self.pol.user_setpoint.set(Pol.LH)
                 max_lh_energy = float(
                     self.gap_energy_motor_lut.lut.root[Pol.LH].max_energy
                 )
-                lh_setpoint = (
-                    max_lh_energy if target_energy > max_lh_energy else target_energy
-                )
+                lh_setpoint = min(target_energy, max_lh_energy)
                 LOGGER.info(f"Changing polarisation to {value} via {Pol.LH}")
-                await self.energy.set(lh_setpoint, timeout=MAXIMUM_MOVE_TIME)
-            self._polarisation_setpoint_set(value)
-            await self.energy.set(target_energy, timeout=MAXIMUM_MOVE_TIME)
+                await self.energy.set(lh_setpoint)
+            await self.pol.user_setpoint.set(value)
+            await self.energy.set(target_energy)

@@ -8,11 +8,7 @@ from dodal.common.beamlines.beamline_utils import set_beamline as set_utils_beam
 from dodal.device_manager import DeviceManager
 from dodal.devices.beamlines.i17.i17_apple2 import I17Apple2Controller
 from dodal.devices.insertion_device import (
-    Apple2,
-    Apple2Controller,
     BeamEnergy,
-    InsertionDeviceEnergy,
-    InsertionDevicePolarisation,
     UndulatorGap,
     UndulatorPhaseAxes,
 )
@@ -51,59 +47,22 @@ def pgm() -> PlaneGratingMonochromator:
 
 
 @devices.factory(skip=True)
-def id_gap() -> UndulatorGap:
-    return UndulatorGap(prefix=f"{PREFIX.insertion_prefix}-MO-SERVC-01:")
-
-
-@devices.factory(skip=True)
-def id_phase() -> UndulatorPhaseAxes:
-    return UndulatorPhaseAxes(
-        prefix=f"{PREFIX.insertion_prefix}-MO-SERVC-01:",
-        top_outer="RPQ1",
-        top_inner="RPQ2",
-        btm_inner="RPQ3",
-        btm_outer="RPQ4",
-    )
-
-
-@devices.factory(skip=True)
-def id(
-    id_gap: UndulatorGap, id_phase: UndulatorPhaseAxes
-) -> Apple2[UndulatorPhaseAxes]:
-    return Apple2[UndulatorPhaseAxes](
-        id_gap=id_gap,
-        id_phase=id_phase,
-    )
-
-
-@devices.factory(skip=True)
-def id_controller(
-    id: Apple2[UndulatorPhaseAxes],
-) -> Apple2Controller[Apple2[UndulatorPhaseAxes]]:
+def id() -> I17Apple2Controller:
     """I17 insertion device controller with dummy energy to motor_converter."""
     return I17Apple2Controller(
-        apple2=id,
+        gap=UndulatorGap(prefix=f"{PREFIX.insertion_prefix}-MO-SERVC-01:"),
+        phase=UndulatorPhaseAxes(
+            prefix=f"{PREFIX.insertion_prefix}-MO-SERVC-01:",
+            top_outer="RPQ1",
+            top_inner="RPQ2",
+            btm_inner="RPQ3",
+            btm_outer="RPQ4",
+        ),
         gap_energy_motor_lut=EnergyMotorLookup(lut=LookupTable()),
         phase_energy_motor_lut=EnergyMotorLookup(lut=LookupTable()),
     )
 
 
 @devices.factory(skip=True)
-def id_energy(
-    id_controller: Apple2Controller[Apple2[UndulatorPhaseAxes]],
-) -> InsertionDeviceEnergy:
-    return InsertionDeviceEnergy(id_controller=id_controller)
-
-
-@devices.factory(skip=True)
-def id_polarisation(
-    id_controller: Apple2Controller[Apple2[UndulatorPhaseAxes]],
-) -> InsertionDevicePolarisation:
-    return InsertionDevicePolarisation(id_controller=id_controller)
-
-
-@devices.factory(skip=True)
-def energy(
-    id_energy: InsertionDeviceEnergy, pgm: PlaneGratingMonochromator
-) -> BeamEnergy:
-    return BeamEnergy(id_energy=id_energy, mono=pgm.energy)
+def energy(id: I17Apple2Controller, pgm: PlaneGratingMonochromator) -> BeamEnergy:
+    return BeamEnergy(id_energy=id.energy, mono=pgm.energy)
