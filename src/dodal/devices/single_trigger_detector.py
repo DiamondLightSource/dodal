@@ -24,11 +24,9 @@ class SingleTriggerDetector(StandardReadable, Triggerable):
         if plugins is not None:
             for k, v in plugins.items():
                 setattr(self, k, v)
-        self.add_readables(
-            [self.drv.array_counter, *read_uncached],
-            Format.HINTED_UNCACHED_SIGNAL,
-        )
-        self.add_readables([self.drv.acquire_time], Format.CONFIG_SIGNAL)
+        for signal in [self.drv.array_counter, *read_uncached]:
+            self.set_readable_format(signal, Format.HINTED_UNCACHED_SIGNAL)
+        self.set_readable_format(self.drv.acquire_time, Format.CONFIG_SIGNAL)
         super().__init__(name=name)
 
     @AsyncStatus.wrap

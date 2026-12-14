@@ -74,12 +74,13 @@ class ScalerCard(StandardReadable, Triggerable, Movable[float], Generic[DeviceT]
 
         # ophyd-async DeviceVector/DeviceMap case
         if isinstance(channels, MutableMapping):
-            controller.add_readables(list(channels.values()))
+            for signal in list(channels.values()):
+                controller.set_readable_format(signal, StandardReadableFormat.CHILD)
         else:
-            controller.add_readables([channels])
+            controller.set_readable_format(channels, StandardReadableFormat.CHILD)
 
-        self.add_readables(
-            [controller.integration_time], StandardReadableFormat.CONFIG_SIGNAL
+        self.set_readable_format(
+            controller.integration_time, StandardReadableFormat.CONFIG_SIGNAL
         )
         self.controller_ref = Reference(controller)
         super().__init__(name)

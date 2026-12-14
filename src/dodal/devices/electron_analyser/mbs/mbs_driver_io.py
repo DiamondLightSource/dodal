@@ -64,9 +64,8 @@ class MbsAnalyserDriverIO(
             self.max_y = epics_signal_r(int, prefix + "MaxSizeY_RBV")
 
         region_size = [self.array_size_x, self.array_size_y]
-        self.add_readables(
-            region_size + [self.acquire_period], StandardReadableFormat.CONFIG_SIGNAL
-        )
+        for signal in region_size + [self.acquire_period]:
+            self.set_readable_format(signal, StandardReadableFormat.CONFIG_SIGNAL)
 
     def _create_angle_axis_signal(self, prefix: str) -> SignalR[Array1D[np.float64]]:
         return epics_signal_r(Array1D[np.float64], prefix + "LensScale_RBV")

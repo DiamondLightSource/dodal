@@ -74,23 +74,24 @@ class Lakeshore(LakeshoreBaseIO, StandardReadable, Movable[float]):
             single_control_channel=single_control_channel,
         )
 
-        self.add_readables(
-            [setpoint.user_setpoint for setpoint in self.control_channels.values()]
-        )
-        self.add_readables(
-            list(self.readback.values()), format=StandardReadableFormat.HINTED_SIGNAL
-        )
+        for signal in [
+            setpoint.user_setpoint for setpoint in self.control_channels.values()
+        ]:
+            self.set_readable_format(signal, StandardReadableFormat.CHILD)
 
-        self.add_readables(
-            [
-                self._control_channel,
-                self.control_channels[control_channel].p,
-                self.control_channels[control_channel].i,
-                self.control_channels[control_channel].d,
-                self.control_channels[control_channel].heater_output_range,
-            ],
-            StandardReadableFormat.CONFIG_SIGNAL,
-        )
+        for signal in self.readback.values():
+            self.set_readable_format(
+                signal, format=StandardReadableFormat.HINTED_SIGNAL
+            )
+
+        for signal in [
+            self._control_channel,
+            self.control_channels[control_channel].p,
+            self.control_channels[control_channel].i,
+            self.control_channels[control_channel].d,
+            self.control_channels[control_channel].heater_output_range,
+        ]:
+            self.set_readable_format(signal, StandardReadableFormat.CONFIG_SIGNAL)
 
     @AsyncStatus.wrap
     async def set(self, value: float) -> None:

@@ -166,20 +166,23 @@ class ZocaloResults(StandardReadable, Triggerable):
         self.ispyb_dcgid, self._ispyb_dcgid_setter = soft_signal_r_and_setter(
             int, name="ispyb_dcgid"
         )
-        self.add_readables(
-            [
-                self.max_voxel,
-                self.max_count,
-                self.n_voxels,
-                self.total_count,
-                self.centre_of_mass,
-                self.bounding_box,
-                self.sample_id,
-                self.ispyb_dcid,
-                self.ispyb_dcgid,
-            ],
-            format=StandardReadableFormat.HINTED_SIGNAL,
-        )
+
+        for signal in [
+            self.max_voxel,
+            self.max_count,
+            self.n_voxels,
+            self.total_count,
+            self.centre_of_mass,
+            self.bounding_box,
+            self.sample_id,
+            self.ispyb_dcid,
+            self.ispyb_dcgid,
+        ]:
+            self.set_readable_format(
+                signal,
+                format=StandardReadableFormat.HINTED_SIGNAL,
+            )
+
         super().__init__(name)
 
     async def _put_results(self, results: Sequence[XrcResult], recipe_parameters):

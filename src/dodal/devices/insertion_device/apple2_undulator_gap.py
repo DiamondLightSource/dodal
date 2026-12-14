@@ -106,10 +106,11 @@ class UndulatorGap(MotorStringSetpoint, UndulatorBase[float]):
         self._describe_config_funcs = ()
         self._read_config_funcs = ()
         self.velocity = epics_signal_rw(float, prefix + "BLGSETVEL")
-        self.add_readables(
-            [self.velocity, self.motor_egu, self.offset],
-            format=StandardReadableFormat.CONFIG_SIGNAL,
-        )
+        for signal in [self.velocity, self.motor_egu, self.offset]:
+            self.set_readable_format(
+                signal, format=StandardReadableFormat.CONFIG_SIGNAL
+            )
+
         # Motor is unstoppable.
         del self.motor_stop
 

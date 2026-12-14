@@ -175,9 +175,8 @@ class LinearArbitraryAngle(StandardReadable, Movable[SupportsFloat]):
         super().__init__(name=name)
         self.linear_arbitrary_angle = Reference(id_controller.linear_arbitrary_angle)
 
-        self.add_readables(
-            [self.linear_arbitrary_angle()],
-            StandardReadableFormat.HINTED_SIGNAL,
+        self.set_readable_format(
+            self.linear_arbitrary_angle(), StandardReadableFormat.HINTED_SIGNAL
         )
 
     @AsyncStatus.wrap
