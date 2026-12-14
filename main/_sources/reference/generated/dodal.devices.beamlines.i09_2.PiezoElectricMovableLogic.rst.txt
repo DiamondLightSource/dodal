@@ -15,9 +15,9 @@ dodal.devices.beamlines.i09\_2.PiezoElectricMovableLogic
       
       
       
+      ~PiezoElectricMovableLogic.ensure_stopped
       
       
-      ~PiezoElectricMovableLogic.stop
       
    
    

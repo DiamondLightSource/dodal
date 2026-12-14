@@ -16,8 +16,8 @@ dodal.devices.movable.MovableWithToleranceLogic
       
       
       
-      ~MovableWithToleranceLogic.move
       
+      ~MovableWithToleranceLogic.move
       
    
    

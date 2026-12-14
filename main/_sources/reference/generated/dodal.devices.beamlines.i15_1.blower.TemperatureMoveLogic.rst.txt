@@ -15,11 +15,11 @@ dodal.devices.beamlines.i15\_1.blower.TemperatureMoveLogic
       
       
       
+      ~TemperatureMoveLogic.ensure_stopped
+      
+      
       
       ~TemperatureMoveLogic.move
-      
-      
-      ~TemperatureMoveLogic.stop
       
    
    

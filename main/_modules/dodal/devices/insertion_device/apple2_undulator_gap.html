@@ -7,7 +7,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>dodal.devices.insertion_device.apple2_undulator_gap &#8212; dodal 3.1.2.dev5+g431376f0f documentation</title>
+    <title>dodal.devices.insertion_device.apple2_undulator_gap &#8212; dodal 3.1.2.dev6+g422cbf2f8 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
 
-    <script src="../../../../_static/documentation_options.js?v=90fe1a38"></script>
+    <script src="../../../../_static/documentation_options.js?v=2d6c8908"></script>
     <script src="../../../../_static/doctools.js?v=9a2dae69"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -819,13 +819,15 @@ window.runMermaid = runMermaid;</script>
     <span class="n">SignalW</span><span class="p">,</span>
     <span class="n">StandardReadableFormat</span><span class="p">,</span>
     <span class="n">TimeoutCalculator</span><span class="p">,</span>
+    <span class="n">default_mock_class</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.epics.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">epics_signal_r</span><span class="p">,</span> <span class="n">epics_signal_rw</span><span class="p">,</span> <span class="n">epics_signal_w</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.epics.motor</span><span class="w"> </span><span class="kn">import</span> <span class="n">MotorFlyCtx</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.epics.motor</span><span class="w"> </span><span class="kn">import</span> <span class="n">MotorPrepareCtx</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">dodal.common.enums</span><span class="w"> </span><span class="kn">import</span> <span class="n">EnabledDisabledUpper</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dodal.devices.insertion_device.apple2_motors</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">MotorStringSetpoint</span><span class="p">,</span>
+    <span class="n">UnstoppableInstantMotorMock</span><span class="p">,</span>
     <span class="n">UnstoppableMotorFlyableMoveLogic</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dodal.devices.insertion_device.apple2_undulator_base</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
@@ -868,23 +870,28 @@ window.runMermaid = runMermaid;</script>
         <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">setpoint</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">new_position</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">())</span>
         <span class="k">await</span> <span class="n">set_move_and_wait_for_gate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">gate</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">set_move</span><span class="p">,</span> <span class="n">timeout</span><span class="p">())</span>
 
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">on_prepare</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">FlyMotorInfo</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MotorFlyCtx</span><span class="p">:</span>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">prepare_to_fly</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">FlyMotorInfo</span><span class="p">,</span> <span class="n">previous_ctx</span><span class="p">:</span> <span class="n">MotorPrepareCtx</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="p">):</span>
         <span class="n">max_velocity</span><span class="p">,</span> <span class="n">min_velocity</span><span class="p">,</span> <span class="n">egu</span> <span class="o">=</span> <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">max_velocity</span><span class="o">.</span><span class="n">get_value</span><span class="p">(),</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">min_velocity</span><span class="o">.</span><span class="n">get_value</span><span class="p">(),</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">motor_egu</span><span class="o">.</span><span class="n">get_value</span><span class="p">(),</span>
         <span class="p">)</span>
         <span class="n">velocity</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">speed</span><span class="p">)</span>
+
         <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">min_velocity</span> <span class="o">&lt;=</span> <span class="n">velocity</span> <span class="o">&lt;=</span> <span class="n">max_velocity</span><span class="p">):</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"Requested velocity </span><span class="si">{</span><span class="n">velocity</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">egu</span><span class="si">}</span><span class="s2">/s is out of bounds: "</span>
                 <span class="sa">f</span><span class="s2">"must be between </span><span class="si">{</span><span class="n">min_velocity</span><span class="si">}</span><span class="s2"> and </span><span class="si">{</span><span class="n">max_velocity</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">egu</span><span class="si">}</span><span class="s2">/s."</span>
             <span class="p">)</span>
-        <span class="k">return</span> <span class="k">await</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">on_prepare</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+        <span class="k">async</span> <span class="k">for</span> <span class="n">ctx</span> <span class="ow">in</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">prepare_to_fly</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">previous_ctx</span><span class="p">):</span>
+            <span class="k">yield</span> <span class="n">ctx</span>
 
 
 <div class="viewcode-block" id="UndulatorGap">
 <a class="viewcode-back" href="../../../../reference/generated/dodal.devices.insertion_device.UndulatorGap.html#dodal.devices.insertion_device.UndulatorGap">[docs]</a>
+<span class="nd">@default_mock_class</span><span class="p">(</span><span class="n">UnstoppableInstantMotorMock</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">UndulatorGap</span><span class="p">(</span><span class="n">MotorStringSetpoint</span><span class="p">,</span> <span class="n">UndulatorBase</span><span class="p">[</span><span class="nb">float</span><span class="p">]):</span>
 <span class="w">    </span><span class="sd">"""EPICS motor interface for the Apple2 undulator gap.</span>
 
@@ -923,7 +930,7 @@ window.runMermaid = runMermaid;</script>
         <span class="bp">self</span><span class="o">.</span><span class="n">set_move</span> <span class="o">=</span> <span class="n">epics_signal_w</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">prefix</span> <span class="o">+</span> <span class="s2">"BLGSETP"</span><span class="p">)</span>
 
     <span class="nd">@cached_property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_logic</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">UndulatorGapFlyableMoveLogic</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">logic</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">UndulatorGapFlyableMoveLogic</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">UndulatorGapFlyableMoveLogic</span><span class="p">(</span>
             <span class="n">readback</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">user_readback</span><span class="p">,</span>
             <span class="n">setpoint</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">user_setpoint</span><span class="p">,</span>

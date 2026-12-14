@@ -42,7 +42,7 @@ dodal.devices.temperature\_controller.TemperatureController
       
       
       
-      ~TemperatureController.movable_logic
+      ~TemperatureController.logic
       
       
       

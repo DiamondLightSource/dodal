@@ -42,7 +42,7 @@ dodal.devices.beamlines.i05\_shared.PolynomialCompoundMovable
       
       
       
-      ~PolynomialCompoundMovable.movable_logic
+      ~PolynomialCompoundMovable.logic
       
       
       

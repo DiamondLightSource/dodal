@@ -42,7 +42,7 @@ dodal.devices.beamlines.i15\_1.blower.Temperature
       
       
       
-      ~Temperature.movable_logic
+      ~Temperature.logic
       
       
       

@@ -51,6 +51,7 @@ dodal.devices.insertion\_device.UndulatorGap
       
       
       
+      ~UndulatorGap.logic
       
       
       

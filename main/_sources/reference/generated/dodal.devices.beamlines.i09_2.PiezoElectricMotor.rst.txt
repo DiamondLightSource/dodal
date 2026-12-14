@@ -42,7 +42,7 @@ dodal.devices.beamlines.i09\_2.PiezoElectricMotor
       
       
       
-      ~PiezoElectricMotor.movable_logic
+      ~PiezoElectricMotor.logic
       
       
       
