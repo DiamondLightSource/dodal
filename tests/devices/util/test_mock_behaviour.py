@@ -77,5 +77,5 @@ async def test_scaler_controller_multiple_connects_has_one_subscribe(
 
     # Now add new subscribe callback to make sure it does go up and not checking the
     # wrong thing.
-    mock_device.state.subscribe(dummy_sub)
+    mock_device.state.subscribe_reading(dummy_sub)
     assert len(mock_device.state._get_cache()._listeners) == 2

@@ -222,7 +222,7 @@ async def test_scaler_controller_trigger_sets_counting_true_then_false(
         val = readings[scaler_controller.start_count.name]["value"]
         states.append(val)
 
-    scaler_controller.start_count.subscribe(sub)
+    scaler_controller.start_count.subscribe_reading(sub)
     await scaler_controller.trigger()
     scaler_controller.start_count.clear_sub(sub)
 

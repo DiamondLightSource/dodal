@@ -587,7 +587,7 @@ async def test_mock_scmc_only_ramps_target_axis(
 
     for axis_name, readback in readbacks.items():
         readback_name = readback.name
-        readback.subscribe(
+        readback.subscribe_reading(
             lambda value, axis_name=axis_name, readback_name=readback_name: values[
                 axis_name
             ].append(value[readback_name]["value"])
