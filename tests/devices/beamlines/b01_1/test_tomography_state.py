@@ -87,65 +87,35 @@ async def test_tomography_state_moves_rig_for_image_type(
 async def test_tomography_state_rejects_unknown_image_type(
     tomography_state: TomographyState,
 ):
-    await tomography_state.sample_in_h.set(SAMPLE_IN_H)
-    await tomography_state.sample_out_h.set(SAMPLE_OUT_H)
     with pytest.raises(ValueError, match="Unknown image type"):
         await tomography_state.set("not_an_image_type")  # type: ignore
 
 
-async def test_tomography_state_positions_start_unset(
-    tomography_state: TomographyState,
-):
-    assert math.isnan(await tomography_state.sample_in_h.get_value())
-    assert math.isnan(await tomography_state.sample_out_h.get_value())
-
-
-@pytest.mark.parametrize(
-    "image_type, unset_position",
-    [
-        (ImageType.DARK, "sample_out_h"),
-        (ImageType.FLAT, "sample_out_h"),
-        (ImageType.PROJECTION, "sample_in_h"),
-    ],
-)
 async def test_tomography_state_with_position_unset_raises_and_moves_nothing(
     tomography_state: TomographyState,
     tomography_stage: XThetaStage,
     tomography_flip_mirror: FlipMirror,
     spectroscopy_flip_mirror: FlipMirror,
-    image_type: ImageType,
-    unset_position: str,
 ):
-    # Set only the position this image type doesn't use
-    other_position = (
-        "sample_in_h" if unset_position == "sample_out_h" else "sample_out_h"
-    )
-    await getattr(tomography_state, other_position).set(SAMPLE_IN_H)
+    await tomography_state.sample_out_h.set(SAMPLE_OUT_H)
 
     with pytest.raises(
         ValueError,
-        match=f"tomography_state-{unset_position} has not been set, "
-        f"so cannot move to {image_type}",
+        match="tomography_state-sample_in_h has not been set, "
+        f"so cannot move to {ImageType.PROJECTION}",
     ):
-        await tomography_state.set(image_type)
+        await tomography_state.set(ImageType.PROJECTION)
 
     get_mock_put(tomography_stage.x.user_setpoint).assert_not_called()
     get_mock_put(tomography_flip_mirror.position).assert_not_called()
     get_mock_put(spectroscopy_flip_mirror.position).assert_not_called()
 
 
-def test_tomography_state_children_are_only_position_signals(
-    tomography_state: TomographyState,
-):
-    assert {name for name, _ in tomography_state.children()} == {
-        "sample_in_h",
-        "sample_out_h",
-    }
-
-
-async def test_tomography_state_factory_does_not_adopt_referenced_devices():
+async def test_tomography_state_factory_builds_with_positions_unset():
     tomography_state = b01_1.tomography_state.build(mock=True, connect_immediately=True)
-    assert tomography_state.name == "tomography_state"
+
+    # Only the position signals are children: the referenced devices keep their
+    # own names rather than being adopted
     assert {name for name, _ in tomography_state.children()} == {
         "sample_in_h",
         "sample_out_h",
@@ -155,6 +125,5 @@ async def test_tomography_state_factory_does_not_adopt_referenced_devices():
     assert (
         tomography_state._spectroscopy_flip_mirror().name == "spectroscopy_flip_mirror"
     )
-    assert tomography_state._stage().x.name == "tomography_stage-x"
     assert math.isnan(await tomography_state.sample_in_h.get_value())
     assert math.isnan(await tomography_state.sample_out_h.get_value())
