@@ -9,13 +9,15 @@ from ophyd_async.core import (
     SignalW,
     StandardReadableFormat,
     TimeoutCalculator,
+    default_mock_class,
 )
 from ophyd_async.epics.core import epics_signal_r, epics_signal_rw, epics_signal_w
-from ophyd_async.epics.motor import MotorFlyCtx
+from ophyd_async.epics.motor import MotorPrepareCtx
 
 from dodal.common.enums import EnabledDisabledUpper
 from dodal.devices.insertion_device.apple2_motors import (
     MotorStringSetpoint,
+    UnstoppableInstantMotorMock,
     UnstoppableMotorFlyableMoveLogic,
 )
 from dodal.devices.insertion_device.apple2_undulator_base import (
@@ -58,21 +60,26 @@ class UndulatorGapFlyableMoveLogic(UnstoppableMotorFlyableMoveLogic):
         await self.setpoint.set(new_position, timeout=timeout())
         await set_move_and_wait_for_gate(self.gate, self.set_move, timeout())
 
-    async def on_prepare(self, value: FlyMotorInfo) -> MotorFlyCtx:
+    async def prepare_to_fly(
+        self, name: str, value: FlyMotorInfo, previous_ctx: MotorPrepareCtx | None
+    ):
         max_velocity, min_velocity, egu = await asyncio.gather(
             self.max_velocity.get_value(),
             self.min_velocity.get_value(),
             self.motor_egu.get_value(),
         )
         velocity = abs(value.speed)
+
         if not (min_velocity <= velocity <= max_velocity):
             raise ValueError(
                 f"Requested velocity {velocity} {egu}/s is out of bounds: "
                 f"must be between {min_velocity} and {max_velocity} {egu}/s."
             )
-        return await super().on_prepare(value)
+        async for ctx in super().prepare_to_fly(name, value, previous_ctx):
+            yield ctx
 
 
+@default_mock_class(UnstoppableInstantMotorMock)
 class UndulatorGap(MotorStringSetpoint, UndulatorBase[float]):
     """EPICS motor interface for the Apple2 undulator gap.
 
@@ -111,7 +118,7 @@ class UndulatorGap(MotorStringSetpoint, UndulatorBase[float]):
         self.set_move = epics_signal_w(int, prefix + "BLGSETP")
 
     @cached_property
-    def _logic(self) -> UndulatorGapFlyableMoveLogic:
+    def logic(self) -> UndulatorGapFlyableMoveLogic:
         return UndulatorGapFlyableMoveLogic(
             readback=self.user_readback,
             setpoint=self.user_setpoint,

@@ -4,6 +4,7 @@ from unittest.mock import AsyncMock, MagicMock, Mock, patch
 import pytest
 from bluesky import RunEngine
 from bluesky.plan_stubs import prepare
+from bluesky.preprocessors import stage_wrapper
 from ophyd_async.core import (
     AsyncStatus,
     FlyMotorInfo,
@@ -94,6 +95,7 @@ async def test_insertion_device_energy_prepare_success(
     fly_info = FlyMotorInfo(
         start_position=700, end_position=800, time_for_move=time_for_move
     )
+    await mock_id_energy.stage()
     await mock_id_energy.prepare(fly_info)
     velocity = (end_gap - start_gap) / time_for_move
     ramp_up_start = start_gap - acceleration_time * velocity / 2.0
@@ -133,7 +135,11 @@ async def test_insertion_device_energy_prepare_success_in_run_engine(
         end_position=700,
         time_for_move=60,
     )
-    run_engine(prepare(mock_id_energy, fly_motor_info, wait=True))
+    run_engine(
+        stage_wrapper(
+            prepare(mock_id_energy, fly_motor_info, wait=True), [mock_id_energy]
+        )
+    )
 
 
 async def test_beam_energy_prepare_success(
@@ -184,6 +190,7 @@ async def test_beam_energy_kickoff_set_correct_delay(
     set_mock_value(mock_id_gap.gate, UndulatorGateStatus.CLOSE)
     mock_id_gap_kickoff = set_mock_attr(mock_id_gap, "kickoff", AsyncMock())
     mock_pgm_energy_kickoff = set_mock_attr(mock_pgm.energy, "kickoff", AsyncMock())
+    await mock_beam_energy.stage()
     await mock_beam_energy.prepare(fly_info)
     await mock_beam_energy.kickoff()
     mock_sleep.assert_called_with(expected_delay)
@@ -219,6 +226,7 @@ async def test_energysetter_complete(
         mock_pgm.energy, "complete", MagicMock(return_value=wait_for_pgm_complete())
     )
 
+    await mock_beam_energy.stage()
     await mock_beam_energy.prepare(
         FlyMotorInfo(start_position=700, end_position=800, time_for_move=10)
     )
@@ -236,3 +244,30 @@ async def test_energysetter_complete(
     await energy_setter_fly_status
 
     assert energy_setter_fly_status.done
+
+
+async def test_insertion_device_energy_stage_and_unstage_stage_and_unstage_gap(
+    mock_id_energy: InsertionDeviceEnergy, mock_id_gap: UndulatorGap
+):
+    mock_stage = set_mock_attr(mock_id_gap, "stage", AsyncMock())
+    mock_unstage = set_mock_attr(mock_id_gap, "unstage", AsyncMock())
+    await mock_id_energy.stage()
+    mock_stage.assert_awaited_once()
+    await mock_id_energy.unstage()
+    mock_unstage.assert_awaited_once()
+
+
+async def test_beam_energy_stage_and_unstage_stage_and_unstage_flyers(
+    mock_beam_energy: BeamEnergy,
+    mock_id_energy: InsertionDeviceEnergy,
+    mock_pgm: PlaneGratingMonochromator,
+):
+    mocks = {
+        (device, verb): set_mock_attr(device, verb, AsyncMock())
+        for device in (mock_id_energy, mock_pgm.energy)
+        for verb in ("stage", "unstage")
+    }
+    await mock_beam_energy.stage()
+    await mock_beam_energy.unstage()
+    for mock in mocks.values():
+        mock.assert_awaited_once()
