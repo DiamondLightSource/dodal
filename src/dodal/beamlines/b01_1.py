@@ -12,6 +12,7 @@ from dodal.common.beamlines.device_helpers import DRV_SUFFIX, HDF5_SUFFIX
 from dodal.device_manager import DeviceManager
 from dodal.devices.beamlines.b01_1.diodes import RGBDiodes
 from dodal.devices.beamlines.b01_1.flip_mirror import FlipMirror
+from dodal.devices.beamlines.b01_1.tomography_state import TomographyState
 from dodal.devices.motors import XThetaStage, XYZStage
 from dodal.devices.synchrotron import Synchrotron
 from dodal.log import set_beamline as set_log_beamline
@@ -173,6 +174,22 @@ def tomography_flip_mirror() -> FlipMirror:
         FlipMirror: The tomography flip mirror device.
     """
     return FlipMirror(f"{PREFIX.beamline_prefix}-EA-FLIP-03:")
+
+
+@devices.factory()
+def tomography_state(
+    tomography_stage: XThetaStage,
+    tomography_flip_mirror: FlipMirror,
+    spectroscopy_flip_mirror: FlipMirror,
+) -> TomographyState:
+    """Moves the tomography rig into place for darks, flats or projections.
+
+    Returns:
+        TomographyState: The tomography state device.
+    """
+    return TomographyState(
+        tomography_stage, tomography_flip_mirror, spectroscopy_flip_mirror
+    )
 
 
 @devices.factory()
