@@ -13,12 +13,13 @@ from bluesky.utils import Msg
 from numpy import linspace
 from ophyd_async.core import (
     PathProvider,
+    SignalRW,
     StandardDetector,
     callback_on_mock_put,
     get_mock_put,
     init_devices,
     set_mock_value,
-    walk_rw_signals,
+    walk_devices,
 )
 from ophyd_async.sim import SimBlobDetector
 
@@ -63,7 +64,7 @@ def mirror_with_mocked_put(mirror: BimorphMirror) -> BimorphMirror:
     async def status(*_, **__):
         asyncio.create_task(busy_idle())
 
-    for signal in walk_rw_signals(mirror).values():
+    for signal in walk_devices(mirror, SignalRW).values():
         callback_on_mock_put(signal, status)
 
     for channel in mirror.channels.values():
