@@ -4,12 +4,13 @@ from functools import cached_property
 from typing import Generic, TypeVar
 
 from bluesky.protocols import Checkable, Movable
-from ophyd_async.core import AsyncStatus, StandardReadable
+from ophyd_async.core import AsyncStatus, StandardReadable, default_mock_class
 from ophyd_async.epics.core import epics_signal_r, epics_signal_rw, epics_signal_w
 
 from dodal.common.enums import EnabledDisabledUpper
 from dodal.devices.insertion_device.apple2_motors import (
     MotorStringSetpoint,
+    UnstoppableInstantMotorMock,
     UnstoppableMotorFlyableMoveLogic,
 )
 from dodal.devices.insertion_device.apple2_undulator_base import (
@@ -37,6 +38,7 @@ class Apple2PhasesVal(Apple2LockedPhasesVal):
     btm_outer: float
 
 
+@default_mock_class(UnstoppableInstantMotorMock)
 class UndulatorPhaseMotor(MotorStringSetpoint):
     """Phase motor that will not stop.
 
@@ -53,7 +55,7 @@ class UndulatorPhaseMotor(MotorStringSetpoint):
         self.motor_stop = None
 
     @cached_property
-    def _logic(self) -> UnstoppableMotorFlyableMoveLogic:
+    def logic(self) -> UnstoppableMotorFlyableMoveLogic:
         return UnstoppableMotorFlyableMoveLogic(
             readback=self.user_readback,
             setpoint=self.user_setpoint,

@@ -93,8 +93,8 @@ async def test_poly_compound_move(poly_compound: PolynomialCompoundMovable):
     expected_slave_position = offset + step * new_position + square * new_position**2
 
     master_val, slave_val = await asyncio.gather(
-        poly_compound._master_ref().movable_logic.readback.get_value(),
-        poly_compound._slave_ref().movable_logic.readback.get_value(),
+        poly_compound._master_ref().logic.readback.get_value(),
+        poly_compound._slave_ref().logic.readback.get_value(),
     )
     assert master_val == new_position
     assert slave_val == expected_slave_position

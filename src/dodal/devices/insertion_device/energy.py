@@ -32,6 +32,16 @@ class InsertionDeviceEnergy(StandardReadable, Movable[float], Preparable, Flyabl
         super().__init__(name=name)
 
         self.add_readables([self.energy()], StandardReadableFormat.HINTED_SIGNAL)
+        # The gap is flown by prepare/kickoff/complete but is not a child, so stage
+        # it with this device: ophyd-async>=0.22 flyers must be staged before prepare.
+        self._stage_funcs += (self._stage_gap,)
+        self._unstage_funcs += (self._unstage_gap,)
+
+    async def _stage_gap(self) -> None:
+        await self.id_controller().apple2_ref().gap_ref().stage()
+
+    async def _unstage_gap(self) -> None:
+        await self.id_controller().apple2_ref().gap_ref().unstage()
 
     @AsyncStatus.wrap
     async def set(self, energy: float) -> None:
@@ -109,6 +119,16 @@ class BeamEnergy(StandardReadable, Movable[float], Preparable, Flyable):
         with self.add_children_as_readables(StandardReadableFormat.CONFIG_SIGNAL):
             self.id_energy_offset = soft_signal_rw(float, initial_value=0)
         super().__init__(name=name)
+        # Both flyers are references rather than children, so stage them with this
+        # device: ophyd-async>=0.22 flyers must be staged before prepare.
+        self._stage_funcs += (self._stage_flyers,)
+        self._unstage_funcs += (self._unstage_flyers,)
+
+    async def _stage_flyers(self) -> None:
+        await asyncio.gather(self.id_energy().stage(), self.mono_energy().stage())
+
+    async def _unstage_flyers(self) -> None:
+        await asyncio.gather(self.id_energy().unstage(), self.mono_energy().unstage())
 
     @AsyncStatus.wrap
     async def set(self, energy: float) -> None:

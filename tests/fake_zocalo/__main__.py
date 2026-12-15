@@ -209,7 +209,7 @@ def main() -> None:
 
             result_chan = conn.channel()
             result_chan.basic_publish(
-                "results", "xrc.i03", json.dumps(result), resultprops
+                "results", "xrc.i03", json.dumps(result).encode(), resultprops
             )
             print("Finished.\n")
         ch.basic_ack(method.delivery_tag, False)

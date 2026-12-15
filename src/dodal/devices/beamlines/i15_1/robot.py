@@ -62,6 +62,10 @@ class ErrorCodes(IntEnum):
     OK = 0
 
 
+class RobotError(Exception):
+    """Raised when a robot operation fails and the robot reports an error."""
+
+
 class ProgramRunning(StrictEnum):
     NO_PROGRAM_RUNNING = "No Program Running"
     PROGRAM_RUNNING = "Program Running"
@@ -163,6 +167,7 @@ class Robot(StandardReadable, Movable[SampleLocation]):
         self.program_err_message = epics_signal_r(str, f"{robot_prefix}RUN_ERR_MSG")
 
         self.run_err_code = epics_signal_r(float, f"{robot_prefix}RUN_ERR_CODE")
+
         self.controller_err_code = epics_signal_r(float, f"{robot_prefix}CNTL_ERR_CODE")
 
         self.program_line = epics_signal_r(
@@ -315,10 +320,42 @@ class Robot(StandardReadable, Movable[SampleLocation]):
         If the a sample load is requested and there is already a sample loaded then
         perform an unload first.
 
+        Also adds any hardware errors from the robot onto excpetions that are produced.
+
         Args:
             value (SampleLocation): the sample location to load to or
                                     SAMPLE_LOCATION_EMPTY to unload
         """
+        try:
+            await self._do_set(value)
+        except Exception as e:
+            robot_errors = await self._get_robot_errors()
+            if robot_errors:
+                raise RobotError(f"{e} ({robot_errors})") from e
+            raise
+
+    async def _get_robot_errors(self) -> str:
+        """Get a description of any controller or command errors the robot is
+        reporting, or an empty string if there are none.
+        """
+        controller_err_code = await self.controller_err_code.get_value()
+        command_err_code = await self.run_err_code.get_value()
+
+        controller_err_message = await self.controller_err_message.get_value()
+        command_err_message = await self.program_err_message.get_value()
+
+        errors = []
+        if int(controller_err_code) != ErrorCodes.OK:
+            errors.append(
+                f"Controller error {int(controller_err_code)}: {controller_err_message}"
+            )
+        if int(command_err_code) != ErrorCodes.OK:
+            errors.append(
+                f"Command error {int(command_err_code)}: {command_err_message}"
+            )
+        return ", ".join(errors)
+
+    async def _do_set(self, value: SampleLocation):
         if value == SAMPLE_LOCATION_EMPTY:
             await self._unload()
         else:
