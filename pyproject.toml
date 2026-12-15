@@ -48,7 +48,7 @@ dev = [
     "ispyb",
     "mypy",
     "myst-parser",
-    "ophyd_async[sim, ca, pva] @ git+https://github.com/bluesky/ophyd-async.git@feature/ADAndor3",
+    "ophyd_async[sim] @ git+https://github.com/bluesky/ophyd-async.git@feature/ADAndor3",
     "pre-commit",
     "psutil",
     "pydata-sphinx-theme>=0.12",
