@@ -23,6 +23,7 @@ from dodal.devices.electron_analyser.mbs import (
 from dodal.devices.hutch_shutter import HutchShutter
 from dodal.devices.motors import XYZPitchYawRollStage
 from dodal.devices.pgm import PlaneGratingMonochromator
+from dodal.devices.slits import SlitsWithZ
 from dodal.log import set_beamline as set_log_beamline
 from dodal.utils import BeamlinePrefix, get_beamline_name
 
@@ -106,3 +107,8 @@ def analyser(
             analyser_slits.aperture,
         ),
     )
+
+
+@devices.factory()
+def sj6() -> SlitsWithZ:
+    return SlitsWithZ(prefix=f"{PREFIX.beamline_prefix}-AL-SLITS-06:")
