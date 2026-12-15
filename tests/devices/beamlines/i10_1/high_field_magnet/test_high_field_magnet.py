@@ -91,14 +91,14 @@ async def test_set_calculates_correct_timeout(
     set_mock_value(high_field_magnet.ramp_up_time, ramp_up_time)
     set_mock_value(high_field_magnet.user_setpoint, 0.0)
 
-    high_field_magnet.movable_logic.move = AsyncMock()
+    high_field_magnet.logic.move = AsyncMock()
     with patch("ophyd_async.core._movable.MoveTimeout") as mock_timeout_calculator:
         await high_field_magnet.set(new_position)
         expected_timeout = (
             new_position / sweep_rate + 2 * ramp_up_time + DEFAULT_TIMEOUT
         )
         mock_timeout_calculator.assert_called_once_with(expected_timeout)
-        high_field_magnet.movable_logic.move.assert_called_with(
+        high_field_magnet.logic.move.assert_called_with(
             new_position=new_position, timeout=mock_timeout_calculator.return_value
         )
 
@@ -163,7 +163,7 @@ async def test_tolerance_logic_calculate_timeout_with_zero_speed(
 ):
     set_mock_value(high_field_magnet.sweep_rate, 0.0)
     with pytest.raises(ValueError, match="zero speed."):
-        await high_field_magnet.movable_logic.calculate_timeout(
+        await high_field_magnet.logic.calculate_timeout(
             old_position=0.0, new_position=10.0
         )
 
