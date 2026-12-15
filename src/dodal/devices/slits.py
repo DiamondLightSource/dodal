@@ -38,7 +38,7 @@ class Slits(MinimalSlits):
         super().__init__(prefix=prefix, x_gap=x_gap, y_gap=y_gap, name=name)
 
 
-class SlitsWithZ(MinimalSlits):
+class SlitsWithZ(StandardReadable):
     """Representation of a set of slits with one motor each for X and Y axes and an
     additional motor to allow movement in Z direction (i.e. along the beam).  The
     position of the real motor for X or Y is used to calculate the gap size and these
@@ -51,21 +51,18 @@ class SlitsWithZ(MinimalSlits):
         prefix: str,
         x_gap_size: str = "XSIZE",
         y_gap_size: str = "YSIZE",
-        x_real_pos: str = "XGAP",
-        y_real_pos: str = "YGAP",
+        x_gap_raw: str = "XGAP",
+        y_gap_raw: str = "YGAP",
         z: str = "Z",
         name: str = "",
     ) -> None:
         with self.add_children_as_readables():
-            self.x_real_pos = Motor(prefix + x_real_pos)
-            self.y_real_pos = Motor(prefix + y_real_pos)
+            self.x_gap_size = Motor(prefix + x_gap_size)
+            self.y_gap_size = Motor(prefix + y_gap_size)
+            self.x_gap_raw = Motor(prefix + x_gap_raw)
+            self.y_gap_raw = Motor(prefix + y_gap_raw)
             self.z = Motor(prefix + z)
-        super().__init__(
-            prefix=prefix,
-            x_gap=x_gap_size,
-            y_gap=y_gap_size,
-            name=name,
-        )
+        super().__init__(name=name)
 
 
 class SlitsWithIndividualBlades(Slits):
