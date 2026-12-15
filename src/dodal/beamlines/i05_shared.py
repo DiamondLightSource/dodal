@@ -28,7 +28,7 @@ from dodal.devices.waittime import WaitTime
 from dodal.utils import BeamlinePrefix, get_beamline_name
 
 BL = get_beamline_name("i05-shared")
-PREFIX = BeamlinePrefix("i05-shared", "I")
+I_PREFIX = BeamlinePrefix("i05-shared", "I")
 
 devices = DeviceManager()
 
@@ -46,14 +46,14 @@ def waittime() -> WaitTime:
 @devices.factory()
 def m1() -> XYZPitchYawRollStage:
     """Collimating mirror."""
-    return XYZPitchYawRollStage(prefix=f"{PREFIX.beamline_prefix}-OP-COL-01:")
+    return XYZPitchYawRollStage(prefix=f"{I_PREFIX.beamline_prefix}-OP-COL-01:")
 
 
 @devices.factory()
 def m3mj6() -> XYZPiezoSwitchingMirror:
     """Switching mirror."""
     return XYZPiezoSwitchingMirror(
-        prefix=f"{PREFIX.beamline_prefix}-OP-SWTCH-01:",
+        prefix=f"{I_PREFIX.beamline_prefix}-OP-SWTCH-01:",
         mirrors=M3MJ6Mirror,
     )
 
@@ -61,20 +61,20 @@ def m3mj6() -> XYZPiezoSwitchingMirror:
 @devices.factory()
 def pgm() -> PlaneGratingMonochromator:
     return PlaneGratingMonochromator(
-        prefix=f"{PREFIX.beamline_prefix}-OP-PGM-01:",
+        prefix=f"{I_PREFIX.beamline_prefix}-OP-PGM-01:",
         grating=Grating,
     )
 
 
 @devices.factory()
 def id_gap() -> UndulatorGap:
-    return UndulatorGap(prefix=f"{PREFIX.insertion_prefix}-MO-SERVC-01:")
+    return UndulatorGap(prefix=f"{I_PREFIX.insertion_prefix}-MO-SERVC-01:")
 
 
 @devices.factory()
 def id_phase() -> UndulatorLockedPhaseAxes:
     return UndulatorLockedPhaseAxes(
-        prefix=f"{PREFIX.insertion_prefix}-MO-SERVC-01:",
+        prefix=f"{I_PREFIX.insertion_prefix}-MO-SERVC-01:",
         top_outer="PL",
         btm_inner="PU",
     )
@@ -125,7 +125,7 @@ def energy(
 @devices.factory()
 def s1() -> SlitsWithIndividualBlades:
     return SlitsWithIndividualBlades(
-        prefix=f"{PREFIX.beamline_prefix}-AL-SLITS-01:",
+        prefix=f"{I_PREFIX.beamline_prefix}-AL-SLITS-01:",
         x_gap="XSIZE",
         y_gap="YSIZE",
         x_centre="XCENTRE",
@@ -140,7 +140,7 @@ def s1() -> SlitsWithIndividualBlades:
 @devices.factory()
 def s2() -> SlitsWithIndividualBlades:
     return SlitsWithIndividualBlades(
-        prefix=f"{PREFIX.beamline_prefix}-AL-SLITS-02:",
+        prefix=f"{I_PREFIX.beamline_prefix}-AL-SLITS-02:",
         x_gap="XSIZE",
         y_gap="YSIZE",
         x_centre="XCENTRE",
@@ -155,7 +155,7 @@ def s2() -> SlitsWithIndividualBlades:
 @devices.factory()
 def s3() -> SlitsWithIndividualBlades:
     return SlitsWithIndividualBlades(
-        prefix=f"{PREFIX.beamline_prefix}-AL-SLITS-03:",
+        prefix=f"{I_PREFIX.beamline_prefix}-AL-SLITS-03:",
         x_gap="XSIZE",
         y_gap="YSIZE",
         x_centre="XCENTRE",
@@ -174,4 +174,4 @@ def exit_slit() -> Motor:
     cause name conflicts with blueapi as it use the device name. We don't want to rename
     the s6.ygap motor either via the factory, so have opted for duplication.
     """
-    return Motor(f"{PREFIX.beamline_prefix}-AL-SLITS-06:YSIZE")
+    return Motor(f"{I_PREFIX.beamline_prefix}-AL-SLITS-06:YSIZE")
