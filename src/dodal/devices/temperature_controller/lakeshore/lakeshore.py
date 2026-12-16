@@ -1,9 +1,11 @@
 from asyncio import gather
 
-from bluesky.protocols import Movable
+from bluesky.protocols import Movable, Reading
+from event_model import DataKey
 from ophyd_async.core import (
     AsyncStatus,
     SignalDatatypeT,
+    SignalRW,
     StandardReadable,
     StandardReadableFormat,
     StrictEnum,
@@ -84,14 +86,41 @@ class Lakeshore(LakeshoreBaseIO, StandardReadable, Movable[float]):
                 signal, format=StandardReadableFormat.HINTED_SIGNAL
             )
 
-        for signal in [
-            self._control_channel,
-            self.control_channels[control_channel].p,
-            self.control_channels[control_channel].i,
-            self.control_channels[control_channel].d,
-            self.control_channels[control_channel].heater_output_range,
-        ]:
-            self.set_readable_format(signal, StandardReadableFormat.CONFIG_SIGNAL)
+        self.set_readable_format(
+            self._control_channel, StandardReadableFormat.CONFIG_SIGNAL
+        )
+        self._set_config_channel(control_channel)
+        # user_setpoint is already a CHILD for read(), so the active channel's
+        # one is added to the configuration through the hooks instead
+        self._describe_configuration_funcs += (self.__on_describe_configuration,)
+        self._read_configuration_funcs += (self.__on_read_configuration,)
+
+    def _set_config_channel(self, control_channel: int) -> None:
+        """Make only the given channel's PID and heater signals configuration."""
+        for channel, signals in self.control_channels.items():
+            format = (
+                StandardReadableFormat.CONFIG_SIGNAL
+                if channel == control_channel
+                else None
+            )
+            for signal in [
+                signals.p,
+                signals.i,
+                signals.d,
+                signals.heater_output_range,
+            ]:
+                self.set_readable_format(signal, format)
+
+    async def _active_user_setpoint(self) -> SignalRW:
+        return self.control_channels[
+            await self._control_channel.get_value()
+        ].user_setpoint
+
+    async def __on_describe_configuration(self) -> dict[str, DataKey]:
+        return await (await self._active_user_setpoint()).describe()
+
+    async def __on_read_configuration(self) -> dict[str, Reading]:
+        return await (await self._active_user_setpoint()).read()
 
     @AsyncStatus.wrap
     async def set(self, value: float) -> None:
@@ -118,14 +147,7 @@ class Lakeshore(LakeshoreBaseIO, StandardReadable, Movable[float]):
                 f"Control channel must be between 1 and {len(self.control_channels)}."
             )
         await self._control_channel.set(value)
-        self._read_config_funcs = (
-            self._control_channel.read,
-            self.control_channels[value].user_setpoint.read,
-            self.control_channels[value].p.read,
-            self.control_channels[value].i.read,
-            self.control_channels[value].d.read,
-            self.control_channels[value].heater_output_range.read,
-        )
+        self._set_config_channel(value)
 
 
 class Lakeshore336(Lakeshore):

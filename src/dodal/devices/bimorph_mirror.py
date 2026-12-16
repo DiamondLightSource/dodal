@@ -80,7 +80,7 @@ class BimorphMirror(StandardReadable, Movable[list[float]]):
             raise ValueError(f"Number of channels is below zero: {number_of_channels}")
 
         with self.add_children_as_readables():
-            self.channels = DeviceVector(
+            self.channels = DeviceVector[BimorphMirrorChannel](
                 {
                     i: BimorphMirrorChannel(f"{prefix}C{i}:")
                     for i in range(1, number_of_channels + 1)

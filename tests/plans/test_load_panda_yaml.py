@@ -15,7 +15,7 @@ def panda():
 
 def get_test_plan(*args):
     yield from null()
-    return "retrieved_settings"
+    return MagicMock(settings="retrieved_settings")
 
 
 @patch("dodal.plans.load_panda_yaml.YamlSettingsProvider")

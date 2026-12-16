@@ -102,9 +102,10 @@ class UndulatorGap(MotorStringSetpoint, UndulatorBase[float]):
         super().__init__(prefix + "BLGAPMTR", name=name)
         self.max_velocity = epics_signal_r(float, prefix + "BLGSETVEL.HOPR")
         self.min_velocity = epics_signal_r(float, prefix + "BLGSETVEL.LOPR")
-        """ Clear the motor config_signal as we need new PV for velocity."""
-        self._describe_config_funcs = ()
-        self._read_config_funcs = ()
+        # Clear the motor config signals as we need a new PV for velocity
+        for signal, format in list(self.get_readable_formats()):
+            if format == StandardReadableFormat.CONFIG_SIGNAL:
+                self.set_readable_format(signal, None)
         self.velocity = epics_signal_rw(float, prefix + "BLGSETVEL")
         for signal in [self.velocity, self.motor_egu, self.offset]:
             self.set_readable_format(
