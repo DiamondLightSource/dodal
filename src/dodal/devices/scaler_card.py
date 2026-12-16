@@ -26,9 +26,7 @@ class ScalerCardController(StandardReadable, Triggerable, Movable[float]):
 
     The scaler card is configured with an integration time and can be
     triggered to start a counting period. The counting period is complete
-    when the start-count signal returns to ``False``. Each :class:`ScalerCard`
-    using this controller registers itself, and the controller's read includes
-    the channels of every registered card.
+    when the start-count signal returns to ``False``.
     """
 
     def __init__(
@@ -38,37 +36,8 @@ class ScalerCardController(StandardReadable, Triggerable, Movable[float]):
             self.integration_time = epics_signal_rw(float, prefix + count_suffix)
 
         self.start_count = epics_signal_rw(bool, prefix + start_count_suffix)
-        # A plain list rather than Device attributes, so the cards are not
-        # re-parented under this controller
-        self._cards: list[ScalerCard] = []
+
         super().__init__(name)
-        # The cards are not children of this controller, so contribute their
-        # channels through the StandardReadable hooks rather than as readables
-        self._stage_funcs += (self.__on_stage,)
-        self._unstage_funcs += (self.__on_unstage,)
-        self._describe_funcs += (self.__on_describe,)
-        self._read_funcs += (self.__on_read,)
-        self._hints_funcs += (self.__on_hints,)
-
-    def register_card(self, card: "ScalerCard") -> None:
-        """Include the channels of a card in this controller's read."""
-        self._cards.append(card)
-
-    async def __on_stage(self) -> None:
-        await asyncio.gather(*(card.stage() for card in self._cards))
-
-    async def __on_unstage(self) -> None:
-        await asyncio.gather(*(card.unstage() for card in self._cards))
-
-    async def __on_describe(self) -> dict[str, DataKey]:
-        return await merge_gathered_dicts(card.describe() for card in self._cards)
-
-    async def __on_read(self) -> dict[str, Reading]:
-        return await merge_gathered_dicts(card.read() for card in self._cards)
-
-    def __on_hints(self) -> Iterator[Hints]:
-        for card in self._cards:
-            yield card.hints
 
     @AsyncStatus.wrap
     async def set(self, value: float):
@@ -93,7 +62,7 @@ class ScalerCard(StandardReadable, Triggerable, Movable[float], Generic[DeviceT]
     :class:`ScalerCardController` that controls the underlying scaler card. Multiple
     instances of this class can share the same controller, allowing different groups of
     scaler channels to be exposed as separate logical devices while being acquired by
-    the same physical scaler card. The card also registers itself with the
+    the same physical scaler card. The channels are also added as readables with the
     controller, so the controller exposes all channels associated with the scaler card.
     This allows the controller to represent the complete set of scaler channels, while
     each  :class:`ScalerCard` instance provides access to only its associated
@@ -112,7 +81,6 @@ class ScalerCard(StandardReadable, Triggerable, Movable[float], Generic[DeviceT]
         )
         self.controller_ref = Reference(controller)
         super().__init__(name)
-        controller.register_card(self)
 
     @AsyncStatus.wrap
     async def set(self, value: float):
