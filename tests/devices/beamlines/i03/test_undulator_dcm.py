@@ -229,8 +229,8 @@ async def test_energy_set_only_complete_when_all_statuses_are_finished(
     assert not done
 
     release_undulator.set()
-    done, _ = await asyncio.wait([status.task], timeout=0.1)
-    assert status.task in done
+    # The test timeout guards against a move that never completes.
+    await status
 
 
 async def test_when_undulator_gap_is_disabled_setting_energy_errors_and_dcm_energy_is_not_set(
