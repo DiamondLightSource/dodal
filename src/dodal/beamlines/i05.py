@@ -1,4 +1,5 @@
 from ophyd_async.epics.adcore import ADAcquireLogic
+from ophyd_async.epics.motor import Motor
 
 from dodal.beamlines.i05_shared import devices as i05_shared_devices
 from dodal.common.beamlines.beamline_utils import set_beamline as set_utils_beamline
@@ -123,3 +124,13 @@ def analyser(
 @devices.factory()
 def s6() -> SlitsWithZ:
     return SlitsWithZ(prefix=f"{PREFIX.beamline_prefix}-AL-SLITS-06:")
+
+
+@devices.factory()
+def exit_slit() -> Motor:
+    """ARPES instruments across facilities have a device called `exit_slit`. This
+    corresponds to motor `s6.ygap` for i05. If we try to reuse s6.ygap directly, it will
+    cause name conflicts with blueapi as it use the device name. We don't want to rename
+    the s6.ygap motor either via the factory, so have opted for duplication.
+    """
+    return Motor(f"{PREFIX.beamline_prefix}-AL-SLITS-06:YSIZE")

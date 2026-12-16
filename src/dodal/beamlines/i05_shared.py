@@ -1,5 +1,3 @@
-from ophyd_async.epics.motor import Motor
-
 from dodal.device_manager import DeviceManager
 from dodal.devices.beamlines.i05_shared import (
     APPLE_KNOT_EXCLUSION_ZONES,
@@ -165,13 +163,3 @@ def s3() -> SlitsWithIndividualBlades:
         y_minus="YMINUS",
         y_plus="YPLUS",
     )
-
-
-@devices.factory()
-def exit_slit() -> Motor:
-    """ARPES instruments across facilities have a device called `exit_slit`. This
-    corresponds to motor `s6.ygap` for i05. If we try to reuse s6.ygap directly, it will
-    cause name conflicts with blueapi as it use the device name. We don't want to rename
-    the s6.ygap motor either via the factory, so have opted for duplication.
-    """
-    return Motor(f"{I_PREFIX.beamline_prefix}-AL-SLITS-06:YSIZE")
