@@ -7,7 +7,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>dodal.devices.slits &#8212; dodal 3.1.2.dev8+g685e3ba56 documentation</title>
+    <title>dodal.devices.slits &#8212; dodal 3.1.2.dev9+g6163a87bb documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
 
-    <script src="../../../_static/documentation_options.js?v=40954d73"></script>
+    <script src="../../../_static/documentation_options.js?v=fdb61104"></script>
     <script src="../../../_static/doctools.js?v=9a2dae69"></script>
     <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -854,10 +854,40 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<div class="viewcode-block" id="SlitsWithZ">
+<a class="viewcode-back" href="../../../reference/generated/dodal.devices.slits.SlitsWithZ.html#dodal.devices.slits.SlitsWithZ">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SlitsWithZ</span><span class="p">(</span><span class="n">StandardReadable</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Representation of a set of slits with one motor each for X and Y axes and an</span>
+<span class="sd">    additional motor to allow movement in Z direction (i.e. along the beam).  The</span>
+<span class="sd">    position of the real motor for X or Y is used to calculate the gap size and these</span>
+<span class="sd">    two values (per dimension) are presented by EPICS as separate PVs.  The real</span>
+<span class="sd">    position of the X and Y motors are included as separate readables to match this.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">x_gap_size</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"XSIZE"</span><span class="p">,</span>
+        <span class="n">y_gap_size</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"YSIZE"</span><span class="p">,</span>
+        <span class="n">x_gap_raw</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"XGAP"</span><span class="p">,</span>
+        <span class="n">y_gap_raw</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"YGAP"</span><span class="p">,</span>
+        <span class="n">z</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"Z"</span><span class="p">,</span>
+        <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">add_children_as_readables</span><span class="p">():</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">x_gap_size</span> <span class="o">=</span> <span class="n">Motor</span><span class="p">(</span><span class="n">prefix</span> <span class="o">+</span> <span class="n">x_gap_size</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">y_gap_size</span> <span class="o">=</span> <span class="n">Motor</span><span class="p">(</span><span class="n">prefix</span> <span class="o">+</span> <span class="n">y_gap_size</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">x_gap_raw</span> <span class="o">=</span> <span class="n">Motor</span><span class="p">(</span><span class="n">prefix</span> <span class="o">+</span> <span class="n">x_gap_raw</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">y_gap_raw</span> <span class="o">=</span> <span class="n">Motor</span><span class="p">(</span><span class="n">prefix</span> <span class="o">+</span> <span class="n">y_gap_raw</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">z</span> <span class="o">=</span> <span class="n">Motor</span><span class="p">(</span><span class="n">prefix</span> <span class="o">+</span> <span class="n">z</span><span class="p">)</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span></div>
+
+
+
 <div class="viewcode-block" id="SlitsWithIndividualBlades">
 <a class="viewcode-back" href="../../../reference/generated/dodal.devices.slits.SlitsWithIndividualBlades.html#dodal.devices.slits.SlitsWithIndividualBlades">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">SlitsWithIndividualBlades</span><span class="p">(</span><span class="n">Slits</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Representation of a 4-blade set of slits. Where each X/Y slit can be controlled</span>
+<span class="w">    </span><span class="sd">"""Representation of a 4-blade set of slits where each X/Y slit can be controlled</span>
 <span class="sd">    via the individial blade or by the gap and centres.</span>
 <span class="sd">    """</span>
 

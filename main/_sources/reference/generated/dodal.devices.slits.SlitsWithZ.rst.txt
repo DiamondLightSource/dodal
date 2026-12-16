@@ -1,0 +1,40 @@
+dodal.devices.slits.SlitsWithZ
+==============================
+
+.. currentmodule:: dodal.devices.slits
+
+.. autoclass:: SlitsWithZ
+   :members:
+
+   
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      
+      
+      
+      
+   
+   
