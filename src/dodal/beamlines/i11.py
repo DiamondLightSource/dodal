@@ -35,7 +35,10 @@ from dodal.devices.eurotherm import (
     UpdatingEurothermGeneral,
 )
 from dodal.devices.fast_shutter import FastShutter
-from dodal.devices.scaler_card import ScalerCard, ScalerCardController
+from dodal.devices.scaler_card import (
+    ScalerCardChannels,
+    Struck32ChannelScalerCardController,
+)
 from dodal.devices.slits import Slits
 from dodal.devices.synchrotron import Synchrotron
 from dodal.devices.temperature_controller.mercury_itc import MercuryITC
@@ -200,22 +203,19 @@ def simple_panda() -> SimplePanda:
 
 
 @devices.factory()
-def scaler2_controller() -> ScalerCardController:
-    return ScalerCardController(
-        f"{PREFIX.beamline_prefix}-EA-COUNT-02",
-        start_count_suffix=".CNT",
-        count_suffix=".TP",
-    )
+def scaler2_controller() -> Struck32ChannelScalerCardController:
+    return Struck32ChannelScalerCardController(f"{PREFIX.beamline_prefix}-EA-COUNT-02")
 
 
 @devices.factory()
-def scaler2(scaler2_controller: ScalerCardController) -> ScalerCard:
-    prefix = f"{PREFIX.beamline_prefix}-EA-COUNT-02"
-    return ScalerCard(
+def scaler2(
+    scaler2_controller: Struck32ChannelScalerCardController,
+) -> ScalerCardChannels:
+    return ScalerCardChannels(
         channels=DeviceMap(
             {
-                "i0": epics_signal_r(float, prefix + ".S17"),
-                "ie": epics_signal_r(float, prefix + ".S18"),
+                "i0": epics_signal_r(float, scaler2_controller.prefix + ".S17"),
+                "ie": epics_signal_r(float, scaler2_controller.prefix + ".S18"),
             }
         ),
         controller=scaler2_controller,

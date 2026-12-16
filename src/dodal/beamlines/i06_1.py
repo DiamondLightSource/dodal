@@ -13,7 +13,7 @@ from dodal.devices.beamlines.i06_1.magnet.temperature_controller import (
     SuperConductingMagnetTemperatureController,
 )
 from dodal.devices.motors import XYThetaStage
-from dodal.devices.scaler_card import ScalerCard, ScalerCardController
+from dodal.devices.scaler_card import Hytec8512ScalerCardController, ScalerCardChannels
 from dodal.devices.temperature_controller import Lakeshore336
 from dodal.log import set_beamline as set_log_beamline
 from dodal.utils import BeamlinePrefix, get_beamline_name
@@ -70,20 +70,18 @@ def scmc(
 
 
 @devices.factory()
-def scaler2_controller() -> ScalerCardController:
-    return ScalerCardController(
-        f"{I_PREFIX.beamline_prefix}-DI-8512-02:",
-        start_count_suffix="STARTCOUNT",
-        count_suffix="PRESET",
-    )
+def scaler2_controller() -> Hytec8512ScalerCardController:
+    return Hytec8512ScalerCardController(f"{I_PREFIX.beamline_prefix}-DI-8512-02:")
 
 
 @devices.factory()
-def scaler2_mag(scaler2_controller: ScalerCardController):
+def scaler2_mag(
+    scaler2_controller: Hytec8512ScalerCardController,
+) -> ScalerCardChannels:
     """Magnet scaler card channels for scaler2_controller."""
     mag_prefix = f"{J_PREFIX.beamline_prefix}-EA-MAG-01:"
     current_amp_pv = f"{I_PREFIX.beamline_prefix}-DI-IAMP-04:I1C-RAW"
-    return ScalerCard(
+    return ScalerCardChannels(
         channels=DeviceMap(
             {
                 "tey": epics_signal_r(float, mag_prefix + "TEYC-RAW"),
@@ -99,10 +97,12 @@ def scaler2_mag(scaler2_controller: ScalerCardController):
 
 
 @devices.factory()
-def scaler2_ppj(scaler2_controller: ScalerCardController):
+def scaler2_ppj(
+    scaler2_controller: Hytec8512ScalerCardController,
+) -> ScalerCardChannels:
     """Patch Panel J channels for scaler2_controller."""
     prefix = f"{J_PREFIX.beamline_prefix}-EA-USER-01:"
-    return ScalerCard(
+    return ScalerCardChannels(
         channels=DeviceMap(
             {
                 "ca61sr": epics_signal_r(float, prefix + "SC1-RAW"),
