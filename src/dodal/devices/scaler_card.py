@@ -1,9 +1,6 @@
-import asyncio
-from collections.abc import Iterator
 from typing import Generic, TypeVar
 
-from bluesky.protocols import Hints, Movable, Reading, Triggerable
-from event_model import DataKey
+from bluesky.protocols import Movable, Triggerable
 from ophyd_async.core import (
     DEFAULT_TIMEOUT,
     AsyncStatus,
@@ -12,7 +9,6 @@ from ophyd_async.core import (
     StandardReadable,
     StandardReadableFormat,
     default_mock_class,
-    merge_gathered_dicts,
     wait_for_value,
 )
 from ophyd_async.epics.core import epics_signal_rw
