@@ -2,6 +2,7 @@ from ophyd_async.core import (
     StandardReadable,
     StandardReadableFormat,
     StrictEnum,
+    SubsetEnum,
 )
 from ophyd_async.epics.core import epics_signal_rw
 from ophyd_async.epics.motor import Motor
@@ -21,7 +22,7 @@ class PlaneGratingMonochromator(StandardReadable):
     def __init__(
         self,
         prefix: str,
-        grating: type[StrictEnum],
+        grating: type[StrictEnum | SubsetEnum],
         grating_pv: str = "GRATINGSELECT:SELECT",
         name: str = "",
     ) -> None:
