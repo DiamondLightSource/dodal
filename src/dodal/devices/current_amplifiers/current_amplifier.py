@@ -1,4 +1,4 @@
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 
 from bluesky.protocols import Movable, Preparable, Triggerable
 from ophyd_async.core import (
@@ -11,7 +11,7 @@ from ophyd_async.core import (
 )
 
 
-class CurrentAmp(ABC, StandardReadable, Movable[float]):
+class CurrentAmp(StandardReadable, Movable[float]):
     """Abstract base class for current amplifier devices.
 
     Provides a common interface for current amplifiers, including gain
@@ -104,7 +104,7 @@ class CurrentAmp(ABC, StandardReadable, Movable[float]):
         return True
 
 
-class CurrentAmpCounter(ABC, StandardReadable, Preparable, Triggerable):
+class CurrentAmpCounter(StandardReadable, Preparable, Triggerable):
     """Base class for current amplifier counter, it contain the minimal implementations
     required for a counter/detector to function with CurrentAmpDet.
     """

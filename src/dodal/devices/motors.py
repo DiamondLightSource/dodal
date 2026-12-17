@@ -1,6 +1,5 @@
 import asyncio
 import math
-from abc import ABC
 from math import radians
 
 from bluesky.protocols import Movable
@@ -28,7 +27,7 @@ _AZIMUTH = "AZIMUTH"
 _TILT = "TILT"
 
 
-class Stage(StandardReadable, ABC):
+class Stage(StandardReadable):
     """For these devices, the following co-ordinates are typical but not enforced:
     - z is tangential to the electrons (as they orbit inside the synchrotron);
           the x-rays are generated in that tangential direction: But z is defined by the electrons.

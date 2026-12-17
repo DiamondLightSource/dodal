@@ -1,4 +1,4 @@
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from dataclasses import dataclass
 from typing import ClassVar, Generic, TypeAlias, TypeVar
 
@@ -54,7 +54,6 @@ class ElectronAnalyserPVConfig:
 
 
 class AbstractAnalyserDriverIO(
-    ABC,
     StandardReadable,
     ADBaseIO,
     Movable[TBaseRegion],

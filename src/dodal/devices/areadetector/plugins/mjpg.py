@@ -1,4 +1,4 @@
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from io import BytesIO
 from pathlib import Path
 
@@ -21,7 +21,7 @@ async def asyncio_save_image(image: Image.Image, path: str):
         await fh.write(buffer.getbuffer())
 
 
-class MJPG(StandardReadable, Triggerable, ABC):
+class MJPG(StandardReadable, Triggerable):
     """The MJPG areadetector plugin creates an MJPG video stream of the camera's output.
 
     This devices uses that stream to grab images. When it is triggered it will send the
