@@ -30,3 +30,9 @@ class ValveState(StrictEnum):
     OPENING = "Opening"
     CLOSED = "Closed"
     CLOSING = "Closing"
+
+
+class ImageType(StrictEnum):
+    DARK = "dark"
+    FLAT = "flat"
+    PROJECTION = "projection"
