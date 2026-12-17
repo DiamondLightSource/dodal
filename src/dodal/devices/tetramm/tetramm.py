@@ -70,7 +70,7 @@ class TetrammDriver(NDArrayBaseIO):
     range = A[SignalRW[TetrammRange], PvSuffix.rbv("Range")]
     sample_time: A[SignalR[float], PvSuffix("SampleTime_RBV")]
     values_per_reading: A[SignalRW[int], PvSuffix.rbv("ValuesPerRead")]
-    averaging_time: A[SignalRW[float], PvSuffix.rbv("AveragingTime")]
+    count_time: A[SignalRW[float], PvSuffix.rbv("AveragingTime")]
     to_average: A[SignalR[int], PvSuffix("NumAverage_RBV")]
     averaged: A[SignalR[int], PvSuffix("NumAveraged_RBV")]
     overflows: A[SignalR[int], PvSuffix("RingOverflows")]
@@ -119,7 +119,7 @@ class TetrammTriggerLogic(DetectorTriggerLogic):
                 f"{minimum_values_per_reading * sample_time}s, asked to set it to {exposure}s"
             )
 
-        await self.driver.averaging_time.set(samples * sample_time)
+        await self.driver.count_time.set(samples * sample_time)
 
 
 class TetrammArmLogic(DetectorAcquireLogic):
@@ -205,7 +205,7 @@ class TetrammDetector(StandardDetector):
         # configuration signals
         self.add_config_signals(
             self.driver.values_per_reading,
-            self.driver.averaging_time,
+            self.driver.count_time,
             self.driver.sample_time,
         )
 
