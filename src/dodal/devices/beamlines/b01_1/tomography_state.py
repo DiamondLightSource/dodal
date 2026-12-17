@@ -10,7 +10,7 @@ from dodal.devices.motors import XThetaStage
 
 
 class TomographyState(Device, Movable[ImageType]):
-    """Moves the rig into the configuration for taking each type of image.
+    """Moves the rig into the configuration for acquiring each type of image.
 
     Darks: sample out, tomography flip mirror out.
     Flats: sample out, tomography flip mirror in.
@@ -18,8 +18,7 @@ class TomographyState(Device, Movable[ImageType]):
     The spectroscopy flip mirror is always out.
 
     The sample's "in" and "out" positions are stage x positions in mm, set on
-    the sample_in_h and sample_out_h signals. They start as NaN (0 is a real
-    position), and moving to an image type whose position is unset raises.
+    the sample_in_h and sample_out_h signals.
 
     Attributes:
         sample_in_h (SignalRW[float]): Stage x position with the sample in the beam.

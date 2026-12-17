@@ -33,8 +33,6 @@ class ValveState(StrictEnum):
 
 
 class ImageType(StrictEnum):
-    """Type of images, so the reconstruction workflow can tell them apart."""
-
     DARK = "dark"
     FLAT = "flat"
     PROJECTION = "projection"
