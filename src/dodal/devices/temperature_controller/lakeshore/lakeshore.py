@@ -1,11 +1,9 @@
 from asyncio import gather
 
-from bluesky.protocols import Movable, Reading
-from event_model import DataKey
+from bluesky.protocols import Movable
 from ophyd_async.core import (
     AsyncStatus,
     SignalDatatypeT,
-    SignalRW,
     StandardReadable,
     StandardReadableFormat,
     StrictEnum,
@@ -90,12 +88,6 @@ class Lakeshore(LakeshoreBaseIO, StandardReadable, Movable[float]):
             self._control_channel, StandardReadableFormat.CONFIG_SIGNAL
         )
         self._set_config_channel(control_channel)
-        # user_setpoint is already a CHILD for read(), so the active channel's
-        # one is added to the configuration through the hooks instead
-        # See https://github.com/DiamondLightSource/dodal/issues/2333 for discussion on
-        # why the user_setpoint is different
-        self._describe_configuration_funcs += (self.__on_describe_configuration,)
-        self._read_configuration_funcs += (self.__on_read_configuration,)
 
     def _set_config_channel(self, control_channel: int) -> None:
         """Make only the given channel's PID and heater signals configuration."""
@@ -112,17 +104,6 @@ class Lakeshore(LakeshoreBaseIO, StandardReadable, Movable[float]):
                 signals.heater_output_range,
             ]:
                 self.set_readable_format(signal, format)
-
-    async def _active_user_setpoint(self) -> SignalRW:
-        return self.control_channels[
-            await self._control_channel.get_value()
-        ].user_setpoint
-
-    async def __on_describe_configuration(self) -> dict[str, DataKey]:
-        return await (await self._active_user_setpoint()).describe()
-
-    async def __on_read_configuration(self) -> dict[str, Reading]:
-        return await (await self._active_user_setpoint()).read()
 
     @AsyncStatus.wrap
     async def set(self, value: float) -> None:
