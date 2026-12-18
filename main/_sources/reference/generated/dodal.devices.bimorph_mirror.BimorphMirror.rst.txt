@@ -21,7 +21,10 @@ dodal.devices.bimorph\_mirror.BimorphMirror
       
       
       
+      
+      
       ~BimorphMirror.set
+      
       
       
       

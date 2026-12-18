@@ -19,12 +19,15 @@ dodal.devices.beamlines.b01\_1.flip\_mirror.FlipMirror
       
       
       
+      
       ~FlipMirror.locate
       
       
       
       
+      
       ~FlipMirror.set
+      
       
       
       

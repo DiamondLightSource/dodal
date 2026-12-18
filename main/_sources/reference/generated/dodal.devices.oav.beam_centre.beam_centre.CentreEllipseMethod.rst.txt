@@ -23,6 +23,9 @@ dodal.devices.oav.beam\_centre.beam\_centre.CentreEllipseMethod
       
       
       
+      
+      
+      
       ~CentreEllipseMethod.trigger
       
       

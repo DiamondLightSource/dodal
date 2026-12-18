@@ -19,12 +19,15 @@ dodal.devices.common\_mirror.XYZSwitchingMirror
       
       
       
+      
       ~XYZSwitchingMirror.locate
       
       
       
       
+      
       ~XYZSwitchingMirror.set
+      
       
       
       

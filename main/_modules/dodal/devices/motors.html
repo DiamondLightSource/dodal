@@ -7,7 +7,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>dodal.devices.motors &#8212; dodal 3.1.2.dev10+gbe1916169 documentation</title>
+    <title>dodal.devices.motors &#8212; dodal 3.1.2.dev11+ga44ebec4e documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
 
-    <script src="../../../_static/documentation_options.js?v=b15640cd"></script>
+    <script src="../../../_static/documentation_options.js?v=f9bbd12d"></script>
     <script src="../../../_static/doctools.js?v=9a2dae69"></script>
     <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -810,7 +810,6 @@ window.runMermaid = runMermaid;</script>
   <h1>Source code for dodal.devices.motors</h1><div class="highlight"><pre>
 <span></span><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ABC</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">radians</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">bluesky.protocols</span><span class="w"> </span><span class="kn">import</span> <span class="n">Movable</span>
@@ -840,7 +839,7 @@ window.runMermaid = runMermaid;</script>
 
 <div class="viewcode-block" id="Stage">
 <a class="viewcode-back" href="../../../reference/generated/dodal.devices.motors.Stage.html#dodal.devices.motors.Stage">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">Stage</span><span class="p">(</span><span class="n">StandardReadable</span><span class="p">,</span> <span class="n">ABC</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Stage</span><span class="p">(</span><span class="n">StandardReadable</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""For these devices, the following co-ordinates are typical but not enforced:</span>
 <span class="sd">    - z is tangential to the electrons (as they orbit inside the synchrotron);</span>
 <span class="sd">          the x-rays are generated in that tangential direction: But z is defined by the electrons.</span>

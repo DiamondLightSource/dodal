@@ -23,7 +23,10 @@ dodal.devices.electron\_analyser.mbs.EntranceSlitInformationDevice
       
       
       
+      
+      
       ~EntranceSlitInformationDevice.set
+      
       
       
       

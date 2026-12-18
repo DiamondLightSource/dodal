@@ -21,7 +21,10 @@ dodal.devices.temperature\_controller.BaseTemperatureSensor
       
       
       
+      
+      
       ~BaseTemperatureSensor.set_name
+      
       
       
       

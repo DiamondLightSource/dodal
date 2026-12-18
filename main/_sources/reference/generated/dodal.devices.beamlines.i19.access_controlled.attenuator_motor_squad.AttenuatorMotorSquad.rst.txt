@@ -21,7 +21,10 @@ dodal.devices.beamlines.i19.access\_controlled.attenuator\_motor\_squad.Attenuat
       
       
       
+      
+      
       ~AttenuatorMotorSquad.set
+      
       
       
       

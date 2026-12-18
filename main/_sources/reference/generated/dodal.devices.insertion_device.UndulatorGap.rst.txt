@@ -22,7 +22,9 @@ dodal.devices.insertion\_device.UndulatorGap
       
       
       
+      
       ~UndulatorGap.get_timeout
+      
       
       
       
@@ -54,9 +56,6 @@ dodal.devices.insertion\_device.UndulatorGap
       ~UndulatorGap.logic
       
       
-      
-      
-      ~UndulatorGap.min_velocity
       
       
       ~UndulatorGap.user_setpoint_str

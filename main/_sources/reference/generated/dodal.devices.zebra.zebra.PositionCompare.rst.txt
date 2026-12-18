@@ -19,7 +19,10 @@ dodal.devices.zebra.zebra.PositionCompare
       
       
       
+      
       ~PositionCompare.is_armed
+      
+      
       
       
       

@@ -25,6 +25,7 @@ dodal.devices.insertion\_device.InsertionDeviceEnergy
       ~InsertionDeviceEnergy.get_id_acceleration_time
       
       
+      
       ~InsertionDeviceEnergy.kickoff
       
       
@@ -33,7 +34,9 @@ dodal.devices.insertion\_device.InsertionDeviceEnergy
       
       
       
+      
       ~InsertionDeviceEnergy.set
+      
       
       
       

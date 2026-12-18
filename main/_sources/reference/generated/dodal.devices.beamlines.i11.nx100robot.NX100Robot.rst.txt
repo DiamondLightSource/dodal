@@ -22,6 +22,7 @@ dodal.devices.beamlines.i11.nx100robot.NX100Robot
       
       
       
+      
       ~NX100Robot.load_sample
       
       
@@ -36,10 +37,12 @@ dodal.devices.beamlines.i11.nx100robot.NX100Robot
       ~NX100Robot.recover
       
       
+      
       ~NX100Robot.resume
       
       
       ~NX100Robot.set
+      
       
       
       

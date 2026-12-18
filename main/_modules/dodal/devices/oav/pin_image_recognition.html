@@ -7,7 +7,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>dodal.devices.oav.pin_image_recognition &#8212; dodal 3.1.2.dev10+gbe1916169 documentation</title>
+    <title>dodal.devices.oav.pin_image_recognition &#8212; dodal 3.1.2.dev11+ga44ebec4e documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
 
-    <script src="../../../../_static/documentation_options.js?v=b15640cd"></script>
+    <script src="../../../../_static/documentation_options.js?v=f9bbd12d"></script>
     <script src="../../../../_static/doctools.js?v=9a2dae69"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -889,14 +889,14 @@ window.runMermaid = runMermaid;</script>
         <span class="bp">self</span><span class="o">.</span><span class="n">min_tip_height</span> <span class="o">=</span> <span class="n">soft_signal_rw</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"min_tip_height"</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">validity_timeout</span> <span class="o">=</span> <span class="n">soft_signal_rw</span><span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"validity_timeout"</span><span class="p">)</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">add_readables</span><span class="p">(</span>
-            <span class="p">[</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">triggered_tip</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">triggered_top_edge</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">triggered_bottom_edge</span><span class="p">,</span>
-            <span class="p">],</span>
-            <span class="nb">format</span><span class="o">=</span><span class="n">StandardReadableFormat</span><span class="o">.</span><span class="n">HINTED_SIGNAL</span><span class="p">,</span>
-        <span class="p">)</span>
+        <span class="k">for</span> <span class="n">signal</span> <span class="ow">in</span> <span class="p">[</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">triggered_tip</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">triggered_top_edge</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">triggered_bottom_edge</span><span class="p">,</span>
+        <span class="p">]:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_readable_format</span><span class="p">(</span>
+                <span class="n">signal</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="n">StandardReadableFormat</span><span class="o">.</span><span class="n">HINTED_SIGNAL</span>
+            <span class="p">)</span>
 
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
 

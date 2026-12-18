@@ -21,7 +21,10 @@ dodal.devices.zebra.zebra\_controlled\_shutter.MXZebraShutter
       
       
       
+      
+      
       ~MXZebraShutter.set
+      
       
       
       

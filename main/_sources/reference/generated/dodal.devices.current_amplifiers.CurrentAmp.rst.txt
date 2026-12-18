@@ -22,12 +22,15 @@ dodal.devices.current\_amplifiers.CurrentAmp
       
       
       
+      
       ~CurrentAmp.increase_gain
       
       
       
       
+      
       ~CurrentAmp.set
+      
       
       
       

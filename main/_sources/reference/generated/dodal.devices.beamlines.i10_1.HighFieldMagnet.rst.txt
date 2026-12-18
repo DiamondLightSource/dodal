@@ -24,11 +24,13 @@ dodal.devices.beamlines.i10\_1.HighFieldMagnet
       
       
       
+      
       ~HighFieldMagnet.kickoff
       
       
       
       ~HighFieldMagnet.prepare
+      
       
       
       

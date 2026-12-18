@@ -19,12 +19,15 @@ dodal.devices.undulator.UndulatorOrder
       
       
       
+      
       ~UndulatorOrder.locate
       
       
       
       
+      
       ~UndulatorOrder.set
+      
       
       
       

@@ -19,7 +19,10 @@ dodal.devices.areadetector.plugins.mjpg.MJPG
       
       
       
+      
       ~MJPG.post_processing
+      
+      
       
       
       

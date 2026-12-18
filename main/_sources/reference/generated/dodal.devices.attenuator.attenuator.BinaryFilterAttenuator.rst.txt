@@ -21,7 +21,10 @@ dodal.devices.attenuator.attenuator.BinaryFilterAttenuator
       
       
       
+      
+      
       ~BinaryFilterAttenuator.set
+      
       
       
       

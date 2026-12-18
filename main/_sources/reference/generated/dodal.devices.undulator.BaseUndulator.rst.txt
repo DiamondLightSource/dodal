@@ -19,12 +19,15 @@ dodal.devices.undulator.BaseUndulator
       
       
       
+      
       ~BaseUndulator.raise_if_not_enabled
       
       
       
       
+      
       ~BaseUndulator.set
+      
       
       
       

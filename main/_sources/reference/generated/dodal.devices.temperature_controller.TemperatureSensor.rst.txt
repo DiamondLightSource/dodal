@@ -21,6 +21,8 @@ dodal.devices.temperature\_controller.TemperatureSensor
       
       
       
+      
+      
       ~TemperatureSensor.set
       
       
@@ -28,6 +30,7 @@ dodal.devices.temperature\_controller.TemperatureSensor
       
       
       ~TemperatureSensor.set_name
+      
       
       
       

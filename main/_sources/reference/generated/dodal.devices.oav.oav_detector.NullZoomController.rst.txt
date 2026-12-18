@@ -21,7 +21,10 @@ dodal.devices.oav.oav\_detector.NullZoomController
       
       
       
+      
+      
       ~NullZoomController.set
+      
       
       
       

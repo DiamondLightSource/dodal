@@ -21,7 +21,10 @@ dodal.devices.beamlines.i22.dcm.DCM
       
       
       
+      
       ~DCM.read
+      
+      
       
       
       

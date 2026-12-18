@@ -21,7 +21,10 @@ dodal.devices.scaler\_card.ScalerCardController
       
       
       
+      
+      
       ~ScalerCardController.set
+      
       
       
       

@@ -19,12 +19,15 @@ dodal.devices.eurotherm.EurothermGeneral
       
       
       
+      
       ~EurothermGeneral.locate
       
       
       
       
+      
       ~EurothermGeneral.set
+      
       
       
       

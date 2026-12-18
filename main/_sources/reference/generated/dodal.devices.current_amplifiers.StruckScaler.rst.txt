@@ -19,7 +19,10 @@ dodal.devices.current\_amplifiers.StruckScaler
       
       
       
+      
       ~StruckScaler.prepare
+      
+      
       
       
       

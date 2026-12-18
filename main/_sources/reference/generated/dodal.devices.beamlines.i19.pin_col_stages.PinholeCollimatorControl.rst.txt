@@ -21,7 +21,10 @@ dodal.devices.beamlines.i19.pin\_col\_stages.PinholeCollimatorControl
       
       
       
+      
+      
       ~PinholeCollimatorControl.set
+      
       
       
       

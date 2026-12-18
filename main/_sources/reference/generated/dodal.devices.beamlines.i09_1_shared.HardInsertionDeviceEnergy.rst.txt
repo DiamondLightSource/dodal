@@ -24,7 +24,10 @@ dodal.devices.beamlines.i09\_1\_shared.HardInsertionDeviceEnergy
       
       
       
+      
+      
       ~HardInsertionDeviceEnergy.set
+      
       
       
       

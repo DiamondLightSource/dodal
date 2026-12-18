@@ -22,7 +22,10 @@ dodal.devices.current\_amplifiers.CurrentAmpDet
       
       
       
+      
       ~CurrentAmpDet.prepare
+      
+      
       
       
       

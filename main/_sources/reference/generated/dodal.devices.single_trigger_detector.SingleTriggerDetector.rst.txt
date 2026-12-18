@@ -22,6 +22,9 @@ dodal.devices.single\_trigger\_detector.SingleTriggerDetector
       
       
       
+      
+      
+      
       ~SingleTriggerDetector.stage
       
       
