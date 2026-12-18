@@ -20,11 +20,11 @@
         "./src"
     ],
     "python.analysis.typeCheckingMode": "basic",
-    "python-envs.pythonProjects": [
-        {
-            "path": ".",
-            "envManager": "ms-python.python:venv",
-            "packageManager": "ms-python.python:pip"
-        }
+    // Override pyproject addopts to drop --cov so test discovery is fast.
+    // "Run with Coverage" adds its own --cov args, so coverage still works.
+    "python.testing.pytestArgs": [
+        "-o",
+        "addopts=--tb=native --doctest-modules",
+        "tests"
     ]
 }
