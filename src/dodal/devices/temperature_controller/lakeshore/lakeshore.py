@@ -105,11 +105,6 @@ class Lakeshore(LakeshoreBaseIO, StandardReadable, Movable[float]):
                 if channel == control_channel
                 else None
             )
-            user_sp_format = (
-                StandardReadableFormat.CONFIG_SIGNAL
-                if channel == control_channel
-                else StandardReadableFormat.CHILD
-            )
             for signal in [
                 signals.p,
                 signals.i,
@@ -117,8 +112,6 @@ class Lakeshore(LakeshoreBaseIO, StandardReadable, Movable[float]):
                 signals.heater_output_range,
             ]:
                 self.set_readable_format(signal, format)
-
-            self.set_readable_format(signals.user_setpoint, user_sp_format)
 
     async def _active_user_setpoint(self) -> SignalRW:
         return self.control_channels[
