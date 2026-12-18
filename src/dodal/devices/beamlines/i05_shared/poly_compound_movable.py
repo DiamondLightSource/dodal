@@ -90,7 +90,8 @@ class PolynomialCompoundMovable(
                 self._readback_read, readback=master.logic.readback
             )
         # Expose readbacks as readables
-        self.add_readables([master.logic.readback, slave.logic.readback])
+        self.set_readable_format(master.logic.readback, StandardReadableFormat.CHILD)
+        self.set_readable_format(slave.logic.readback, StandardReadableFormat.CHILD)
         self._master_ref = Reference(master)
         self._slave_ref = Reference(slave)
         super().__init__(name=name)

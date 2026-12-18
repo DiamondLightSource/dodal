@@ -1,5 +1,5 @@
 import asyncio
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from functools import partial
 from math import isclose
 from typing import Generic, TypeVar
@@ -195,9 +195,7 @@ class MotionProgram(Device):
             self.program_number = soft_signal_r_and_setter(float, -1)[0]
 
 
-class FastGridScanCommon(
-    StandardReadable, Flyable, ABC, Preparable, Generic[ParamType]
-):
+class FastGridScanCommon(StandardReadable, Flyable, Preparable, Generic[ParamType]):
     """Device containing the minimal signals for a general fast grid scan.
 
     When the motion program is started, the goniometer will move in a snake-like grid

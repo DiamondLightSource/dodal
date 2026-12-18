@@ -1,4 +1,4 @@
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from dataclasses import dataclass
 from typing import ClassVar, Generic, TypeAlias, TypeVar
 
@@ -54,7 +54,6 @@ class ElectronAnalyserPVConfig:
 
 
 class AbstractAnalyserDriverIO(
-    ABC,
     StandardReadable,
     ADBaseIO,
     Movable[TBaseRegion],
@@ -127,7 +126,9 @@ class AbstractAnalyserDriverIO(
             self.psu_mode = epics_signal_r(psu_mode_type, prefix + self.PV_CFG.psu_mode)
 
         # This is defined in the parent class, add it as readable configuration.
-        self.add_readables([self.acquire_time], StandardReadableFormat.CONFIG_SIGNAL)
+        self.set_readable_format(
+            self.acquire_time, StandardReadableFormat.CONFIG_SIGNAL
+        )
 
         with self.add_children_as_readables(StandardReadableFormat.CONFIG_SIGNAL):
             # NOT used for setting up region data acquisition.

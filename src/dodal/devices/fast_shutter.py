@@ -161,7 +161,8 @@ class DualFastShutter(GenericFastShutter[EnumTypesT], Generic[EnumTypesT]):
                 str, initial_value=shutter2.name
             )
 
-        self.add_readables([shutter1, shutter2, selected_source])
+        for signal in [shutter1, shutter2, selected_source]:
+            self.set_readable_format(signal, StandardReadableFormat.CHILD)
 
         super().__init__(shutter1.open_state, shutter1.close_state, name)
 

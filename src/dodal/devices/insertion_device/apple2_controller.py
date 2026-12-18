@@ -109,7 +109,7 @@ class Apple2PhaseZeroStatus:
         return all(self.__dict__.values())
 
 
-class Apple2Controller(abc.ABC, StandardReadable, Generic[Apple2Type]):
+class Apple2Controller(StandardReadable, Generic[Apple2Type]):
     """Abstract base class for controlling an Apple2 undulator device.
 
     This class manages the undulator's gap and phase motors, and provides an interface

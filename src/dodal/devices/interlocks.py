@@ -1,4 +1,4 @@
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from math import isclose
 
 from ophyd_async.core import (
@@ -28,7 +28,7 @@ class PLCInterlockState(StrictEnum):
     DISARMED = "Disarmed"
 
 
-class BaseInterlock(ABC, StandardReadable):
+class BaseInterlock(StandardReadable):
     status: SignalR[float | EnumTypes]
     bl_prefix: str
 

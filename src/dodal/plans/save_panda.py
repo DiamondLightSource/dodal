@@ -9,9 +9,7 @@ from typing import cast
 
 from bluesky.run_engine import RunEngine
 from ophyd_async.core import Device, YamlSettingsProvider
-from ophyd_async.plan_stubs import (
-    store_settings,
-)
+from ophyd_async.plan_stubs import store_snapshot
 
 from dodal.beamlines import module_name_for_beamline
 
@@ -104,7 +102,7 @@ def _save_panda_to_yaml(
 ):
     def save_to_file():
         provider = YamlSettingsProvider(output_directory)
-        yield from store_settings(provider, file_name, panda)
+        yield from store_snapshot(provider, file_name, panda)
 
     run_engine(save_to_file())
 

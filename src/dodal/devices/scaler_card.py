@@ -1,4 +1,3 @@
-from collections.abc import MutableMapping
 from typing import Generic, TypeVar
 
 from bluesky.protocols import Movable, Triggerable
@@ -33,6 +32,7 @@ class ScalerCardController(StandardReadable, Triggerable, Movable[float]):
             self.integration_time = epics_signal_rw(float, prefix + count_suffix)
 
         self.start_count = epics_signal_rw(bool, prefix + start_count_suffix)
+
         super().__init__(name)
 
     @AsyncStatus.wrap
@@ -72,14 +72,8 @@ class ScalerCard(StandardReadable, Triggerable, Movable[float], Generic[DeviceT]
         with self.add_children_as_readables():
             self.channel = channels
 
-        # ophyd-async DeviceVector/DeviceMap case
-        if isinstance(channels, MutableMapping):
-            controller.add_readables(list(channels.values()))
-        else:
-            controller.add_readables([channels])
-
-        self.add_readables(
-            [controller.integration_time], StandardReadableFormat.CONFIG_SIGNAL
+        self.set_readable_format(
+            controller.integration_time, StandardReadableFormat.CONFIG_SIGNAL
         )
         self.controller_ref = Reference(controller)
         super().__init__(name)

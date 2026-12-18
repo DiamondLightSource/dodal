@@ -160,36 +160,6 @@ async def test_scaler_controller_read_configuration(
     )
 
 
-async def test_scaler_controller_read_when_used_with_channel(
-    scaler_controller: ScalerCardController, scaler1: ScalerCard
-) -> None:
-    await assert_reading(scaler_controller, {"scaler1-channel": partial_reading(0)})
-
-
-async def test_scaler_controller_read_when_used_with_multiple_channels(
-    scaler_controller: ScalerCardController,
-    scaler1: ScalerCard,
-    scaler2: ScalerCard,
-    scaler3: ScalerCard,
-    scaler4: ScalerCard,
-) -> None:
-    """Using multiple channels should add their readables to the master controller."""
-    await assert_reading(
-        scaler_controller,
-        {
-            "scaler1-channel": partial_reading(0),
-            "scaler2-channel-0": partial_reading(0),
-            "scaler2-channel-1": partial_reading(0),
-            "scaler2-channel-2": partial_reading(0),
-            "scaler3-channel-dev1": partial_reading(0),
-            "scaler3-channel-dev2": partial_reading(0),
-            "scaler3-channel-dev3": partial_reading(0),
-            "scaler4-channel-hm3amp20": partial_reading(0),
-            "scaler4-channel-sm5amp8": partial_reading(0),
-        },
-    )
-
-
 async def test_scaler_controller_set(scaler_controller: ScalerCardController) -> None:
     value = 1
     await scaler_controller.set(value)
@@ -222,7 +192,7 @@ async def test_scaler_controller_trigger_sets_counting_true_then_false(
         val = readings[scaler_controller.start_count.name]["value"]
         states.append(val)
 
-    scaler_controller.start_count.subscribe(sub)
+    scaler_controller.start_count.subscribe_reading(sub)
     await scaler_controller.trigger()
     scaler_controller.start_count.clear_sub(sub)
 

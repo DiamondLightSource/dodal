@@ -33,8 +33,8 @@ class Webcam(StandardReadable, Triggerable):
         self.directory = soft_signal_rw(str, name="directory")
         self.last_saved_path = soft_signal_rw(str, name="last_saved_path")
 
-        self.add_readables(
-            [self.last_saved_path], format=StandardReadableFormat.HINTED_SIGNAL
+        self.set_readable_format(
+            self.last_saved_path, format=StandardReadableFormat.HINTED_SIGNAL
         )
         super().__init__(name=name)
 

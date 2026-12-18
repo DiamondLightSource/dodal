@@ -77,14 +77,14 @@ class PinTipDetection(StandardReadable):
         self.min_tip_height = soft_signal_rw(int, 5, name="min_tip_height")
         self.validity_timeout = soft_signal_rw(float, 5.0, name="validity_timeout")
 
-        self.add_readables(
-            [
-                self.triggered_tip,
-                self.triggered_top_edge,
-                self.triggered_bottom_edge,
-            ],
-            format=StandardReadableFormat.HINTED_SIGNAL,
-        )
+        for signal in [
+            self.triggered_tip,
+            self.triggered_top_edge,
+            self.triggered_bottom_edge,
+        ]:
+            self.set_readable_format(
+                signal, format=StandardReadableFormat.HINTED_SIGNAL
+            )
 
         super().__init__(name=name)
 

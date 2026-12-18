@@ -1,4 +1,4 @@
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 
 from bluesky.protocols import Movable
 from ophyd_async.core import (
@@ -39,7 +39,7 @@ class ShutterState(StrictEnum):
     CLOSING = "Closing"
 
 
-class BaseHutchShutter(ABC, StandardReadable, Movable[ShutterDemand]):
+class BaseHutchShutter(StandardReadable, Movable[ShutterDemand]):
     """Device to operate the hutch shutter.
 
     Base class for HutchShutters - extended by some that do not use an interlock

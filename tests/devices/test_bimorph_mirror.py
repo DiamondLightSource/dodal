@@ -5,11 +5,12 @@ from unittest.mock import ANY, call, patch
 
 import pytest
 from ophyd_async.core import (
+    SignalRW,
     callback_on_mock_put,
     get_mock_put,
     init_devices,
     set_mock_value,
-    walk_rw_signals,
+    walk_devices,
 )
 
 from dodal.devices.bimorph_mirror import (
@@ -60,7 +61,7 @@ def mirror_with_mocked_put(mirror: BimorphMirror):
     async def start_busy_idle(*_: Any, **__: Any):
         asyncio.create_task(busy_idle())
 
-    for signal in walk_rw_signals(mirror).values():
+    for signal in walk_devices(mirror, match=SignalRW).values():
         callback_on_mock_put(signal, start_busy_idle)
 
     def callback_function(

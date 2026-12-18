@@ -199,11 +199,11 @@ class FocusingMirror(StandardReadable):
         # regardless of orientation of the mirror
         self.incident_angle = Motor(prefix + "PITCH")
 
-        self.add_readables(
-            [self.incident_angle.user_readback],
+        self.set_readable_format(
+            self.incident_angle.user_readback,
             format=StandardReadableFormat.HINTED_SIGNAL,
         )
-        self.add_readables([self.type], format=StandardReadableFormat.CONFIG_SIGNAL)
+        self.set_readable_format(self.type, format=StandardReadableFormat.CONFIG_SIGNAL)
         super().__init__(name)
 
 
