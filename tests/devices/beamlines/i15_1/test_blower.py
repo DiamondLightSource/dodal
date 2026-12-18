@@ -130,7 +130,7 @@ async def test_settle_time_is_not_awaited_when_turning_off(
 
 
 async def test_stop_sets_temperature_to_zero(blower: Blower):
-    await blower.raw_temperature.movable_logic.stop()
+    await blower.raw_temperature.logic.ensure_stopped()
     get_mock_put(blower.raw_temperature._temperature_sp).assert_called_once_with(0)
 
 
@@ -142,12 +142,14 @@ async def test_temperature_times_out_if_readback_does_not_change(blower: Blower)
 
     callback_on_mock_put(blower.raw_temperature._temperature_sp, null_callback)
 
-    with patch(
-        "dodal.devices.beamlines.i15_1.blower.TemperatureMoveLogic.TIMEOUT",
-        new=0.01,
+    with (
+        patch(
+            "dodal.devices.beamlines.i15_1.blower.TemperatureMoveLogic.TIMEOUT",
+            new=0.01,
+        ),
+        pytest.raises(TimeoutError),
     ):
-        with pytest.raises(TimeoutError):
-            await blower.temperature.set(100)
+        await blower.temperature.set(100)
 
 
 async def test_calibrated_blower_sets_raw_temperature_based_on_calibration(

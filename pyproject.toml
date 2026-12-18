@@ -1,12 +1,11 @@
 [build-system]
-requires = ["setuptools>=64", "setuptools_scm[toml]>=8"]
+requires = ["setuptools>=77.0.3", "setuptools_scm[toml]>=8"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "dls-dodal"
 classifiers = [
-    "Development Status :: 3 - Alpha",
-    "License :: OSI Approved :: Apache Software License",
+    "Development Status :: 5 - Production/Stable",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -16,7 +15,7 @@ description = "Ophyd devices and other utils that could be used across DLS beaml
 dependencies = [
     "click",
     "ophyd",
-    "ophyd-async[ca,pva]>=0.21.3",
+    "ophyd-async[ca,pva]==0.23.0",
     "bluesky>=1.14.5",
     "pyepics",
     "pillow",
@@ -30,14 +29,14 @@ dependencies = [
     "aiohttp",
     "redis",
     "scanspec>=0.7.3",
-    "pyzmq==27.1.0",
+    "pyzmq==27.3.0",
     "deepdiff",
     "daq-config-server @ git+https://github.com/DiamondLightSource/daq-config-server@xtal_bluesky_142_temp_calibrations",     # For getting Configuration settings.
-    "mysql-connector-python == 9.5.0", # Can unpin once https://github.com/DiamondLightSource/ispyb-api/pull/244 is merged and released
 ]
 
 dynamic = ["version"]
-license.file = "LICENSE"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 readme = "README.md"
 requires-python = ">=3.11"
 
@@ -48,10 +47,8 @@ dev = [
     "import-linter",
     "ispyb",
     "mypy",
-    # Commented out due to dependency version conflict with pydantic 1.x
-    # "copier",
     "myst-parser",
-    "ophyd_async[sim]>=0.20.1",
+    "ophyd_async[sim]>=0.21.5",
     "pre-commit",
     "psutil",
     "pydata-sphinx-theme>=0.12",
@@ -69,11 +66,12 @@ dev = [
     "sphinxcontrib-mermaid",
     "sphinx-design",
     "sphinx-autodoc-typehints",
-    "tox-uv",
+    "tox-uv-bare",
     "types-requests",
     "types-mock",
     "types-PyYAML",
     "types-aiofiles",
+    "myst-nb>=1.4.0",
 ]
 
 [project.scripts]
@@ -105,6 +103,10 @@ where = ["src"]
 [tool.setuptools.package-data]
 dodal = ["*.txt"]
 
+[tool.uv]
+# Minimum uv to fix eMudhra CA cert incident (see discuss.python.org/t/109576)
+required-version = ">=0.13.5"
+
 [tool.setuptools_scm]
 version_file = "src/dodal/_version.py"
 
@@ -135,9 +137,11 @@ filterwarnings = [
     # Ignore deprecation warnings about TriggerableCommand until https://github.com/bluesky/ophyd-async/issues/1292
     # addressed
     "ignore:epics_signal_x is deprecated, use epics_triggerable_command instead:DeprecationWarning",
+    "ignore:Setting the shape on a NumPy array:DeprecationWarning:epicscorelibs.ca.dbr", # https://github.com/epics-base/epicscorelibs/issues/57
 ]
 # Doctest python code in docs, python code in src docstrings, test functions in tests
 testpaths = "docs src tests system_tests"
+asyncio_default_fixture_loop_scope = "function"
 
 [tool.coverage.report]
 exclude_also = [
@@ -162,6 +166,13 @@ env_list = ["pre-commit", "type-checking", "tests", "docs"]
 [tool.tox.env_run_base]
 # Pass all environment variables to the test environments
 passenv = ["*"]
+allowlist_externals = [
+    "pyright",
+    "pytest",
+    "pre-commit",
+    "sphinx-build",
+    "sphinx-autobuild",
+]
 
 [tool.tox.env.pre-commit]
 description = "Run pre-commit on all files"

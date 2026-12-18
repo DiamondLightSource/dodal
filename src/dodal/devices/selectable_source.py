@@ -69,7 +69,8 @@ class DualEnergySource(StandardReadable):
             self.source2_name, _ = soft_signal_r_and_setter(
                 str, initial_value=source2.name
             )
-        self.add_readables([selected_source, source1, source2])
+        for signal in [selected_source, source1, source2]:
+            self.set_readable_format(signal, StandardReadableFormat.CHILD)
 
         super().__init__(name)
 

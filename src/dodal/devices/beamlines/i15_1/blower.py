@@ -30,6 +30,7 @@ from ophyd_async.epics.core import epics_signal_r, epics_signal_rw
 
 from dodal.common.enums import ValveState
 from dodal.devices.beamlines.i15_1.safe_or_beam_positioner import SafeOrBeamPositioner
+from dodal.log import LOGGER
 
 
 @dataclass
@@ -42,7 +43,7 @@ class TemperatureMoveLogic(MovableLogic[float]):
     # to make sure it's accurate, for now an hour is fine
     TIMEOUT = 60 * 60
 
-    async def stop(self):
+    async def ensure_stopped(self):
         await self.setpoint.set(0)
 
     async def move(self, new_position: float, timeout: TimeoutCalculator) -> None:
@@ -63,7 +64,11 @@ class TemperatureMoveLogic(MovableLogic[float]):
                 lambda v: math.isclose(v, new_position, abs_tol=rbv_tolerance),
                 timeout=self.TIMEOUT,
             )
-            await asyncio.sleep(await self.settle_time_s.get_value())
+            settle_time = self.settle_time_s.get_value()
+            LOGGER.info(
+                f"Temp setpoint {self.readback} reached, waiting settle time {settle_time}"
+            )
+            await asyncio.sleep(await settle_time)
 
 
 class Temperature(StandardReadable, StandardMovable[float]):
@@ -86,7 +91,7 @@ class Temperature(StandardReadable, StandardMovable[float]):
         super().__init__()
 
     @cached_property
-    def movable_logic(self) -> MovableLogic:
+    def logic(self) -> MovableLogic:
         return TemperatureMoveLogic(
             setpoint=self._temperature_sp,
             readback=self._temperature_rbv,

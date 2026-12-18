@@ -1,12 +1,19 @@
 from functools import cache
 from pathlib import Path
 
-from ophyd_async.core import PathProvider, StaticPathProvider, UUIDFilenameProvider
+from ophyd_async.core import (
+    DeviceMap,
+    PathProvider,
+    StaticPathProvider,
+    UUIDFilenameProvider,
+)
 from ophyd_async.epics.adcore import ADWriterFactory
+from ophyd_async.epics.core import epics_signal_r
 from ophyd_async.fastcs.panda import HDFPanda
 
 from dodal.common.beamlines.beamline_utils import set_beamline as set_utils_beamline
 from dodal.common.beamlines.device_helpers import DET_SUFFIX
+from dodal.common.enums import OpenCloseUpper
 from dodal.device_manager import DeviceManager
 from dodal.devices.beamlines.i11.cyberstar_blower import (
     AutotunedCyberstarBlower,
@@ -17,16 +24,21 @@ from dodal.devices.beamlines.i11.diff_stages import (
     DiffractometerBase,
     DiffractometerStage,
 )
+from dodal.devices.beamlines.i11.fastcs_mythen import FastCSMythen3
 from dodal.devices.beamlines.i11.mythen import Mythen3
 from dodal.devices.beamlines.i11.nx100robot import NX100Robot
+from dodal.devices.beamlines.i11.simple_panda import SimplePanda
 from dodal.devices.beamlines.i11.spinner import Spinner
 from dodal.devices.cryostream import OxfordCryoStream
 from dodal.devices.eurotherm import (
     EurothermGeneral,
     UpdatingEurothermGeneral,
 )
+from dodal.devices.fast_shutter import FastShutter
+from dodal.devices.scaler_card import ScalerCard, ScalerCardController
 from dodal.devices.slits import Slits
 from dodal.devices.synchrotron import Synchrotron
+from dodal.devices.temperature_controller.mercury_itc import MercuryITC
 from dodal.log import set_beamline as set_log_beamline
 from dodal.utils import BeamlinePrefix, get_beamline_name
 
@@ -55,6 +67,15 @@ def mythen3(path_provider: PathProvider) -> Mythen3:
             path_provider=path_provider, writer_suffix="HDF:"
         ),
         drv_suffix=DET_SUFFIX,
+    )
+
+
+@devices.factory()
+def fastcs_mythen3(path_provider: PathProvider) -> FastCSMythen3:
+    """FastCS Mythen3 Detector."""
+    return FastCSMythen3(
+        prefix=f"{PREFIX.beamline_prefix}-MYTHEN:",
+        path_provider=path_provider,
     )
 
 
@@ -156,4 +177,46 @@ def panda(path_provider: PathProvider) -> HDFPanda:
     return HDFPanda(
         prefix=f"{PREFIX.beamline_prefix}-EA-PANDA-01:",
         path_provider=path_provider,
+    )
+
+
+@devices.factory()
+def mercury_itc() -> MercuryITC:
+    return MercuryITC(f"{PREFIX.beamline_prefix}-EA-MERC-01:")
+
+
+@devices.factory()
+def fast_shutter() -> FastShutter[OpenCloseUpper]:
+    return FastShutter[OpenCloseUpper](
+        f"{PREFIX.beamline_prefix}-EA-SHTR-01:SHUTTER",
+        open_state=OpenCloseUpper.OPEN,
+        close_state=OpenCloseUpper.CLOSE,
+    )
+
+
+@devices.factory()
+def simple_panda() -> SimplePanda:
+    return SimplePanda(f"{PREFIX.beamline_prefix}-EA-PANDA-01:")
+
+
+@devices.factory()
+def scaler2_controller() -> ScalerCardController:
+    return ScalerCardController(
+        f"{PREFIX.beamline_prefix}-EA-COUNT-02",
+        start_count_suffix=".CNT",
+        count_suffix=".TP",
+    )
+
+
+@devices.factory()
+def scaler2(scaler2_controller: ScalerCardController) -> ScalerCard:
+    prefix = f"{PREFIX.beamline_prefix}-EA-COUNT-02"
+    return ScalerCard(
+        channels=DeviceMap(
+            {
+                "i0": epics_signal_r(float, prefix + ".S17"),
+                "ie": epics_signal_r(float, prefix + ".S18"),
+            }
+        ),
+        controller=scaler2_controller,
     )

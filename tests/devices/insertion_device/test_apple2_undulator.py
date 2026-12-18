@@ -93,7 +93,7 @@ async def test_given_gate_never_closes_then_setting_gaps_times_out(
         mock_id_gap.user_setpoint,
         lambda *_, **__: set_mock_value(mock_id_gap.gate, UndulatorGateStatus.OPEN),
     )
-    mock_id_gap.movable_logic.calculate_timeout = AsyncMock(return_value=0.002)
+    mock_id_gap.logic.calculate_timeout = AsyncMock(return_value=0.002)
 
     with pytest.raises(TimeoutError):
         await mock_id_gap.set(2)
@@ -171,6 +171,7 @@ async def test_gap_read_config(mock_id_gap: UndulatorGap):
 async def test_gap_prepare_velocity_min_limit_error(mock_id_gap: UndulatorGap):
     set_mock_value(mock_id_gap.max_velocity, 20)
     set_mock_value(mock_id_gap.min_velocity, 11)
+    await mock_id_gap.stage()
     with pytest.raises(ValueError):
         fly_info = FlyMotorInfo(start_position=25, end_position=35, time_for_move=1)
         await mock_id_gap.prepare(fly_info)
@@ -181,6 +182,7 @@ async def test_gap_prepare_success(mock_id_gap: UndulatorGap):
     set_mock_value(mock_id_gap.min_velocity, 1)
     set_mock_value(mock_id_gap.acceleration_time, 0.5)
     fly_info = FlyMotorInfo(start_position=25, end_position=35, time_for_move=1)
+    await mock_id_gap.stage()
     await mock_id_gap.prepare(fly_info)
     get_mock_put(mock_id_gap.user_setpoint_str).assert_awaited_once_with(
         str(fly_info.ramp_up_start_pos(0.5))

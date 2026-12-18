@@ -64,7 +64,8 @@ class HardInsertionDeviceEnergy(StandardReadable, Movable[float]):
         self._gap_to_energy_func = gap_to_energy_func
         self._energy_to_gap_func = energy_to_gap_func
 
-        self.add_readables([undulator_order, undulator.current_gap])
+        for signal in [undulator_order, undulator.current_gap]:
+            self.set_readable_format(signal, StandardReadableFormat.CHILD)
         with self.add_children_as_readables(StandardReadableFormat.HINTED_SIGNAL):
             self.energy_demand = soft_signal_rw(float)
             self.energy = derived_signal_rw(
@@ -128,7 +129,8 @@ class HardEnergy(StandardReadable, Locatable[float]):
         """
         self._dcm_ref = Reference(dcm)
         self._undulator_energy_ref = Reference(undulator_energy)
-        self.add_readables([undulator_energy, dcm.energy_in_keV])
+        for signal in [undulator_energy, dcm.energy_in_keV]:
+            self.set_readable_format(signal, StandardReadableFormat.CHILD)
         super().__init__(name=name)
 
     @AsyncStatus.wrap

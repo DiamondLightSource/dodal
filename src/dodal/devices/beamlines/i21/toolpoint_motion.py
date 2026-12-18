@@ -9,6 +9,7 @@ from ophyd_async.core import (
     Reference,
     SignalRW,
     StandardReadable,
+    StandardReadableFormat,
     derived_signal_rw,
 )
 
@@ -106,7 +107,7 @@ class ToolPointMotion(
         with self.add_children_as_readables():
             self.u, self.v, self.w = self._create_uvws()
 
-        self.add_readables([smp])
+        self.set_readable_format(smp, StandardReadableFormat.CHILD)
 
         super().__init__(name=name)
 

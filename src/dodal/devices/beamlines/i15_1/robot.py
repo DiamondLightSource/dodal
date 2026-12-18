@@ -62,6 +62,10 @@ class ErrorCodes(IntEnum):
     OK = 0
 
 
+class RobotError(Exception):
+    """Raised when a robot operation fails and the robot reports an error."""
+
+
 class ProgramRunning(StrictEnum):
     NO_PROGRAM_RUNNING = "No Program Running"
     PROGRAM_RUNNING = "Program Running"
@@ -97,6 +101,15 @@ class MockRobot(DeviceMock["Robot"]):
             partial(set_program, ProgramNames.SPINNER.value),
         )
 
+        callback_on_mock_put(
+            device._spinner_on,  # noqa: SLF001
+            lambda *_, **__: set_mock_value(device._spinner_rbv, SpinnerState.ON),  # noqa: SLF001
+        )
+        callback_on_mock_put(
+            device._spinner_off,  # noqa: SLF001
+            lambda *_, **__: set_mock_value(device._spinner_rbv, SpinnerState.OFF),  # noqa: SLF001
+        )
+
         def program_running(*_, **__):
             async def _program_running():
                 set_mock_value(device.program_running, ProgramRunning.PROGRAM_RUNNING)
@@ -113,8 +126,9 @@ class MockRobot(DeviceMock["Robot"]):
         callback_on_mock_put(device.beam_place, program_running)
         callback_on_mock_put(device.beam_pick, program_running)
 
-        callback_on_mock_put(device._spinner_off, program_running)  # noqa: SLF001
-        callback_on_mock_put(device._spinner_on, program_running)  # noqa: SLF001
+        # Re-add once https://jira.diamond.ac.uk/browse/I15_1-1698 is done
+        # callback_on_mock_put(device._spinner_off, program_running)  # noqa: SLF001
+        # callback_on_mock_put(device._spinner_on, program_running)  # noqa: SLF001
 
 
 @default_mock_class(MockRobot)
@@ -122,7 +136,7 @@ class Robot(StandardReadable, Movable[SampleLocation]):
     """The sample changing robot."""
 
     # How long to wait for the robot
-    PROGRAM_LOADED_TIMEOUT = 1.0
+    PROGRAM_LOADED_TIMEOUT = 5.0
     PROGRAM_STARTED_RUNNING_TIMEOUT = 10.0
     PROGRAM_COMPLETED_TIMEOUT = 60.0
 
@@ -153,6 +167,7 @@ class Robot(StandardReadable, Movable[SampleLocation]):
         self.program_err_message = epics_signal_r(str, f"{robot_prefix}RUN_ERR_MSG")
 
         self.run_err_code = epics_signal_r(float, f"{robot_prefix}RUN_ERR_CODE")
+
         self.controller_err_code = epics_signal_r(float, f"{robot_prefix}CNTL_ERR_CODE")
 
         self.program_line = epics_signal_r(
@@ -187,6 +202,7 @@ class Robot(StandardReadable, Movable[SampleLocation]):
             ProgramRunning.PROGRAM_RUNNING,
             timeout=self.PROGRAM_STARTED_RUNNING_TIMEOUT,
         )
+
         await wait_for_value(
             self.program_running,
             ProgramRunning.NO_PROGRAM_RUNNING,
@@ -284,7 +300,13 @@ class Robot(StandardReadable, Movable[SampleLocation]):
             self._spinner_off if new_state == SpinnerState.OFF else self._spinner_on
         )
 
-        await self._trigger_program_and_wait_for_complete(signal_to_set)
+        # Can't wait for program_on PV as the spinner program is too quick.
+        # See https://jira.diamond.ac.uk/browse/I15_1-1698
+        await signal_to_set.trigger()
+
+        await wait_for_value(
+            self._spinner_rbv, new_state, self.PROGRAM_COMPLETED_TIMEOUT
+        )
 
     def _get_spinner_state(self, rbv: SpinnerState) -> SpinnerState:
         # This function is needed so that the derived signal picks up the type hints
@@ -298,10 +320,42 @@ class Robot(StandardReadable, Movable[SampleLocation]):
         If the a sample load is requested and there is already a sample loaded then
         perform an unload first.
 
+        Also adds any hardware errors from the robot onto excpetions that are produced.
+
         Args:
             value (SampleLocation): the sample location to load to or
                                     SAMPLE_LOCATION_EMPTY to unload
         """
+        try:
+            await self._do_set(value)
+        except Exception as e:
+            robot_errors = await self._get_robot_errors()
+            if robot_errors:
+                raise RobotError(f"{e} ({robot_errors})") from e
+            raise
+
+    async def _get_robot_errors(self) -> str:
+        """Get a description of any controller or command errors the robot is
+        reporting, or an empty string if there are none.
+        """
+        controller_err_code = await self.controller_err_code.get_value()
+        command_err_code = await self.run_err_code.get_value()
+
+        controller_err_message = await self.controller_err_message.get_value()
+        command_err_message = await self.program_err_message.get_value()
+
+        errors = []
+        if int(controller_err_code) != ErrorCodes.OK:
+            errors.append(
+                f"Controller error {int(controller_err_code)}: {controller_err_message}"
+            )
+        if int(command_err_code) != ErrorCodes.OK:
+            errors.append(
+                f"Command error {int(command_err_code)}: {command_err_message}"
+            )
+        return ", ".join(errors)
+
+    async def _do_set(self, value: SampleLocation):
         if value == SAMPLE_LOCATION_EMPTY:
             await self._unload()
         else:

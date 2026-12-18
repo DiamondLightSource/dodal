@@ -18,7 +18,7 @@ from dodal.devices.movable import MovableWithToleranceLogic
 class PiezoElectricMovableLogic(MovableWithToleranceLogic):
     motor_stop: SignalW[int]
 
-    async def stop(self) -> None:
+    async def ensure_stopped(self) -> None:
         await self.motor_stop.set(1)
 
 
@@ -40,7 +40,7 @@ class PiezoElectricMotor(StandardMovable[float], StandardReadable):
         super().__init__(name=name)
 
     @cached_property
-    def movable_logic(self) -> PiezoElectricMovableLogic:
+    def logic(self) -> PiezoElectricMovableLogic:
         return PiezoElectricMovableLogic(
             readback=self.user_readback,
             setpoint=self.user_setpoint,

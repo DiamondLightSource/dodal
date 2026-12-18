@@ -33,6 +33,7 @@ from dodal.devices.beamlines.i19.diffractometer import FourCircleDiffractometer
 from dodal.devices.beamlines.i19.pin_col_stages import PinholeCollimatorControl
 from dodal.devices.cryostream import OxfordCryoStream
 from dodal.devices.motors import XYZPhiStage
+from dodal.devices.oav.beam_centre.centroid_from_epics import CentroidFromEpics
 from dodal.devices.synchrotron import Synchrotron
 from dodal.devices.zebra.zebra import Zebra
 from dodal.devices.zebra.zebra_constants_mapping import (
@@ -61,6 +62,10 @@ I19_2_ZEBRA_MAPPING = ZebraMapping(
 SHARED_CONFIG_PATH = "/dls_sw/i19-1/software/i19-acquisition/i19-shared"
 MIRROR_ENERGY_FILE_PATH = f"{SHARED_CONFIG_PATH}/json/MirrorEnergyRanges.json"
 
+DAQ_CONFIGURATION_PATH = "/dls_sw/i19-2/software/daq_configuration"
+BEAMLINE_PARAMETERS_PATH = f"{DAQ_CONFIGURATION_PATH}/domain/beamline.parameters"
+HFM_LUT = f"{DAQ_CONFIGURATION_PATH}/lookup/hfm_nudge_to_position.txt"
+VFM_LUT = f"{DAQ_CONFIGURATION_PATH}/lookup/vfm_nudge_to_position.txt"
 
 devices = DeviceManager()
 
@@ -100,8 +105,18 @@ def backlight() -> BacklightPosition:
 
 
 @devices.factory()
-def beamstop() -> BeamStop:
-    return BeamStop(prefix=f"{PREFIX.beamline_prefix}-OP-ABSB-02:")
+def beamstop(config_client: ConfigClient) -> BeamStop:
+    return BeamStop(
+        prefix=f"{PREFIX.beamline_prefix}-OP-ABSB-02:",
+        hutch=HutchState.EH2,
+        beamline_parameters=BEAMLINE_PARAMETERS_PATH,
+        config_client=config_client,
+    )
+
+
+@devices.factory()
+def beam_centre_from_epics() -> CentroidFromEpics:
+    return CentroidFromEpics(f"{PREFIX.beamline_prefix}-EA-CAM-01:")
 
 
 @devices.factory()
@@ -176,20 +191,24 @@ def zebra() -> Zebra:
 
 
 @devices.factory()
-def hfm_piezo() -> AccessControlledPiezoActuator:
+def hfm_piezo(config_client: ConfigClient) -> AccessControlledPiezoActuator:
     return AccessControlledPiezoActuator(
         prefix=f"{PREFIX.beamline_prefix}-OP-HFM-01:",
         mirror_type=FocusingMirrorName.HFM,
         hutch=HutchState.EH2,
+        voltage_to_position_lut=HFM_LUT,
+        config_client=config_client,
         instrument_session=I19_2_COMMISSIONING_INSTR_SESSION,
     )
 
 
 @devices.factory()
-def vfm_piezo() -> AccessControlledPiezoActuator:
+def vfm_piezo(config_client: ConfigClient) -> AccessControlledPiezoActuator:
     return AccessControlledPiezoActuator(
         prefix=f"{PREFIX.beamline_prefix}-OP-VFM-01:",
         mirror_type=FocusingMirrorName.VFM,
         hutch=HutchState.EH2,
+        voltage_to_position_lut=VFM_LUT,
+        config_client=config_client,
         instrument_session=I19_2_COMMISSIONING_INSTR_SESSION,
     )

@@ -13,6 +13,7 @@ from dodal.devices.beamlines.i15_1.robot import (
     SAMPLE_LOCATION_EMPTY,
     ProgramRunning,
     Robot,
+    RobotError,
     SampleLocation,
     SpinnerState,
 )
@@ -159,12 +160,22 @@ async def test_given_loaded_from_a_position_then_unload_moves_to_position(
     assert await robot.pos_sel.get_value() == 2
 
 
-async def test_given_spinner_started_then_can_read_spinner_state(
-    robot: Robot,
+@pytest.mark.parametrize("spinner_state", [SpinnerState.ON, SpinnerState.OFF])
+async def test_given_spinner_started_or_stopped_then_can_read_spinner_state(
+    robot: Robot, spinner_state: SpinnerState
 ):
-    await robot.spinner.set(SpinnerState.ON)
+    await robot.spinner.set(spinner_state)
 
-    assert await robot.spinner.get_value() == SpinnerState.ON
+    assert await robot.spinner.get_value() == spinner_state
+
+
+@pytest.mark.parametrize("spinner_state", [SpinnerState.ON, SpinnerState.OFF])
+async def test_given_spinner_state_changed_then_program_running_not_waited_for(
+    robot: Robot, spinner_state: SpinnerState
+):
+    await robot.spinner.set(spinner_state)
+
+    get_mock_put(robot.program_running).assert_not_called()
 
 
 async def test_when_unloaded_then_spinner_stops_before_beam_program_loaded(
@@ -271,10 +282,11 @@ async def test_given_no_pin_in_location_when_loaded_then_sensible_error(
     set_mock_value(robot.controller_err_code, 9030.0)
 
     set_location = SampleLocation(puck=1, position=2)
-    with pytest.raises(ValueError) as e:
+    with pytest.raises(RobotError) as e:
         await robot.set(set_location)
 
     assert "no sample found at puck 1, position 2" in str(e.value)
+    assert isinstance(e.value.__cause__, ValueError)
 
     assert await robot.current_sample.puck.get_value() != 1
     assert await robot.current_sample.position.get_value() != 2
@@ -328,3 +340,68 @@ async def test_given_unload_fails_then_load_does_not_happen(robot: Robot):
 
     get_mock_put(robot.puck_sel).assert_not_called()
     get_mock_put(robot.pos_sel).assert_not_called()
+
+
+def _make_puck_pick_hang(robot: Robot):
+    def infinite_program(*_, **__):
+        set_mock_value(robot.program_running, ProgramRunning.PROGRAM_RUNNING)
+
+    callback_on_mock_put(robot.puck_pick, infinite_program)
+
+
+async def test_given_controller_error_when_set_fails_then_error_added_to_exception(
+    robot: Robot,
+):
+    _make_puck_pick_hang(robot)
+    set_mock_value(robot.controller_err_code, 1234.0)
+    set_mock_value(robot.controller_err_message, ["Servo fault"])
+
+    with pytest.raises(RobotError) as e:
+        await robot.set(SampleLocation(puck=1, position=2))
+
+    assert "Controller error 1234" in str(e.value)
+    assert "Servo fault" in str(e.value)
+
+    assert "Command error" not in str(e.value)
+    assert isinstance(e.value.__cause__, TimeoutError)
+
+
+async def test_given_command_error_when_set_fails_then_error_added_to_exception(
+    robot: Robot,
+):
+    _make_puck_pick_hang(robot)
+    set_mock_value(robot.run_err_code, 5678.0)
+    set_mock_value(robot.program_err_message, "Prog error")
+
+    with pytest.raises(RobotError) as e:
+        await robot.set(SampleLocation(puck=1, position=2))
+
+    assert "Command error 5678: Prog error" in str(e.value)
+    assert "Controller error" not in str(e.value)
+    assert isinstance(e.value.__cause__, TimeoutError)
+
+
+async def test_given_controller_and_command_error_when_set_fails_then_both_in_exception(
+    robot: Robot,
+):
+    _make_puck_pick_hang(robot)
+    set_mock_value(robot.controller_err_code, 1234.0)
+    set_mock_value(robot.controller_err_message, ["Servo fault"])
+    set_mock_value(robot.run_err_code, 5678.0)
+    set_mock_value(robot.program_err_message, "Prog error")
+
+    with pytest.raises(RobotError) as e:
+        await robot.set(SampleLocation(puck=1, position=2))
+
+    assert "Controller error 1234" in str(e.value)
+    assert "Servo fault" in str(e.value)
+    assert "Command error 5678: Prog error" in str(e.value)
+
+
+async def test_given_no_robot_errors_when_set_fails_then_original_exception_raised(
+    robot: Robot,
+):
+    _make_puck_pick_hang(robot)
+
+    with pytest.raises(TimeoutError):
+        await robot.set(SampleLocation(puck=1, position=2))

@@ -97,7 +97,7 @@ def get_dcgid_and_prefix(dcid: int, session_maker: sessionmaker) -> tuple[int, s
         dcgid = 1000
         prefix = ""
         print(f"Using dcgid = {dcgid} and leaving the prefix empty as defaults")
-    return dcgid, prefix
+    return dcgid, prefix  # type: ignore
 
 
 def make_result(payload):
@@ -209,7 +209,7 @@ def main() -> None:
 
             result_chan = conn.channel()
             result_chan.basic_publish(
-                "results", "xrc.i03", json.dumps(result), resultprops
+                "results", "xrc.i03", json.dumps(result).encode(), resultprops
             )
             print("Finished.\n")
         ch.basic_ack(method.delivery_tag, False)

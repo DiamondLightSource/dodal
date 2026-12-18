@@ -1,5 +1,5 @@
 import os
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 
 import numpy as np
 from bluesky.protocols import Locatable, Location, Movable
@@ -43,7 +43,7 @@ def _get_gap_for_energy(
     )
 
 
-class BaseUndulator(StandardReadable, Movable[float], ABC):
+class BaseUndulator(StandardReadable, Movable[float]):
     """Base class for undulator devices providing gap control and access management.
     This class expects target gap value [mm] passed in set method.
 

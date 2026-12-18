@@ -191,16 +191,15 @@ class ApertureScatterguard(StandardReadable, Preparable):
             derived_units="µm",
         )
 
-        self.add_readables(
-            [
-                self.aperture.x.user_readback,
-                self.aperture.y.user_readback,
-                self.aperture.z.user_readback,
-                self.scatterguard.x.user_readback,
-                self.scatterguard.y.user_readback,
-                self.diameter,
-            ],
-        )
+        for signal in [
+            self.aperture.x.user_readback,
+            self.aperture.y.user_readback,
+            self.aperture.z.user_readback,
+            self.scatterguard.x.user_readback,
+            self.scatterguard.y.user_readback,
+            self.diameter,
+        ]:
+            self.set_readable_format(signal, StandardReadableFormat.CHILD)
 
         super().__init__(name)
 

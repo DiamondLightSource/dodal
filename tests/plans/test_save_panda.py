@@ -26,13 +26,13 @@ def test_save_panda(sim_run_engine):
             "dodal.plans.save_panda.RunEngine",
             return_value=MagicMock(side_effect=sim_run_engine.simulate_plan),
         ),
-        patch("dodal.plans.save_panda.store_settings") as mock_store_settings,
+        patch("dodal.plans.save_panda.store_snapshot") as mock_store_snapshots,
         patch("dodal.plans.save_panda.YamlSettingsProvider") as mock_settings_provider,
     ):
         _save_panda("i03", "panda", directory, filename)
 
         mock_make_device.assert_called_with("dodal.beamlines.i03", "panda")
-        mock_store_settings.assert_called_with(
+        mock_store_snapshots.assert_called_with(
             mock_settings_provider(),
             "file.yml",
             panda,

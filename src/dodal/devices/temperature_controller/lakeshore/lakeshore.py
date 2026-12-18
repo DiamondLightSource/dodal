@@ -74,23 +74,36 @@ class Lakeshore(LakeshoreBaseIO, StandardReadable, Movable[float]):
             single_control_channel=single_control_channel,
         )
 
-        self.add_readables(
-            [setpoint.user_setpoint for setpoint in self.control_channels.values()]
-        )
-        self.add_readables(
-            list(self.readback.values()), format=StandardReadableFormat.HINTED_SIGNAL
-        )
+        for signal in [
+            setpoint.user_setpoint for setpoint in self.control_channels.values()
+        ]:
+            self.set_readable_format(signal, StandardReadableFormat.CHILD)
 
-        self.add_readables(
-            [
-                self._control_channel,
-                self.control_channels[control_channel].p,
-                self.control_channels[control_channel].i,
-                self.control_channels[control_channel].d,
-                self.control_channels[control_channel].heater_output_range,
-            ],
-            StandardReadableFormat.CONFIG_SIGNAL,
+        for signal in self.readback.values():
+            self.set_readable_format(
+                signal, format=StandardReadableFormat.HINTED_SIGNAL
+            )
+
+        self.set_readable_format(
+            self._control_channel, StandardReadableFormat.CONFIG_SIGNAL
         )
+        self._set_config_channel(control_channel)
+
+    def _set_config_channel(self, control_channel: int) -> None:
+        """Make only the given channel's PID and heater signals configuration."""
+        for channel, signals in self.control_channels.items():
+            format = (
+                StandardReadableFormat.CONFIG_SIGNAL
+                if channel == control_channel
+                else None
+            )
+            for signal in [
+                signals.p,
+                signals.i,
+                signals.d,
+                signals.heater_output_range,
+            ]:
+                self.set_readable_format(signal, format)
 
     @AsyncStatus.wrap
     async def set(self, value: float) -> None:
@@ -117,14 +130,7 @@ class Lakeshore(LakeshoreBaseIO, StandardReadable, Movable[float]):
                 f"Control channel must be between 1 and {len(self.control_channels)}."
             )
         await self._control_channel.set(value)
-        self._read_config_funcs = (
-            self._control_channel.read,
-            self.control_channels[value].user_setpoint.read,
-            self.control_channels[value].p.read,
-            self.control_channels[value].i.read,
-            self.control_channels[value].d.read,
-            self.control_channels[value].heater_output_range.read,
-        )
+        self._set_config_channel(value)
 
 
 class Lakeshore336(Lakeshore):
