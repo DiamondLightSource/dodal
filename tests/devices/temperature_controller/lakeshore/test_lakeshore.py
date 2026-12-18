@@ -93,7 +93,7 @@ async def test_lakeshore_set_control_channel_correctly_set_up_config(
 ):
     run_engine(abs_set(lakeshore.control_channel, control_channel, wait=True))
 
-    config = ["user_setpoint", "p", "i", "d", "heater_output_range"]
+    config = ["p", "i", "d", "heater_output_range"]
     expected_config: dict[str, dict[str, Any]] = {
         f"lakeshore-control_channels-{control_channel}-{pv}": {"value": ANY}
         for pv in config
