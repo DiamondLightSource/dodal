@@ -10,6 +10,7 @@ from dodal.common.beamlines.beamline_utils import set_config_client
 from dodal.devices.detector import DetectorParams
 from dodal.devices.detector.det_resolution import (
     resolution,
+    resolution_for_centred_beam,
 )
 from tests.devices.detector.test_data import (
     TEST_DET_DIST_CONVERTER_LUT,
@@ -138,4 +139,53 @@ def test_resolution_with_roi_realistic(
 
     assert isclose(actual_res, expected_res, rtol=1e-3), (
         f"expected={expected_res}, actual={actual_res}"
+    )
+
+
+@pytest.mark.parametrize(
+    "detector_width_mm, wavelength_angstroms, det_distance_mm, expected_res",
+    [
+        # I24's Eiger 9M, as used for the ISPyB deposition in serial collections
+        (233.1, 0.649, 100, 0.776999),
+        (233.1, 0.649, 500, 2.840132),
+        (311.1, 0.9795, 289.3, 2.005752),
+    ],
+)
+def test_resolution_for_centred_beam(
+    detector_width_mm, wavelength_angstroms, det_distance_mm, expected_res
+):
+    actual_res = resolution_for_centred_beam(
+        detector_width_mm, wavelength_angstroms, det_distance_mm
+    )
+    assert isclose(actual_res, expected_res, rtol=1e-5), (
+        f"expected={expected_res}, actual={actual_res}"
+    )
+
+
+@pytest.mark.parametrize(
+    "detector_params, wavelength_angstroms, det_distance_mm",
+    [("EIGER2_X_16M", 0.9795, 289.3), ("EIGER2_X_16M", 0.70541, 150)],
+    indirect=["detector_params"],
+)
+def test_resolution_for_centred_beam_matches_resolution_when_beam_is_centred(
+    detector_params: DetectorParams, wavelength_angstroms, det_distance_mm
+):
+    detector_width_mm = detector_params.detector_size_constants.det_dimension.width
+    detector_height_mm = detector_params.detector_size_constants.det_dimension.height
+    max_size_mm = max(detector_width_mm, detector_height_mm)
+    with mock.patch(
+        "dodal.devices.detector.DetectorParams.beam_xy_converter",
+        new_callable=PropertyMock,
+    ) as prop_patch:
+        beam_xy_converter = MagicMock()
+        beam_xy_converter.get_beam_xy_from_det_dist.return_value = max_size_mm / 2
+        prop_patch.return_value = beam_xy_converter
+        detector_params.use_roi_mode = False
+        expected_res = resolution(
+            detector_params, wavelength_angstroms, det_distance_mm
+        )
+
+    assert isclose(
+        resolution_for_centred_beam(max_size_mm, wavelength_angstroms, det_distance_mm),
+        expected_res,
     )

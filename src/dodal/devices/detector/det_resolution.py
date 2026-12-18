@@ -90,3 +90,20 @@ def resolution(
     return _max_res_for_mx(
         wavelength_angstroms, detector_radius_mm, det_distance_mm, beam_x_mm, beam_y_mm
     )
+
+
+def resolution_for_centred_beam(
+    detector_width_mm: float, wavelength_angstroms: float, det_distance_mm: float
+) -> float:
+    """Calculate the maximum resolution, in Å, for a detector at twoTheta=0 with the
+    beam at its centre.
+
+    This is the resolution at the edge of the circle of diameter `detector_width_mm`
+    centred on the beam, so to get the resolution of the circle inscribed in the
+    detector pass its smallest dimension. Unlike `resolution`, this needs no
+    `DetectorParams`, and does not correct for where the beam centre is on the
+    detector or for ROI mode.
+    """
+    return _calc_res_off_axis_detector(
+        wavelength_angstroms, 0.5 * detector_width_mm, det_distance_mm, 0
+    )
