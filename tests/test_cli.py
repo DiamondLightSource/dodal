@@ -201,24 +201,28 @@ def test_missing_device_manager(imp, runner: CliRunner):
 
 @patch.dict(os.environ, clear=True)
 @pytest.mark.parametrize(
-    "mock, timeout",
+    "include_skipped, mock, timeout",
     [
-        (True, 5.0),  # default
-        (False, 5.0),  # default
-        (True, 3.0),
-        (False, 3.0),
+        (False, True, 5.0),  # default
+        (False, False, 5.0),  # default
+        (True, True, 5.0),
+        (True, False, 5.0),
+        (False, True, 3.0),
+        (False, False, 3.0),
     ],
-    ids=lambda x: (
-        f"{x} second timeout" if isinstance(x, float) else ("sim" if x else "live")
-    ),
+    ids=lambda x: f"{x} second timeout" if isinstance(x, float) else str(x),
 )
-def test_device_manager_init(runner: CliRunner, mock: bool, timeout: float):
+def test_device_manager_init(
+    runner: CliRunner, include_skipped: bool, mock: bool, timeout: float
+):
     with patch("dodal.cli.importlib") as mock_import:
         dm = mock_import.import_module("dodal.beamlines.i22")
         dm.devices = Mock(spec=DeviceManager)
         mock_import.reset_mock()
 
         args = ["connect", "-n", "devices", "i22"]
+        if include_skipped:
+            args.append("-a")
         if mock:
             args.append("-s")
 
@@ -230,6 +234,7 @@ def test_device_manager_init(runner: CliRunner, mock: bool, timeout: float):
         mock_import.import_module.assert_called_once_with("dodal.beamlines.i22")
 
         dm.devices.build_and_connect.assert_called_once_with(
+            include_skipped=include_skipped,
             mock=mock,
             timeout=timeout,
         )

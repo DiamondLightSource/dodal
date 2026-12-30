@@ -465,11 +465,14 @@ class DeviceManager:
     def build_and_connect(
         self,
         *,
+        include_skipped: bool = False,
         fixtures: dict[str, Any] | None = None,
         mock: bool = False,
         timeout: float | None = None,
     ) -> ConnectionResult:
-        return self.build_all(fixtures=fixtures, mock=mock).connect(timeout=timeout)
+        return self.build_all(
+            include_skipped=include_skipped, fixtures=fixtures, mock=mock
+        ).connect(timeout=timeout)
 
     def build_all(
         self,

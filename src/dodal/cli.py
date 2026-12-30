@@ -115,6 +115,7 @@ def connect(
         manager, DeviceManager
     ):
         devices, instance_exceptions, connect_exceptions = manager.build_and_connect(
+            include_skipped=all,
             mock=sim_backend,
             timeout=timeout,
         )
