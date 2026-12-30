@@ -568,6 +568,24 @@ def test_skip_factory(dm: DeviceManager):
     assert devices.devices == {"foo": s1()}
 
 
+def test_build_and_connect_include_skipped(dm: DeviceManager):
+    s1 = Mock(return_value=Mock(spec=OphydV2Device))
+    s2 = Mock(return_value=Mock(spec=OphydV2Device))
+
+    @dm.factory
+    def foo():
+        return s1()
+
+    @dm.factory(skip=True)
+    def bar():
+        return s2()
+
+    result = dm.build_and_connect(include_skipped=True)
+    s1.assert_called_once()
+    s2.assert_called_once()
+    assert result.devices == {"foo": s1(), "bar": s2()}
+
+
 def test_skip_is_ignored_if_device_is_required(dm: DeviceManager):
     s1 = Mock()
     s2 = Mock()
