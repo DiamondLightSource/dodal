@@ -14,8 +14,7 @@ from dodal.log import set_beamline as set_log_beamline
 from dodal.utils import BeamlinePrefix, get_beamline_name
 
 BL = get_beamline_name("i13-1")
-PREFIX_BL13I = BeamlinePrefix(BL)  # Can't use this yet as returns BL13I
-PREFIX = "BL13J"
+PREFIX = BeamlinePrefix(BL)
 set_log_beamline(BL)
 set_utils_beamline(BL)
 
@@ -34,18 +33,18 @@ def path_provider() -> PathProvider:
 
 @devices.factory()
 def sample_xyz_stage() -> XYZStage:
-    return XYZStage(prefix=f"{PREFIX}-MO-PI-02:")
+    return XYZStage(prefix=f"{PREFIX.beamline_prefix}-MO-PI-02:")
 
 
 @devices.factory()
 def sample_xyz_lab_fa_stage() -> XYZStage:
-    return XYZStage(prefix=f"{PREFIX}-MO-PI-02:FIXANG:")
+    return XYZStage(prefix=f"{PREFIX.beamline_prefix}-MO-PI-02:FIXANG:")
 
 
 @devices.factory()
 def side_camera(path_provider: PathProvider) -> AravisDetector:
     return AravisDetector(
-        f"{PREFIX}-OP-FLOAT-03:",
+        f"{PREFIX.beamline_prefix}-OP-FLOAT-03:",
         ADWriterFactory.hdf(path_provider=path_provider, writer_suffix="HDF5:"),
         driver_suffix="CAM:",
     )
@@ -54,7 +53,7 @@ def side_camera(path_provider: PathProvider) -> AravisDetector:
 @devices.factory()
 def merlin(path_provider: PathProvider) -> MerlinDetector:
     return MerlinDetector(
-        f"{PREFIX}-EA-DET-04:",
+        f"{PREFIX.beamline_prefix}-EA-DET-04:",
         ADWriterFactory.hdf(path_provider=path_provider, writer_suffix="HDF5:"),
         driver_suffix="CAM:",
     )
