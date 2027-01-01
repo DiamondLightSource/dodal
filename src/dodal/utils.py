@@ -65,13 +65,31 @@ def get_hostname() -> str:
     return socket.gethostname().split(".")[0]
 
 
+def _default_domain_suffix(location: str) -> str:
+    """Get the domain suffix that a location has by convention.
+
+    This is the letter of the location, or the letter after it for the first branch,
+    e.g. "I" for "i15", "J" for "i15-1" and "C" for "b01-1".
+    """
+    letter = location[0].upper()
+    return chr(ord(letter) + 1) if re.fullmatch(r"[a-z]\d\d-1", location) else letter
+
+
 @dataclass
 class BeamlinePrefix:
+    """PV prefixes for a beamline.
+
+    Args:
+        ixx (str): Location of the beamline, e.g. "i03" or "i15-1".
+        suffix (str | None): Trailing letter of the domain. Defaults to the letter that
+            the location has by convention, so it is only required for the exceptions.
+    """
+
     ixx: str
     suffix: str | None = None
 
     def __post_init__(self):
-        self.suffix = self.ixx[0].upper() if not self.suffix else self.suffix
+        self.suffix = self.suffix or _default_domain_suffix(self.ixx)
         self.beamline_prefix = f"BL{self.ixx[1:3]}{self.suffix}"
         self.insertion_prefix = f"SR{self.ixx[1:3]}{self.suffix}"
         self.frontend_prefix = f"FE{self.ixx[1:3]}{self.suffix}"

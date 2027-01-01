@@ -50,7 +50,7 @@ from dodal.utils import BeamlinePrefix, get_beamline_name
 BL = get_beamline_name("i10")
 set_log_beamline(BL)
 set_utils_beamline(BL)
-PREFIX = BeamlinePrefix(BL)
+PREFIX = BeamlinePrefix(BL, suffix="I")
 devices = DeviceManager()
 
 

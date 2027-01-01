@@ -18,9 +18,7 @@ from dodal.log import set_beamline as set_log_beamline
 from dodal.utils import BeamlinePrefix
 
 BL = "b01-1"
-# TODO: Remove need for `suffix`
-# https://github.com/DiamondLightSource/dodal/issues/1916
-PREFIX = BeamlinePrefix(BL, suffix="C")
+PREFIX = BeamlinePrefix(BL)
 set_log_beamline(BL)
 set_utils_beamline(BL)
 devices = DeviceManager()
